@@ -23,7 +23,7 @@ export async function proxy(request) {
     .replace(/https?:\/\//, "")
     .split(":")[0];
 
-  const isAppDomain = host === appHost || host === "localhost" || host === "127.0.0.1";
+  const isAppDomain = host === appHost || host === "localhost" || host === "127.0.0.1" || host.endsWith(".vercel.app");
 
   // ─── Custom domain / subdomain routing ─────────────────────────────────────
   if (!isAppDomain) {
