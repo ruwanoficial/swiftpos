@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { LayoutDashboard, Store, Users, CreditCard, BarChart2, Paintbrush, LogOut, ShieldAlert } from "lucide-react";
 
-const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL;
+const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL?.trim();
 
 const NAV = [
   { href: "/admin",          label: "Overview",  icon: LayoutDashboard },

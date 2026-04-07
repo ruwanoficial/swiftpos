@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
-const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL;
+const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL?.trim();
 
 export async function loginWithPassword(formData) {
   const supabase = await createClient();

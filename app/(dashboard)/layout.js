@@ -26,7 +26,7 @@ export default async function DashboardLayout({ children }) {
 
   const shop = profile.shops;
   const userProfile = { ...profile, email: user.email };
-  const isSuperAdmin = !!process.env.SUPER_ADMIN_EMAIL && user.email === process.env.SUPER_ADMIN_EMAIL;
+  const isSuperAdmin = !!process.env.SUPER_ADMIN_EMAIL && user.email === process.env.SUPER_ADMIN_EMAIL?.trim();
 
   // Compute trial state server-side for the banner
   const now = new Date();
