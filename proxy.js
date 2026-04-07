@@ -11,7 +11,7 @@ function getAdminClient() {
   );
 }
 
-export async function middleware(request) {
+export async function proxy(request) {
   const { nextUrl } = request;
   const pathname = nextUrl.pathname;
   const hostname = request.headers.get("host") ?? "";
