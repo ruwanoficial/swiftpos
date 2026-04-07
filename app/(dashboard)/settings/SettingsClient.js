@@ -1,0 +1,1025 @@
+"use client";
+
+import { useState, useRef } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
+
+const TABS = [
+  { id: "store", label: "Store", icon: "🏪" },
+  { id: "receipt", label: "Receipt", icon: "🧾" },
+  { id: "tax", label: "Tax", icon: "📊" },
+  { id: "storefront", label: "Storefront", icon: "🌐" },
+  { id: "payhere", label: "PayHere", icon: "💳" },
+  { id: "billing", label: "Billing", icon: "📦" },
+];
+
+const PALETTE_PRESETS = [
+  { name: "Violet",  primary: "#7C3AED", accent: "#A855F7" },
+  { name: "Indigo",  primary: "#4338CA", accent: "#6366F1" },
+  { name: "Rose",    primary: "#BE123C", accent: "#F43F5E" },
+  { name: "Amber",   primary: "#B45309", accent: "#F59E0B" },
+  { name: "Teal",    primary: "#0F766E", accent: "#14B8A6" },
+  { name: "Sky",     primary: "#0369A1", accent: "#0EA5E9" },
+  { name: "Green",   primary: "#15803D", accent: "#22C55E" },
+  { name: "Slate",   primary: "#334155", accent: "#64748B" },
+];
+
+export default function SettingsClient({ shop, subscription }) {
+  const [tab, setTab] = useState("store");
+
+  return (
+    <div className="p-6 max-w-5xl mx-auto">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Settings</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Manage your shop, storefront, and billing.</p>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-1 p-1 rounded-xl mb-6 w-fit bg-gray-100 dark:bg-white/5">
+        {TABS.map((t) => (
+          <button key={t.id} onClick={() => setTab(t.id)}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+              tab === t.id
+                ? "bg-white dark:bg-white/10 text-gray-900 dark:text-white shadow-sm"
+                : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white"
+            }`}>
+            <span>{t.icon}</span> {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "store" && <StoreTab shop={shop} />}
+      {tab === "receipt" && <ReceiptTab shop={shop} />}
+      {tab === "tax" && <TaxTab shop={shop} />}
+      {tab === "storefront" && <StorefrontTab shop={shop} />}
+      {tab === "payhere" && <PayHereTab shop={shop} />}
+      {tab === "billing" && <BillingTab subscription={subscription} shop={shop} />}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────── STORE TAB ─── */
+
+function StoreTab({ shop }) {
+  const [form, setForm] = useState({
+    name: shop.name ?? "",
+    email: shop.email ?? "",
+    phone: shop.phone ?? "",
+    address_line1: shop.address_line1 ?? "",
+    city: shop.city ?? "",
+    country: shop.country ?? "Sri Lanka",
+    currency: shop.currency ?? "LKR",
+    tax_name: shop.tax_name ?? "VAT",
+    tax_rate: shop.tax_rate ?? 0,
+    receipt_header: shop.receipt_header ?? "",
+    receipt_footer: shop.receipt_footer ?? "Thank you for shopping with us!",
+    receipt_show_logo: shop.receipt_show_logo ?? true,
+    receipt_show_tax: shop.receipt_show_tax ?? true,
+  });
+  const [loading, setLoading] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  function update(key, val) { setForm((f) => ({ ...f, [key]: val })); }
+
+  async function handleSave(e) {
+    e.preventDefault();
+    setLoading(true);
+    const supabase = createClient();
+    const { error } = await supabase.from("shops").update(form).eq("id", shop.id);
+    setLoading(false);
+    if (!error) { setSaved(true); setTimeout(() => setSaved(false), 3000); }
+  }
+
+  return (
+    <form onSubmit={handleSave} className="flex flex-col gap-5">
+      <SettingsCard title="Business Information" description="Your shop's public-facing details.">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Field label="Shop Name" required value={form.name} onChange={(v) => update("name", v)} />
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Storefront URL</label>
+            <div className="flex items-center h-10 px-3 rounded-lg text-sm bg-gray-100 dark:bg-white/5 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-white/10 select-all">
+              /store/{shop.slug}
+            </div>
+          </div>
+          <Field label="Email" type="email" value={form.email} onChange={(v) => update("email", v)} placeholder="hello@yourshop.com" />
+          <Field label="Phone" type="tel" value={form.phone} onChange={(v) => update("phone", v)} placeholder="+94 77 000 0000" />
+          <Field label="Address" value={form.address_line1} onChange={(v) => update("address_line1", v)} placeholder="123 Main Street" className="sm:col-span-2" />
+          <Field label="City" value={form.city} onChange={(v) => update("city", v)} placeholder="Colombo" />
+          <Field label="Country" value={form.country} onChange={(v) => update("country", v)} />
+        </div>
+      </SettingsCard>
+
+      <SettingsCard title="Tax & Currency" description="Applied to all invoices and POS transactions.">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <Field label="Currency" value={form.currency} onChange={(v) => update("currency", v)} placeholder="LKR" />
+          <Field label="Tax Label" value={form.tax_name} onChange={(v) => update("tax_name", v)} placeholder="VAT" />
+          <Field label="Tax Rate (%)" type="number" step="0.01" value={form.tax_rate} onChange={(v) => update("tax_rate", v)} placeholder="0" />
+        </div>
+      </SettingsCard>
+
+      <SettingsCard title="Receipt Customization" description="Printed at the top and bottom of every POS receipt and invoice.">
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center gap-6">
+            <label className="flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" checked={form.receipt_show_logo} onChange={(e) => update("receipt_show_logo", e.target.checked)}
+                className="w-4 h-4 accent-violet-600 cursor-pointer" />
+              <span className="text-sm text-gray-700 dark:text-gray-300">Show logo on receipt</span>
+            </label>
+            <label className="flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" checked={form.receipt_show_tax} onChange={(e) => update("receipt_show_tax", e.target.checked)}
+                className="w-4 h-4 accent-violet-600 cursor-pointer" />
+              <span className="text-sm text-gray-700 dark:text-gray-300">Show tax breakdown</span>
+            </label>
+          </div>
+          <Field label="Receipt Header" value={form.receipt_header} onChange={(v) => update("receipt_header", v)}
+            placeholder="Welcome to My Shop! Hotline: 077 000 0000" />
+          <Field label="Receipt Footer" value={form.receipt_footer} onChange={(v) => update("receipt_footer", v)}
+            placeholder="Thank you for shopping with us!" />
+          {/* Mini preview */}
+          <div className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/3 p-4">
+            <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-3 text-center">Receipt Preview</p>
+            <div className="max-w-[240px] mx-auto border border-dashed border-gray-300 dark:border-white/10 rounded-lg p-3 font-mono text-[10px] text-gray-700 dark:text-gray-300 space-y-1 text-center">
+              <p className="font-bold text-sm">{form.name || "Your Shop Name"}</p>
+              {form.receipt_header && <p className="text-gray-500 dark:text-gray-400">{form.receipt_header}</p>}
+              <div className="border-t border-dashed border-gray-300 dark:border-white/10 my-2 pt-2 text-left space-y-0.5">
+                <div className="flex justify-between"><span>Product × 2</span><span>Rs. 500</span></div>
+                <div className="flex justify-between"><span>Subtotal</span><span>Rs. 500</span></div>
+                {form.receipt_show_tax && <div className="flex justify-between text-gray-400"><span>{form.tax_name || "VAT"} {form.tax_rate || 0}%</span><span>Rs. {Math.round(500 * (form.tax_rate || 0) / 100)}</span></div>}
+                <div className="flex justify-between font-bold border-t border-dashed border-gray-300 dark:border-white/10 pt-1 mt-1"><span>TOTAL</span><span>Rs. {Math.round(500 * (1 + (form.tax_rate || 0) / 100))}</span></div>
+              </div>
+              {form.receipt_footer && <p className="text-gray-500 dark:text-gray-400 border-t border-dashed border-gray-300 dark:border-white/10 pt-2 mt-2">{form.receipt_footer}</p>}
+            </div>
+          </div>
+        </div>
+      </SettingsCard>
+
+      <SaveBar loading={loading} saved={saved} />
+    </form>
+  );
+}
+
+/* ─────────────────────────────────────────────────────── RECEIPT TAB ─── */
+
+function ReceiptTab({ shop }) {
+  const [form, setForm] = useState({
+    receipt_header: shop?.receipt_header ?? "",
+    receipt_footer: shop?.receipt_footer ?? "Thank you for shopping with us!",
+    receipt_show_logo: shop?.receipt_show_logo ?? true,
+    receipt_show_tax: shop?.receipt_show_tax ?? true,
+    receipt_show_cashier: shop?.receipt_show_cashier ?? true,
+    receipt_show_order_number: shop?.receipt_show_order_number ?? true,
+  });
+  const [loading, setLoading] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+  async function handleSave(e) {
+    e.preventDefault();
+    setLoading(true);
+    const supabase = createClient();
+    await supabase.from("shops").update(form).eq("id", shop.id);
+    setLoading(false);
+    setSaved(true); setTimeout(() => setSaved(false), 3000);
+  }
+
+  const previewLines = [
+    shop?.receipt_show_logo !== false ? `[LOGO] ${shop?.name ?? "Your Shop"}` : shop?.name ?? "Your Shop",
+    shop?.address_line1 ? shop.address_line1 : null,
+    shop?.phone ? `Tel: ${shop.phone}` : null,
+    "─────────────────────",
+    "Order: #ORD-001234",
+    "Cashier: John",
+    "Date: " + new Date().toLocaleString("en-LK"),
+    "─────────────────────",
+    "2x  T-Shirt (Blue)    Rs. 1,800",
+    "1x  Cap               Rs. 850",
+    "─────────────────────",
+    "Subtotal:         Rs. 2,650",
+    form.receipt_show_tax ? "VAT (8%):           Rs. 212" : null,
+    "TOTAL:            Rs. 2,862",
+    "─────────────────────",
+    form.receipt_header || null,
+    form.receipt_footer || "Thank you for shopping with us!",
+  ].filter(Boolean);
+
+  return (
+    <form onSubmit={handleSave} className="flex flex-col gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Settings */}
+        <div className="space-y-5">
+          <SettingsCard title="Receipt Content" description="What appears on printed receipts.">
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Header Message</label>
+                <input value={form.receipt_header} onChange={e => set("receipt_header", e.target.value)} placeholder="e.g. Your go-to shop for everything"
+                  className="w-full h-10 px-3 rounded-xl text-sm border bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Footer Message</label>
+                <textarea value={form.receipt_footer} onChange={e => set("receipt_footer", e.target.value)} rows={2}
+                  className="w-full px-3 py-2 rounded-xl text-sm border bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none" />
+              </div>
+            </div>
+          </SettingsCard>
+
+          <SettingsCard title="Receipt Options" description="Toggle what shows on the receipt.">
+            <div className="space-y-3">
+              {[
+                { key: "receipt_show_logo", label: "Show Logo", desc: "Print shop logo at the top" },
+                { key: "receipt_show_tax", label: "Show Tax Breakdown", desc: "Display tax amount separately" },
+                { key: "receipt_show_cashier", label: "Show Cashier Name", desc: "Print who processed the sale" },
+                { key: "receipt_show_order_number", label: "Show Order Number", desc: "Print the order reference number" },
+              ].map(opt => (
+                <div key={opt.key} className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">{opt.label}</p>
+                    <p className="text-xs text-gray-400">{opt.desc}</p>
+                  </div>
+                  <Toggle checked={form[opt.key]} onChange={v => set(opt.key, v)} />
+                </div>
+              ))}
+            </div>
+          </SettingsCard>
+        </div>
+
+        {/* Preview */}
+        <div>
+          <SettingsCard title="Receipt Preview" description="Live preview of your thermal receipt.">
+            <div className="bg-white dark:bg-gray-900 border border-dashed border-gray-200 dark:border-white/10 rounded-xl p-4 font-mono text-xs text-center leading-relaxed text-gray-700 dark:text-gray-300 max-w-xs mx-auto">
+              {previewLines.map((line, i) => (
+                <p key={i} className={line.startsWith("─") ? "text-gray-300 dark:text-gray-600" : line.startsWith("TOTAL") ? "font-bold text-base text-gray-900 dark:text-white my-1" : ""}>{line}</p>
+              ))}
+            </div>
+          </SettingsCard>
+        </div>
+      </div>
+      <SaveBar loading={loading} saved={saved} />
+    </form>
+  );
+}
+
+/* ──────────────────────────────────────────────────────────── TAX TAB ─── */
+
+function TaxTab({ shop }) {
+  const [form, setForm] = useState({
+    tax_name: shop?.tax_name ?? "VAT",
+    tax_rate: shop?.tax_rate ?? 0,
+    tax_number: shop?.tax_number ?? "",
+    tax_inclusive: shop?.tax_inclusive ?? false,
+    enable_nbt: shop?.enable_nbt ?? false,
+    nbt_rate: shop?.nbt_rate ?? 2,
+  });
+  const [loading, setLoading] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+  async function handleSave(e) {
+    e.preventDefault();
+    setLoading(true);
+    const supabase = createClient();
+    await supabase.from("shops").update(form).eq("id", shop.id);
+    setLoading(false);
+    setSaved(true); setTimeout(() => setSaved(false), 3000);
+  }
+
+  const exampleTotal = 10000;
+  const taxAmt = form.tax_inclusive
+    ? exampleTotal - exampleTotal / (1 + form.tax_rate / 100)
+    : exampleTotal * (form.tax_rate / 100);
+  const nbtAmt = form.enable_nbt ? exampleTotal * (form.nbt_rate / 100) : 0;
+  const grandTotal = form.tax_inclusive ? exampleTotal + nbtAmt : exampleTotal + taxAmt + nbtAmt;
+
+  return (
+    <form onSubmit={handleSave} className="flex flex-col gap-5">
+      <SettingsCard title="Tax Configuration" description="Set up how tax is calculated on sales.">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Field label="Tax Name" value={form.tax_name} onChange={v => set("tax_name", v)} placeholder="VAT, GST, NBT…" />
+          <Field label="Tax Rate (%)" type="number" step="0.01" value={form.tax_rate} onChange={v => set("tax_rate", parseFloat(v) || 0)} />
+          <Field label="Tax Registration Number" value={form.tax_number} onChange={v => set("tax_number", v)} placeholder="VAT reg. no." className="sm:col-span-2" />
+        </div>
+        <div className="mt-4 space-y-3 pt-4 border-t border-gray-100 dark:border-white/10">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-800 dark:text-gray-200">Tax Inclusive Pricing</p>
+              <p className="text-xs text-gray-400">Product prices already include tax (tax extracted, not added)</p>
+            </div>
+            <Toggle checked={form.tax_inclusive} onChange={v => set("tax_inclusive", v)} />
+          </div>
+        </div>
+      </SettingsCard>
+
+      <SettingsCard title="Nation Building Tax (NBT)" description="Sri Lanka-specific additional tax.">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <p className="text-sm font-medium text-gray-800 dark:text-gray-200">Enable NBT</p>
+            <p className="text-xs text-gray-400">Add NBT on top of the main tax rate</p>
+          </div>
+          <Toggle checked={form.enable_nbt} onChange={v => set("enable_nbt", v)} />
+        </div>
+        {form.enable_nbt && (
+          <Field label="NBT Rate (%)" type="number" step="0.01" value={form.nbt_rate} onChange={v => set("nbt_rate", parseFloat(v) || 0)} />
+        )}
+      </SettingsCard>
+
+      {/* Live example */}
+      <SettingsCard title="Tax Calculation Preview" description="How a Rs. 10,000 sale would be taxed.">
+        <div className="space-y-2 text-sm">
+          <div className="flex justify-between text-gray-600 dark:text-gray-400">
+            <span>Sale Amount</span><span>Rs. 10,000.00</span>
+          </div>
+          {parseFloat(form.tax_rate) > 0 && (
+            <div className="flex justify-between text-gray-600 dark:text-gray-400">
+              <span>{form.tax_name} ({form.tax_rate}%) {form.tax_inclusive ? "— inclusive" : ""}</span>
+              <span>{form.tax_inclusive ? "−" : "+"} Rs. {taxAmt.toFixed(2)}</span>
+            </div>
+          )}
+          {form.enable_nbt && parseFloat(form.nbt_rate) > 0 && (
+            <div className="flex justify-between text-gray-600 dark:text-gray-400">
+              <span>NBT ({form.nbt_rate}%)</span><span>+ Rs. {nbtAmt.toFixed(2)}</span>
+            </div>
+          )}
+          <div className="flex justify-between font-bold text-gray-900 dark:text-white border-t border-gray-100 dark:border-white/10 pt-2 mt-2">
+            <span>Customer Pays</span>
+            <span>Rs. {grandTotal.toFixed(2)}</span>
+          </div>
+        </div>
+      </SettingsCard>
+
+      <SaveBar loading={loading} saved={saved} />
+    </form>
+  );
+}
+
+/* ─────────────────────────────────────────────────── STOREFRONT TAB ─── */
+
+function StorefrontTab({ shop }) {
+  const [form, setForm] = useState({
+    storefront_enabled: shop.storefront_enabled ?? false,
+    storefront_tagline: shop.storefront_tagline ?? "",
+    description: shop.description ?? "",
+    storefront_announcement: shop.storefront_announcement ?? "",
+    logo_url: shop.logo_url ?? "",
+    whatsapp: shop.whatsapp ?? "",
+    social_instagram: shop.social_instagram ?? "",
+    social_facebook: shop.social_facebook ?? "",
+    storefront_primary_color: shop.storefront_primary_color ?? "#7C3AED",
+    storefront_accent_color: shop.storefront_accent_color ?? "#A855F7",
+    storefront_custom_domain: shop.storefront_custom_domain ?? "",
+  });
+  const [loading, setLoading] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  function update(key, val) { setForm((f) => ({ ...f, [key]: val })); }
+
+  function applyPreset(preset) {
+    setForm((f) => ({ ...f, storefront_primary_color: preset.primary, storefront_accent_color: preset.accent }));
+  }
+
+  async function handleSave(e) {
+    e.preventDefault();
+    setLoading(true);
+    const supabase = createClient();
+    const { error } = await supabase.from("shops").update(form).eq("id", shop.id);
+    setLoading(false);
+    if (!error) { setSaved(true); setTimeout(() => setSaved(false), 3000); }
+  }
+
+  const primary = form.storefront_primary_color;
+  const accent = form.storefront_accent_color;
+
+  return (
+    <form onSubmit={handleSave} className="flex flex-col gap-5">
+      {/* Enable toggle */}
+      <SettingsCard title="Online Storefront" description="Let customers browse and order from your public shop page.">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm font-semibold text-gray-900 dark:text-white">Enable storefront</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              Your public URL: <span className="font-mono">/store/{shop.slug}</span>
+            </p>
+          </div>
+          <Toggle checked={form.storefront_enabled} onChange={(v) => update("storefront_enabled", v)} />
+        </div>
+      </SettingsCard>
+
+      {/* Content */}
+      <SettingsCard title="Content" description="What customers see on your storefront.">
+        <div className="flex flex-col gap-4">
+          <LogoUpload shopId={shop.id} logoUrl={form.logo_url} onChange={(url) => update("logo_url", url)} />
+          <Field label="Tagline" value={form.storefront_tagline} onChange={(v) => update("storefront_tagline", v)} placeholder="Fresh products, delivered fast" />
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Description</label>
+            <textarea value={form.description} onChange={(e) => update("description", e.target.value)}
+              rows={3} placeholder="Tell customers what makes your shop special..."
+              className="w-full rounded-xl px-3 py-2.5 text-sm border bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none" />
+          </div>
+          <Field label="Announcement Bar" value={form.storefront_announcement} onChange={(v) => update("storefront_announcement", v)} placeholder="🎉 Free delivery on orders above Rs. 2,000!" />
+        </div>
+      </SettingsCard>
+
+      {/* Contact */}
+      <SettingsCard title="Contact & Social" description="Links shown on your storefront.">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Field label="WhatsApp Number" value={form.whatsapp} onChange={(v) => update("whatsapp", v)} placeholder="+94 77 000 0000" />
+          <div /> {/* spacer */}
+          <Field label="Instagram handle" value={form.social_instagram} onChange={(v) => update("social_instagram", v)} placeholder="yourshop" prefix="@" />
+          <Field label="Facebook handle" value={form.social_facebook} onChange={(v) => update("social_facebook", v)} placeholder="yourshop" prefix="@" />
+        </div>
+      </SettingsCard>
+
+      {/* Theme */}
+      <SettingsCard title="Theme & Colors" description="Pick a palette or set your own brand colors.">
+        <div className="flex flex-col gap-5">
+          {/* Presets */}
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Preset Palettes</p>
+            <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+              {PALETTE_PRESETS.map((preset) => {
+                const isActive = form.storefront_primary_color === preset.primary;
+                return (
+                  <button key={preset.name} type="button" onClick={() => applyPreset(preset)}
+                    title={preset.name}
+                    className="flex flex-col items-center gap-1.5 group">
+                    <div className={`w-full aspect-square rounded-xl transition-all ${isActive ? "ring-2 ring-offset-2 ring-gray-900 dark:ring-white scale-105" : "hover:scale-105"}`}
+                      style={{ background: `linear-gradient(135deg, ${preset.primary}, ${preset.accent})` }} />
+                    <span className={`text-[10px] font-medium ${isActive ? "text-gray-900 dark:text-white" : "text-gray-400"}`}>
+                      {preset.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Custom pickers */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Primary Color</label>
+              <div className="flex items-center gap-2">
+                <input type="color" value={form.storefront_primary_color}
+                  onChange={(e) => update("storefront_primary_color", e.target.value)}
+                  className="w-10 h-10 rounded-lg border border-gray-200 dark:border-white/10 cursor-pointer p-0.5 bg-white dark:bg-white/5" />
+                <input type="text" value={form.storefront_primary_color}
+                  onChange={(e) => update("storefront_primary_color", e.target.value)}
+                  className="flex-1 h-10 px-3 rounded-lg text-sm font-mono border bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Accent Color</label>
+              <div className="flex items-center gap-2">
+                <input type="color" value={form.storefront_accent_color}
+                  onChange={(e) => update("storefront_accent_color", e.target.value)}
+                  className="w-10 h-10 rounded-lg border border-gray-200 dark:border-white/10 cursor-pointer p-0.5 bg-white dark:bg-white/5" />
+                <input type="text" value={form.storefront_accent_color}
+                  onChange={(e) => update("storefront_accent_color", e.target.value)}
+                  className="flex-1 h-10 px-3 rounded-lg text-sm font-mono border bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+            </div>
+          </div>
+
+          {/* Live mini-preview */}
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Preview</p>
+            <div className="rounded-2xl overflow-hidden border border-gray-200 dark:border-white/10 max-w-sm">
+              {/* Fake header */}
+              <div className="h-10 flex items-center px-4 gap-2" style={{ backgroundColor: primary }}>
+                <div className="w-5 h-5 rounded-md bg-white/20 flex items-center justify-center text-xs font-bold text-white">
+                  {shop.name[0]}
+                </div>
+                <span className="text-xs font-semibold text-white flex-1">{shop.name || "Your Shop"}</span>
+                <div className="text-white/60 text-xs">🛒</div>
+              </div>
+              {/* Fake hero */}
+              <div className="p-4" style={{ background: `linear-gradient(135deg, ${primary}18, ${accent}10)` }}>
+                <div className="h-2 rounded w-2/3 mb-2" style={{ backgroundColor: `${primary}40` }} />
+                <div className="h-5 rounded w-4/5 mb-1" style={{ backgroundColor: primary }} />
+                <div className="h-2 rounded w-1/2 mb-4" style={{ backgroundColor: `${primary}30` }} />
+                <div className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white" style={{ backgroundColor: primary }}>
+                  Shop All →
+                </div>
+              </div>
+              {/* Fake product cards */}
+              <div className="grid grid-cols-3 gap-2 p-4 bg-white dark:bg-[#1a1a1a]">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="rounded-xl overflow-hidden border border-gray-100 dark:border-white/5">
+                    <div className="aspect-square" style={{ backgroundColor: `${accent}20` }} />
+                    <div className="p-2">
+                      <div className="h-1.5 rounded w-3/4 mb-1 bg-gray-200 dark:bg-white/10" />
+                      <div className="h-2 rounded w-1/2 font-bold" style={{ backgroundColor: `${primary}50` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </SettingsCard>
+
+      {/* Custom domain */}
+      <SettingsCard title="Custom Domain" description="Point your own domain (e.g. myshop.lk) to your storefront.">
+        <Field label="Your domain" value={form.storefront_custom_domain} onChange={(v) => update("storefront_custom_domain", v)} placeholder="myshop.lk or shop.mysite.lk" />
+        <div className="mt-4 rounded-xl p-4 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20">
+          <p className="text-sm font-semibold text-blue-900 dark:text-blue-300 mb-3">DNS Setup Instructions</p>
+          <div className="space-y-2 text-xs text-blue-800 dark:text-blue-300">
+            <p>In your domain registrar's DNS settings, add this record:</p>
+            <div className="bg-white dark:bg-black/20 rounded-lg p-3 font-mono grid grid-cols-3 gap-2 mt-2">
+              <div><span className="text-gray-400">Type</span><br />CNAME</div>
+              <div><span className="text-gray-400">Name</span><br />@ or www</div>
+              <div><span className="text-gray-400">Value</span><br />swiftpos.lk</div>
+            </div>
+            <p className="mt-2">DNS changes can take up to 24 hours to propagate. After saving your domain here, contact us to activate SSL.</p>
+          </div>
+        </div>
+      </SettingsCard>
+
+      <SaveBar loading={loading} saved={saved} />
+    </form>
+  );
+}
+
+/* ──────────────────────────────────────────────────────── BILLING TAB ─── */
+
+const PLANS = [
+  {
+    id: "starter",
+    name: "Starter",
+    price: "Rs. 1,490",
+    color: "#6366F1",
+    features: ["500 products", "5 staff accounts", "2 locations", "Online storefront", "Email support"],
+    limits: "Best for small shops",
+  },
+  {
+    id: "pro",
+    name: "Pro",
+    price: "Rs. 2,900",
+    color: "#7C3AED",
+    featured: true,
+    features: ["Unlimited products", "20 staff accounts", "5 locations", "Online storefront", "Quotations & invoices", "Custom domain", "Priority support"],
+    limits: "Most popular",
+  },
+  {
+    id: "enterprise",
+    name: "Enterprise",
+    price: "Rs. 6,900",
+    color: "#0F766E",
+    features: ["Everything in Pro", "Unlimited locations & staff", "Multi-store management", "API access", "White-label option", "Dedicated support"],
+    limits: "For growing businesses",
+  },
+];
+
+/* ──────────────────────────────────────────────────── PAYHERE TAB ─── */
+function PayHereTab({ shop }) {
+  const [form, setForm] = useState({
+    payhere_enabled:         shop?.payhere_enabled ?? false,
+    payhere_sandbox:         shop?.payhere_sandbox ?? true,
+    payhere_merchant_id:     shop?.payhere_merchant_id ?? "",
+    payhere_merchant_secret: shop?.payhere_merchant_secret ?? "",
+    payhere_currency:        shop?.payhere_currency ?? "LKR",
+  });
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const set = (k, v) => setForm(p => ({ ...p, [k]: v }));
+
+  async function handleSave() {
+    setSaving(true);
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
+    await supabase.from("shops").update(form).eq("id", profile.shop_id);
+    setSaved(true); setTimeout(() => setSaved(false), 2500);
+    setSaving(false);
+  }
+
+  return (
+    <div className="space-y-5 max-w-2xl">
+      {/* Status banner */}
+      <div className={`rounded-2xl p-5 border-2 ${form.payhere_enabled ? "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30" : "bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30"}`}>
+        <div className="flex items-start gap-3">
+          <span className="text-2xl">{form.payhere_enabled ? "✅" : "⚙️"}</span>
+          <div>
+            <p className="font-semibold text-gray-900 dark:text-white text-sm">
+              {form.payhere_enabled ? "PayHere is enabled" : "PayHere is disabled"}
+            </p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              {form.payhere_enabled
+                ? "Customers can pay online via PayHere on your storefront."
+                : "Set up your PayHere credentials below. You can enable it once your PayHere account is approved."}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Credentials */}
+      <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-gray-200 dark:border-white/10 p-5 space-y-4">
+        <h3 className="font-semibold text-gray-900 dark:text-white">Credentials</h3>
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          Get your credentials from the{" "}
+          <span className="font-medium text-violet-600 dark:text-violet-400">PayHere Merchant Portal</span>
+          {" "}→ Integrations → Domain / App.
+        </p>
+
+        <div className="space-y-3">
+          <div>
+            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Merchant ID</label>
+            <input
+              value={form.payhere_merchant_id}
+              onChange={e => set("payhere_merchant_id", e.target.value)}
+              placeholder="e.g. 1234567"
+              className="w-full h-10 px-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Merchant Secret</label>
+            <input
+              type="password"
+              value={form.payhere_merchant_secret}
+              onChange={e => set("payhere_merchant_secret", e.target.value)}
+              placeholder="Your merchant secret key"
+              className="w-full h-10 px-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+            />
+            <p className="text-xs text-gray-400 mt-1">This is stored securely and never shown publicly.</p>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Currency</label>
+            <select
+              value={form.payhere_currency}
+              onChange={e => set("payhere_currency", e.target.value)}
+              className="h-10 px-3 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+              <option value="LKR">LKR — Sri Lankan Rupee</option>
+              <option value="USD">USD — US Dollar</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Mode + Enable toggles */}
+      <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-gray-200 dark:border-white/10 p-5 space-y-4">
+        <h3 className="font-semibold text-gray-900 dark:text-white">Options</h3>
+        {[
+          {
+            key: "payhere_sandbox",
+            label: "Sandbox Mode",
+            desc: "Use PayHere sandbox for testing. Turn off when going live.",
+          },
+          {
+            key: "payhere_enabled",
+            label: "Enable PayHere on Storefront",
+            desc: "Show PayHere payment option at checkout.",
+          },
+        ].map(opt => (
+          <div key={opt.key} className="flex items-center justify-between py-1">
+            <div>
+              <p className="text-sm font-medium text-gray-900 dark:text-white">{opt.label}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{opt.desc}</p>
+            </div>
+            <button onClick={() => set(opt.key, !form[opt.key])}
+              className={`relative w-12 h-6 rounded-full transition-colors ${form[opt.key] ? "bg-violet-600" : "bg-gray-200 dark:bg-white/10"}`}>
+              <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${form[opt.key] ? "translate-x-6" : ""}`} />
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {/* Info box */}
+      <div className="bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 rounded-2xl p-4 flex gap-3">
+        <span className="text-blue-500 text-lg shrink-0">ℹ️</span>
+        <div className="text-xs text-blue-700 dark:text-blue-300 space-y-1">
+          <p className="font-semibold">How to set up PayHere</p>
+          <ol className="list-decimal list-inside space-y-0.5 text-blue-600 dark:text-blue-400">
+            <li>Register at payhere.lk and apply for a merchant account</li>
+            <li>Once approved, go to Integrations → Domain / App</li>
+            <li>Add your storefront URL as an allowed domain</li>
+            <li>Copy your Merchant ID and Secret, paste above</li>
+            <li>Test in sandbox mode first, then disable sandbox when live</li>
+          </ol>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <button onClick={handleSave} disabled={saving}
+          className="px-6 py-2.5 bg-violet-600 text-white font-semibold text-sm rounded-xl hover:bg-violet-700 disabled:opacity-50 transition-colors">
+          {saving ? "Saving…" : "Save PayHere Settings"}
+        </button>
+        {saved && <span className="text-sm text-emerald-600 dark:text-emerald-400 font-medium">✓ Saved</span>}
+      </div>
+    </div>
+  );
+}
+
+/* ──────────────────────────────────────────────────── BILLING TAB ─── */
+function BillingTab({ subscription, shop }) {
+  const now = new Date();
+  const trialEnds = subscription?.trial_ends_at ? new Date(subscription.trial_ends_at) : null;
+  const daysLeft = trialEnds ? Math.max(0, Math.ceil((trialEnds - now) / (1000 * 60 * 60 * 24))) : 0;
+  const isOnTrial = subscription?.plan === "trial";
+  const isExpired = isOnTrial && daysLeft === 0;
+  const isActive = subscription?.status === "active" && !isExpired;
+  const currentPlan = PLANS.find((p) => p.id === subscription?.plan);
+
+  function getWhatsAppLink(plan) {
+    const msg = encodeURIComponent(`Hi! I'd like to upgrade my SwiftPOS account (shop: ${shop.name}, slug: ${shop.slug}) to the ${plan.name} plan (${plan.price}/month).`);
+    return `https://wa.me/94773705634?text=${msg}`;
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      {/* Current plan card */}
+      <SettingsCard title="Current Plan" description="Your subscription status and usage.">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className={`text-2xl font-bold ${isExpired ? "text-red-600 dark:text-red-400" : "text-gray-900 dark:text-white"}`}>
+                {isOnTrial ? "Free Trial" : currentPlan?.name ?? "Unknown"}
+              </span>
+              <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                isExpired ? "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400"
+                : isActive ? "bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400"
+                : "bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-400"
+              }`}>
+                {isExpired ? "Expired" : isActive ? "Active" : subscription?.status ?? "—"}
+              </span>
+            </div>
+            {isOnTrial && !isExpired && (
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                {daysLeft} day{daysLeft !== 1 ? "s" : ""} remaining · Full access to all features
+              </p>
+            )}
+            {isExpired && (
+              <p className="text-sm text-red-600 dark:text-red-400">
+                Trial ended. Upgrade below to continue using SwiftPOS.
+              </p>
+            )}
+            {!isOnTrial && subscription?.current_period_end && (
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Renews on {new Date(subscription.current_period_end).toLocaleDateString("en-LK", { day: "numeric", month: "long", year: "numeric" })}
+              </p>
+            )}
+          </div>
+
+          {isOnTrial && (
+            <div className="shrink-0">
+              {!isExpired ? (
+                <div className="relative w-16 h-16">
+                  <svg className="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
+                    <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e5e7eb" strokeWidth="3" />
+                    <circle cx="18" cy="18" r="15.9" fill="none" stroke="#7C3AED" strokeWidth="3"
+                      strokeDasharray={`${(daysLeft / 7) * 100} 100`} strokeLinecap="round" />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-lg font-bold text-gray-900 dark:text-white leading-none">{daysLeft}</span>
+                    <span className="text-[9px] text-gray-500">days</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="w-16 h-16 bg-red-100 dark:bg-red-500/20 rounded-full flex items-center justify-center text-2xl">⏰</div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Usage stats */}
+        <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-gray-100 dark:border-white/10">
+          {[
+            { label: "Products", limit: subscription?.max_products ?? "—" },
+            { label: "Staff", limit: subscription?.max_staff ?? "—" },
+            { label: "Storefront", limit: subscription?.storefront_allowed ? "✓ Enabled" : "✗ Locked" },
+          ].map((item) => (
+            <div key={item.label} className="text-center p-3 rounded-xl bg-gray-50 dark:bg-white/5">
+              <p className="text-sm font-bold text-gray-900 dark:text-white">{item.limit >= 1000 ? "Unlimited" : item.limit}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{item.label}</p>
+            </div>
+          ))}
+        </div>
+      </SettingsCard>
+
+      {/* Plan cards */}
+      <div>
+        <h2 className="text-base font-bold text-gray-900 dark:text-white mb-4">Upgrade your plan</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {PLANS.map((plan) => (
+            <div key={plan.id}
+              className={`relative rounded-2xl p-5 flex flex-col border transition-all ${
+                plan.featured
+                  ? "border-violet-500 shadow-lg shadow-violet-500/20 bg-gradient-to-b from-violet-600 to-indigo-700 text-white"
+                  : "border-gray-200 dark:border-white/10 bg-white dark:bg-white/5"
+              }`}>
+              {plan.featured && (
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-white text-violet-700 text-[10px] font-bold px-3 py-0.5 rounded-full">
+                  MOST POPULAR
+                </div>
+              )}
+              <div className="mb-4">
+                <h3 className={`font-bold text-lg ${plan.featured ? "text-white" : "text-gray-900 dark:text-white"}`}>{plan.name}</h3>
+                <p className={`text-xs mt-0.5 ${plan.featured ? "text-white/70" : "text-gray-400"}`}>{plan.limits}</p>
+                <div className="flex items-baseline gap-1 mt-3">
+                  <span className={`text-2xl font-bold ${plan.featured ? "text-white" : "text-gray-900 dark:text-white"}`}>{plan.price}</span>
+                  <span className={`text-sm ${plan.featured ? "text-white/60" : "text-gray-400"}`}>/month</span>
+                </div>
+              </div>
+
+              <ul className="flex flex-col gap-1.5 flex-1 mb-5">
+                {plan.features.map((f) => (
+                  <li key={f} className={`flex items-center gap-2 text-sm ${plan.featured ? "text-white/90" : "text-gray-600 dark:text-gray-300"}`}>
+                    <span className={`text-sm ${plan.featured ? "text-green-300" : "text-green-500"}`}>✓</span> {f}
+                  </li>
+                ))}
+              </ul>
+
+              <a href={getWhatsAppLink(plan)} target="_blank" rel="noopener noreferrer"
+                className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all hover:opacity-90 ${
+                  plan.featured
+                    ? "bg-white text-violet-700"
+                    : "bg-gray-900 dark:bg-white text-white dark:text-gray-900"
+                }`}>
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                </svg>
+                Upgrade via WhatsApp
+              </a>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Bank transfer */}
+      <SettingsCard title="Payment Methods" description="How to pay for your SwiftPOS subscription.">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="rounded-xl p-4 bg-green-50 dark:bg-green-500/10 border border-green-200 dark:border-green-500/20">
+            <p className="text-sm font-bold text-green-900 dark:text-green-300 mb-3 flex items-center gap-2">
+              <span>🏦</span> Bank Transfer
+            </p>
+            <div className="text-xs text-green-800 dark:text-green-400 space-y-1.5">
+              <div className="flex justify-between"><span className="font-medium">Bank:</span><span>Commercial Bank</span></div>
+              <div className="flex justify-between"><span className="font-medium">Account:</span><span className="font-mono">8001234567</span></div>
+              <div className="flex justify-between"><span className="font-medium">Name:</span><span>SwiftPOS (Pvt) Ltd</span></div>
+              <div className="flex justify-between"><span className="font-medium">Branch:</span><span>Colombo 03</span></div>
+            </div>
+            <p className="text-[10px] text-green-700 dark:text-green-500 mt-3">Send the receipt via WhatsApp to activate your plan within 24 hours.</p>
+          </div>
+
+          <div className="rounded-xl p-4 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20">
+            <p className="text-sm font-bold text-blue-900 dark:text-blue-300 mb-3 flex items-center gap-2">
+              <span>💬</span> Contact Us
+            </p>
+            <p className="text-xs text-blue-800 dark:text-blue-400 mb-4">
+              Have questions about pricing, need a custom plan, or want to pay by card? Reach us directly.
+            </p>
+            <a href="https://wa.me/94773705634" target="_blank" rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 w-full py-2 rounded-lg bg-[#25D366] text-white text-xs font-bold hover:bg-[#20BD5C] transition-colors">
+              <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+              </svg>
+              Chat on WhatsApp
+            </a>
+          </div>
+        </div>
+      </SettingsCard>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────── SHARED UI COMPONENTS ─── */
+
+function SettingsCard({ title, description, children }) {
+  return (
+    <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-gray-200 dark:border-white/10 overflow-hidden">
+      <div className="px-6 py-4 border-b border-gray-100 dark:border-white/10">
+        <h2 className="font-semibold text-gray-900 dark:text-white">{title}</h2>
+        {description && <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{description}</p>}
+      </div>
+      <div className="px-6 py-5">{children}</div>
+    </div>
+  );
+}
+
+function Field({ label, type = "text", value, onChange, placeholder, required, prefix, step, className = "" }) {
+  return (
+    <div className={className}>
+      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+        {label} {required && <span className="text-red-500">*</span>}
+      </label>
+      <div className="relative flex items-center">
+        {prefix && (
+          <span className="absolute left-3 text-sm text-gray-400 pointer-events-none">{prefix}</span>
+        )}
+        <input type={type} value={value} onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder} required={required} step={step}
+          className={`w-full h-10 px-3 rounded-xl text-sm border bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 transition-shadow ${prefix ? "pl-7" : ""}`}
+        />
+      </div>
+    </div>
+  );
+}
+
+function Toggle({ checked, onChange }) {
+  return (
+    <button type="button" onClick={() => onChange(!checked)}
+      className={`relative w-12 h-6 rounded-full transition-colors ${checked ? "bg-violet-600" : "bg-gray-300 dark:bg-gray-600"}`}>
+      <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${checked ? "translate-x-6" : "translate-x-0"}`} />
+    </button>
+  );
+}
+
+function SaveBar({ loading, saved }) {
+  return (
+    <div className="flex items-center gap-4 sticky bottom-0 bg-white dark:bg-[#0A0A0F] border-t border-gray-200 dark:border-white/10 -mx-6 px-6 py-4">
+      <button type="submit" disabled={loading}
+        className="px-6 py-2.5 bg-violet-600 hover:bg-violet-700 text-white font-semibold text-sm rounded-xl transition-colors disabled:opacity-60">
+        {loading ? "Saving..." : "Save changes"}
+      </button>
+      {saved && (
+        <span className="flex items-center gap-1.5 text-sm font-medium text-green-600 dark:text-green-400">
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+          </svg>
+          Saved successfully
+        </span>
+      )}
+    </div>
+  );
+}
+
+function LogoUpload({ shopId, logoUrl, onChange }) {
+  const fileRef = useRef(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function handleFile(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate: image only, max 2MB
+    if (!file.type.startsWith("image/")) {
+      setError("Please upload an image file (PNG, JPG, SVG, WebP).");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError("Image must be smaller than 2 MB.");
+      return;
+    }
+
+    setError(null);
+    setUploading(true);
+
+    try {
+      const supabase = createClient();
+      const ext = file.name.split(".").pop();
+      const path = `${shopId}/logo.${ext}`;
+
+      const { error: upErr } = await supabase.storage
+        .from("shop-logos")
+        .upload(path, file, { upsert: true, contentType: file.type });
+
+      if (upErr) { setError(upErr.message); return; }
+
+      const { data } = supabase.storage.from("shop-logos").getPublicUrl(path);
+      // Bust cache by appending timestamp
+      onChange(`${data.publicUrl}?t=${Date.now()}`);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  return (
+    <div>
+      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Shop Logo</label>
+      <div className="flex items-center gap-4">
+        {/* Preview */}
+        <div className="w-16 h-16 rounded-xl border-2 border-dashed border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 flex items-center justify-center overflow-hidden shrink-0">
+          {logoUrl
+            ? <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
+            : <span className="text-2xl">🏪</span>
+          }
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <button type="button" disabled={uploading}
+            onClick={() => fileRef.current?.click()}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-white/10 transition-colors disabled:opacity-50">
+            {uploading ? (
+              <>
+                <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 12a8 8 0 018-8v8H4z" />
+                </svg>
+                Uploading...
+              </>
+            ) : (
+              <>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                {logoUrl ? "Change logo" : "Upload logo"}
+              </>
+            )}
+          </button>
+          <p className="text-xs text-gray-400 dark:text-gray-500">PNG, JPG, SVG or WebP · Max 2 MB · Recommended: 400×400px square</p>
+          {error && <p className="text-xs text-red-500">{error}</p>}
+        </div>
+      </div>
+      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+    </div>
+  );
+}

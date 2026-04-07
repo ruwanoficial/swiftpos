@@ -1,5 +1,5 @@
 {
-  "name": "ceylon-pos",
+  "name": "swift-pos",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -8,9 +8,24 @@
     "start": "next start"
   },
   "dependencies": {
+    "@react-pdf/renderer": "^4.3.3",
+    "@supabase/ssr": "^0.10.0",
+    "@supabase/supabase-js": "^2.101.1",
+    "@zxing/browser": "^0.1.5",
+    "date-fns": "^4.1.0",
+    "framer-motion": "^12.38.0",
+    "idb-keyval": "^6.2.2",
+    "lucide-react": "^1.7.0",
+    "nanoid": "^5.1.7",
     "next": "16.2.2",
+    "next-themes": "^0.4.6",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "recharts": "^3.8.1",
+    "resend": "^6.10.0",
+    "slugify": "^1.6.9",
+    "zod": "^4.3.6",
+    "zustand": "^5.0.12"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

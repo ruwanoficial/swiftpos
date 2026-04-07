@@ -1,0 +1,20 @@
+import { createClient } from "@/lib/supabase/server";
+import { notFound } from "next/navigation";
+import CheckoutClient from "./CheckoutClient";
+
+export const metadata = { title: "Checkout" };
+
+export default async function CheckoutPage({ params }) {
+  const { slug } = await params;
+  const supabase = await createClient();
+
+  const { data: shop } = await supabase
+    .from("shops")
+    .select("*")
+    .eq("slug", slug)
+    .single();
+
+  if (!shop) notFound();
+
+  return <CheckoutClient shop={shop} slug={slug} />;
+}

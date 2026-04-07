@@ -1,0 +1,228 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { CheckCircle, XCircle, Clock, Loader2, RefreshCw, CalendarDays, Plus } from "lucide-react";
+import { format, addDays } from "date-fns";
+
+export default function ShopAdminActions({ shop, subscription }) {
+  const router = useRouter();
+  const [loading, setLoading] = useState(null);
+  const [msg, setMsg] = useState(null);
+
+  // Trial extension
+  const [extendDays, setExtendDays] = useState("7");
+
+  // Manual period override
+  const [periodEnd, setPeriodEnd] = useState(
+    subscription?.current_period_end
+      ? format(new Date(subscription.current_period_end), "yyyy-MM-dd")
+      : format(addDays(new Date(), 30), "yyyy-MM-dd")
+  );
+
+  async function call(action, extra = {}) {
+    setLoading(action);
+    setMsg(null);
+    try {
+      const res = await fetch("/api/admin/shop-actions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, shopId: shop.id, ...extra }),
+      });
+      const data = await res.json();
+      setMsg({ ok: res.ok, text: data.message ?? (res.ok ? "Done" : data.error) });
+      if (res.ok) router.refresh();
+    } catch (err) {
+      setMsg({ ok: false, text: err.message });
+    } finally {
+      setLoading(null);
+    }
+  }
+
+  const isActive   = subscription?.status === "active";
+  const isTrial    = subscription?.plan === "trial";
+  const trialEnds  = subscription?.trial_ends_at ? new Date(subscription.trial_ends_at) : null;
+  const trialExpired = trialEnds && trialEnds < new Date();
+
+  const trialEndsDisplay = trialEnds
+    ? format(trialEnds, "MMM d, yyyy")
+    : "—";
+
+  const periodEndDisplay = subscription?.current_period_end
+    ? format(new Date(subscription.current_period_end), "MMM d, yyyy")
+    : "—";
+
+  return (
+    <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden sticky top-8 flex flex-col gap-0">
+
+      {/* ── Trial management ── */}
+      <div className="px-5 py-4 border-b border-white/8">
+        <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-3">Trial</p>
+
+        <div className="text-xs text-gray-500 mb-3 space-y-1">
+          <div className="flex justify-between">
+            <span>Current ends</span>
+            <span className={`font-semibold ${trialExpired ? "text-rose-400" : "text-white"}`}>
+              {trialEndsDisplay} {trialExpired ? "(expired)" : ""}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex gap-2 mb-2">
+          <div className="flex items-center gap-1.5 flex-1">
+            <span className="text-[10px] text-gray-600 whitespace-nowrap">Add days:</span>
+            <input
+              type="number"
+              min="1"
+              max="365"
+              value={extendDays}
+              onChange={e => setExtendDays(e.target.value)}
+              className="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white text-center focus:outline-none focus:border-violet-500"
+            />
+          </div>
+          <button
+            onClick={() => call("extend_trial", { days: parseInt(extendDays) || 7 })}
+            disabled={!!loading}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 border border-amber-500/20 transition-colors disabled:opacity-40"
+          >
+            {loading === "extend_trial" ? <Loader2 className="w-3 h-3 animate-spin" /> : <Plus className="w-3 h-3" />}
+            Extend
+          </button>
+        </div>
+
+        <p className="text-[10px] text-gray-600">
+          Will set trial end to: {format(
+            addDays(
+              trialEnds && !trialExpired ? trialEnds : new Date(),
+              parseInt(extendDays) || 7
+            ),
+            "MMM d, yyyy"
+          )}
+        </p>
+      </div>
+
+      {/* ── Billing period override ── */}
+      <div className="px-5 py-4 border-b border-white/8">
+        <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-3">Billing Period</p>
+
+        <div className="text-xs text-gray-500 mb-3">
+          <div className="flex justify-between">
+            <span>Current end</span>
+            <span className="font-semibold text-white">{periodEndDisplay}</span>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <input
+            type="date"
+            value={periodEnd}
+            onChange={e => setPeriodEnd(e.target.value)}
+            className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-500"
+          />
+          <button
+            onClick={() => call("set_period_end", { periodEnd })}
+            disabled={!!loading || !periodEnd}
+            className="flex items-center justify-center gap-1.5 w-full px-3 py-2 rounded-lg text-xs font-semibold bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 border border-blue-500/20 transition-colors disabled:opacity-40"
+          >
+            {loading === "set_period_end"
+              ? <Loader2 className="w-3 h-3 animate-spin" />
+              : <CalendarDays className="w-3 h-3" />}
+            Set Period End (Grace / Manual)
+          </button>
+        </div>
+
+        <p className="text-[10px] text-gray-600 mt-1.5">
+          Use this to give grace time for late payments or manual renewals.
+        </p>
+      </div>
+
+      {/* ── Plan upgrades ── */}
+      <div className="px-5 py-4 border-b border-white/8">
+        <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2">Set Plan</p>
+        <div className="flex flex-col gap-1.5">
+          {["starter", "pro", "enterprise"].map(plan => (
+            <button
+              key={plan}
+              onClick={() => call(`set_plan_${plan}`, { plan })}
+              disabled={!!loading}
+              className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold border transition-colors disabled:opacity-40 ${
+                subscription?.plan === plan && isActive
+                  ? "bg-violet-500/20 text-violet-300 border-violet-500/40"
+                  : "bg-white/5 text-gray-300 hover:bg-white/10 border-white/10"
+              }`}
+            >
+              <span className="capitalize">{plan}</span>
+              {loading === `set_plan_${plan}` && <Loader2 className="w-3 h-3 animate-spin" />}
+              {subscription?.plan === plan && isActive && <span className="text-[9px] text-violet-400">active</span>}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Shop enable/disable ── */}
+      <div className="px-5 py-4 border-b border-white/8">
+        <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2">Account</p>
+        <div className="flex flex-col gap-1.5">
+          {isActive ? (
+            <ActionButton icon={XCircle} label="Disable Account" color="rose"
+              loading={loading === "disable"} onClick={() => call("disable")} />
+          ) : (
+            <ActionButton icon={CheckCircle} label="Enable Account" color="green"
+              loading={loading === "enable"} onClick={() => call("enable")} />
+          )}
+          <ActionButton
+            icon={RefreshCw}
+            label={shop.storefront_enabled ? "Disable Storefront" : "Enable Storefront"}
+            loading={loading === "toggle_storefront"}
+            onClick={() => call("toggle_storefront")}
+          />
+        </div>
+      </div>
+
+      {/* ── Feedback ── */}
+      {msg && (
+        <div className={`mx-4 my-3 px-3 py-2.5 rounded-xl text-xs font-medium ${
+          msg.ok
+            ? "bg-green-500/10 text-green-400 border border-green-500/20"
+            : "bg-rose-500/10 text-rose-400 border border-rose-500/20"
+        }`}>
+          {msg.text}
+        </div>
+      )}
+
+      {/* ── Shop info ── */}
+      <div className="px-5 pb-4 pt-3 space-y-1.5">
+        <p className="text-[10px] font-bold text-gray-600 uppercase tracking-widest mb-2">Shop Info</p>
+        <InfoRow label="ID"       value={shop.id.slice(0, 8) + "…"} />
+        <InfoRow label="Currency" value={shop.currency ?? "LKR"} />
+        <InfoRow label="Country"  value={shop.country ?? "Sri Lanka"} />
+        <InfoRow label="Phone"    value={shop.phone ?? "—"} />
+      </div>
+    </div>
+  );
+}
+
+function ActionButton({ icon: Icon, label, color = "default", loading, onClick }) {
+  const styles = {
+    default: "bg-white/5 text-gray-300 hover:bg-white/10 border-white/10",
+    amber:   "bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 border-amber-500/20",
+    green:   "bg-green-500/10 text-green-400 hover:bg-green-500/20 border-green-500/20",
+    rose:    "bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border-rose-500/20",
+  };
+  return (
+    <button onClick={onClick} disabled={!!loading}
+      className={`flex items-center gap-2 w-full px-3 py-2 rounded-lg text-xs font-semibold border transition-colors disabled:opacity-40 ${styles[color]}`}>
+      {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : Icon ? <Icon className="w-3.5 h-3.5" /> : null}
+      {label}
+    </button>
+  );
+}
+
+function InfoRow({ label, value }) {
+  return (
+    <div className="flex items-center justify-between">
+      <span className="text-xs text-gray-600">{label}</span>
+      <span className="text-xs text-gray-400 font-mono">{value}</span>
+    </div>
+  );
+}

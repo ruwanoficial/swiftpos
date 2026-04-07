@@ -1,0 +1,55 @@
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import StorefrontAdminClient from "./StorefrontAdminClient";
+
+export const metadata = { title: "Storefront" };
+
+export default async function StorefrontAdminPage() {
+  const supabase = await createClient();
+  const admin = createAdminClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
+  const shopId = profile.shop_id;
+
+  const { data: shop } = await supabase
+    .from("shops")
+    .select("*")
+    .eq("id", shopId)
+    .single();
+
+  // storefront_orders may not exist yet — graceful fallback
+  let storefrontOrders = [];
+  try {
+    const { data } = await admin
+      .from("storefront_orders")
+      .select("*")
+      .eq("shop_id", shopId)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    storefrontOrders = data ?? [];
+  } catch {}
+
+  // Recent POS orders for storefront activity
+  const { data: recentOrders } = await supabase
+    .from("orders")
+    .select("id, order_number, total, status, completed_at, payment_method")
+    .eq("shop_id", shopId)
+    .order("completed_at", { ascending: false })
+    .limit(20);
+
+  // Product count for store display
+  const { count: productCount } = await supabase
+    .from("products")
+    .select("id", { count: "exact", head: true })
+    .eq("shop_id", shopId)
+    .eq("is_active", true);
+
+  return (
+    <StorefrontAdminClient
+      shop={shop}
+      storefrontOrders={storefrontOrders}
+      recentOrders={recentOrders ?? []}
+      productCount={productCount ?? 0}
+    />
+  );
+}

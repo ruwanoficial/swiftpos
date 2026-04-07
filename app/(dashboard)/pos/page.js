@@ -1,0 +1,81 @@
+import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import PosTerminal from "./PosTerminal";
+
+export const metadata = { title: "POS Terminal" };
+
+export default async function PosPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: profile } = await supabase
+    .from("users")
+    .select("shop_id, full_name")
+    .eq("id", user.id)
+    .single();
+
+  // Check subscription — block POS if trial expired or account inactive
+  const { data: sub } = await supabase
+    .from("subscriptions")
+    .select("plan, status, trial_ends_at")
+    .eq("shop_id", profile.shop_id)
+    .single();
+
+  const isActive = sub?.status === "active";
+  const trialEnds = sub?.trial_ends_at ? new Date(sub.trial_ends_at) : null;
+  const trialExpired = sub?.plan === "trial" && trialEnds && trialEnds < new Date();
+
+  if (isActive && trialExpired) {
+    // Trial ended — show upgrade wall
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-gray-50 dark:bg-[#111]">
+        <div className="text-5xl mb-4">🔒</div>
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Trial Expired</h2>
+        <p className="text-gray-500 dark:text-gray-400 max-w-sm mb-6 text-sm leading-relaxed">
+          Your 3-day free trial has ended. Upgrade to a plan to continue processing sales. Your data is safe.
+        </p>
+        <div className="flex gap-3">
+          <a href="https://wa.me/94773705634?text=Hi%2C+my+trial+expired.+I+need+an+extension." target="_blank" rel="noopener noreferrer"
+            className="px-5 py-2.5 bg-green-500 hover:bg-green-400 text-white text-sm font-bold rounded-xl transition-colors">
+            WhatsApp for extension
+          </a>
+          <Link href="/billing"
+            className="px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold rounded-xl transition-colors">
+            View plans →
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const [{ data: products }, { data: categories }, { data: loyaltyProgram }] = await Promise.all([
+    supabase
+      .from("products")
+      .select("id, name, sku, barcode, selling_price, cost_price, stock_quantity, track_stock, category_id, product_images(url, is_primary)")
+      .eq("shop_id", profile.shop_id)
+      .eq("is_active", true)
+      .eq("show_on_pos", true)
+      .order("name"),
+    supabase
+      .from("categories")
+      .select("id, name")
+      .eq("shop_id", profile.shop_id)
+      .eq("is_active", true)
+      .order("name"),
+    supabase
+      .from("loyalty_programs")
+      .select("is_active, rupees_per_point, points_per_rupee, tier_silver_threshold, tier_gold_threshold")
+      .eq("shop_id", profile.shop_id)
+      .maybeSingle(),
+  ]);
+
+  return (
+    <PosTerminal
+      products={products ?? []}
+      categories={categories ?? []}
+      shopId={profile.shop_id}
+      cashierName={profile.full_name ?? "Cashier"}
+      loyaltyProgram={loyaltyProgram ?? null}
+    />
+  );
+}
