@@ -7,7 +7,7 @@ import {
   Receipt, FileText, FileBadge, Users, BarChart2,
   Globe, UserCheck, Settings, CreditCard, Clock, Store, Truck,
   Award, ScanLine, ClipboardList, Percent, Ticket, Star,
-  Wallet, TrendingUp
+  Wallet, TrendingUp, ShieldAlert
 } from "lucide-react";
 
 const NAV = [
@@ -71,7 +71,7 @@ const NAV = [
   },
 ];
 
-export default function Sidebar({ shop, subscription }) {
+export default function Sidebar({ shop, subscription, isSuperAdmin = false }) {
   const pathname = usePathname();
 
   const isOnTrial = subscription?.plan === "trial";
@@ -146,6 +146,14 @@ export default function Sidebar({ shop, subscription }) {
           <Store className="w-3.5 h-3.5 shrink-0" />
           {shop?.slug ? `store/${shop.slug}` : "Your storefront"}
         </Link>
+
+        {isSuperAdmin && (
+          <Link href="/admin"
+            className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-500/10 hover:bg-violet-100 dark:hover:bg-violet-500/20 transition-colors">
+            <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+            Super Admin
+          </Link>
+        )}
       </div>
     </aside>
   );

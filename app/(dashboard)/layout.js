@@ -26,6 +26,7 @@ export default async function DashboardLayout({ children }) {
 
   const shop = profile.shops;
   const userProfile = { ...profile, email: user.email };
+  const isSuperAdmin = !!process.env.SUPER_ADMIN_EMAIL && user.email === process.env.SUPER_ADMIN_EMAIL;
 
   // Compute trial state server-side for the banner
   const now = new Date();
@@ -48,7 +49,7 @@ export default async function DashboardLayout({ children }) {
         />
       )}
       <div className="flex flex-1 min-h-0">
-        <Sidebar shop={shop} subscription={subscription} />
+        <Sidebar shop={shop} subscription={subscription} isSuperAdmin={isSuperAdmin} />
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           <Topbar user={userProfile} subscription={subscription} />
           <main className="flex-1 overflow-auto">{children}</main>
