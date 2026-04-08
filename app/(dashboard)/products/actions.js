@@ -30,12 +30,14 @@ export async function createProduct(formData) {
     description: formData.get("description") || null,
     short_description: formData.get("short_description") || null,
     category_id: formData.get("category_id") || null,
+    brand_id: formData.get("brand_id") || null,
     selling_price: parseFloat(formData.get("selling_price")) || 0,
     cost_price: parseFloat(formData.get("cost_price")) || 0,
     compare_at_price: parseFloat(formData.get("compare_at_price")) || null,
     sku: formData.get("sku") || null,
     barcode: formData.get("barcode") || null,
     unit: formData.get("unit") || "piece",
+    weight: parseFloat(formData.get("weight")) || null,
     track_stock: formData.get("track_stock") === "on",
     stock_quantity: parseInt(formData.get("stock_quantity")) || 0,
     low_stock_threshold: parseInt(formData.get("low_stock_threshold")) || 5,
@@ -43,12 +45,29 @@ export async function createProduct(formData) {
     show_on_pos: formData.get("show_on_pos") === "on",
     show_on_storefront: formData.get("show_on_storefront") === "on",
     is_featured: formData.get("is_featured") === "on",
+    warranty_info: formData.get("warranty_info") || null,
+    warranty_months: parseInt(formData.get("warranty_months")) || null,
+    meta_title: formData.get("meta_title") || null,
+    meta_description: formData.get("meta_description") || null,
   };
 
   const { data, error } = await supabase.from("products").insert(payload).select().single();
   if (error) return { error: error.message };
 
-  redirect(`/products/${data.id}`);
+  // Save product images
+  const imageUrls = formData.getAll("image_url");
+  if (imageUrls.length > 0) {
+    const images = imageUrls.map((url, i) => ({
+      product_id: data.id,
+      shop_id: shopId,
+      url,
+      is_primary: i === 0,
+      sort_order: i,
+    }));
+    await supabase.from("product_images").insert(images);
+  }
+
+  return { id: data.id };
 }
 
 export async function updateProduct(productId, formData) {
@@ -60,12 +79,14 @@ export async function updateProduct(productId, formData) {
     description: formData.get("description") || null,
     short_description: formData.get("short_description") || null,
     category_id: formData.get("category_id") || null,
+    brand_id: formData.get("brand_id") || null,
     selling_price: parseFloat(formData.get("selling_price")) || 0,
     cost_price: parseFloat(formData.get("cost_price")) || 0,
     compare_at_price: parseFloat(formData.get("compare_at_price")) || null,
     sku: formData.get("sku") || null,
     barcode: formData.get("barcode") || null,
     unit: formData.get("unit") || "piece",
+    weight: parseFloat(formData.get("weight")) || null,
     track_stock: formData.get("track_stock") === "on",
     stock_quantity: parseInt(formData.get("stock_quantity")) || 0,
     low_stock_threshold: parseInt(formData.get("low_stock_threshold")) || 5,
@@ -73,6 +94,10 @@ export async function updateProduct(productId, formData) {
     show_on_pos: formData.get("show_on_pos") === "on",
     show_on_storefront: formData.get("show_on_storefront") === "on",
     is_featured: formData.get("is_featured") === "on",
+    warranty_info: formData.get("warranty_info") || null,
+    warranty_months: parseInt(formData.get("warranty_months")) || null,
+    meta_title: formData.get("meta_title") || null,
+    meta_description: formData.get("meta_description") || null,
   };
 
   const { error } = await supabase
