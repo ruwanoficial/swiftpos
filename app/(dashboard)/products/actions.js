@@ -114,6 +114,21 @@ export async function updateProduct(productId, formData) {
     .eq("shop_id", shopId);
 
   if (error) return { error: error.message };
+
+  // Sync product images: replace all with current set
+  const imageUrls = formData.getAll("image_url");
+  await supabase.from("product_images").delete().eq("product_id", productId);
+  if (imageUrls.length > 0) {
+    const images = imageUrls.map((url, i) => ({
+      product_id: productId,
+      shop_id: shopId,
+      url,
+      is_primary: i === 0,
+      sort_order: i,
+    }));
+    await supabase.from("product_images").insert(images);
+  }
+
   return { success: true };
 }
 

@@ -11,6 +11,7 @@ export default function EditProductPage() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [categories, setCategories] = useState([]);
+  const [brands, setBrands] = useState([]);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -21,13 +22,16 @@ export default function EditProductPage() {
       const { data: { user } } = await supabase.auth.getUser();
       const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
 
-      const [{ data: prod }, { data: cats }] = await Promise.all([
+      const [{ data: prod }, { data: cats }, { data: brnds }, { data: imgs }] = await Promise.all([
         supabase.from("products").select("*").eq("id", id).single(),
         supabase.from("categories").select("id, name").eq("shop_id", profile.shop_id).eq("is_active", true).order("name"),
+        supabase.from("brands").select("id, name").eq("shop_id", profile.shop_id).eq("is_active", true).order("name"),
+        supabase.from("product_images").select("*").eq("product_id", id).order("sort_order"),
       ]);
 
-      setProduct(prod);
+      setProduct({ ...prod, product_images: imgs ?? [] });
       setCategories(cats ?? []);
+      setBrands(brnds ?? []);
       setLoading(false);
     }
     load();
@@ -79,6 +83,7 @@ export default function EditProductPage() {
       <ProductForm
         product={product}
         categories={categories}
+        brands={brands}
         onSave={handleSave}
         onDelete={handleDelete}
         saving={saving}
