@@ -10,16 +10,28 @@ VALUES ('product-images', 'product-images', true)
 ON CONFLICT (id) DO NOTHING;
 
 -- Allow authenticated users to upload to product-images
-CREATE POLICY IF NOT EXISTS "Auth upload product-images"
-  ON storage.objects FOR INSERT TO authenticated
-  WITH CHECK (bucket_id = 'product-images');
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Auth upload product-images' AND tablename = 'objects') THEN
+    CREATE POLICY "Auth upload product-images"
+      ON storage.objects FOR INSERT TO authenticated
+      WITH CHECK (bucket_id = 'product-images');
+  END IF;
+END $$;
 
 -- Allow public read
-CREATE POLICY IF NOT EXISTS "Public read product-images"
-  ON storage.objects FOR SELECT
-  USING (bucket_id = 'product-images');
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Public read product-images' AND tablename = 'objects') THEN
+    CREATE POLICY "Public read product-images"
+      ON storage.objects FOR SELECT
+      USING (bucket_id = 'product-images');
+  END IF;
+END $$;
 
 -- Allow authenticated users to delete their uploads
-CREATE POLICY IF NOT EXISTS "Auth delete product-images"
-  ON storage.objects FOR DELETE TO authenticated
-  USING (bucket_id = 'product-images');
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Auth delete product-images' AND tablename = 'objects') THEN
+    CREATE POLICY "Auth delete product-images"
+      ON storage.objects FOR DELETE TO authenticated
+      USING (bucket_id = 'product-images');
+  END IF;
+END $$;
