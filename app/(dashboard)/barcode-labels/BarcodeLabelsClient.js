@@ -216,8 +216,12 @@ export default function BarcodeLabelsClient({ products, shopName }) {
             JsBarcode(svg, String(code), {
               format: "CODE128", width: 1.2, height: bcH,
               displayValue: true, fontSize: 7, margin: 1, textMargin: 1,
+              background: "#ffffff",
             });
-            codeHtml = `<div class="bc">${svg.outerHTML}</div>`;
+            // Convert SVG to data URL so it prints reliably across browsers
+            const svgHtml = new XMLSerializer().serializeToString(svg);
+            const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgHtml);
+            codeHtml = `<div class="bc"><img src="${svgUrl}" style="max-width:100%;max-height:${bcH}pt;display:block" /></div>`;
           } catch { codeHtml = '<div class="no-bc">Invalid barcode</div>'; }
           document.body.removeChild(svg);
         }
@@ -238,18 +242,18 @@ export default function BarcodeLabelsClient({ products, shopName }) {
     w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8">
 <title>Labels — ${shopName}</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#fff}
-.sheet{display:flex;flex-wrap:wrap;gap:1.5pt;padding:8pt}
-.label{width:${lw}pt;height:${lh}pt;border:.3pt solid #ccc;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2pt;overflow:hidden;gap:.5pt;page-break-inside:avoid}
+*{margin:0;padding:0;box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{font-family:Arial,sans-serif;background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.sheet{display:flex;flex-wrap:wrap;gap:2pt;padding:8pt}
+.label{width:${lw}pt;min-height:${lh}pt;border:.3pt solid #ccc;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2pt;gap:1pt;page-break-inside:avoid;overflow:visible}
 .shop{font-size:5pt;color:#aaa;text-align:center;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.name{font-size:6.5pt;font-weight:bold;text-align:center;width:100%;overflow:hidden;line-height:1.2;max-height:14pt}
-.bc{display:flex;align-items:center;justify-content:center;flex:1;width:100%;overflow:hidden}
-.bc svg,.bc img{max-width:100%;height:auto}
-.no-bc{font-size:5pt;color:#ccc;font-style:italic;text-align:center;flex:1;display:flex;align-items:center;justify-content:center}
+.name{font-size:6.5pt;font-weight:bold;text-align:center;width:100%;line-height:1.2}
+.bc{display:flex;align-items:center;justify-content:center;width:100%}
+.bc img{max-width:100%;display:block}
+.no-bc{font-size:5pt;color:#ccc;font-style:italic;text-align:center}
 .price{font-size:8pt;font-weight:bold;color:#000;text-align:center}
 .sku{font-size:5pt;color:#999;font-family:monospace;text-align:center}
-@media print{@page{margin:5mm;size:A4}.label{border-color:transparent}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media print{@page{margin:5mm;size:A4}.label{border-color:transparent}}
 </style></head>
 <body><div class="sheet">${labelsHtml.join("")}</div>
 <script>setTimeout(function(){window.print()},400)<\/script>
