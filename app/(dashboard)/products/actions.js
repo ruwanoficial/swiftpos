@@ -16,6 +16,13 @@ function buildSlug(name) {
   return `${base}-${nanoid(4)}`;
 }
 
+function generateEAN13() {
+  const digits = Array.from({ length: 12 }, () => Math.floor(Math.random() * 10));
+  const checksum = digits.reduce((sum, d, i) => sum + d * (i % 2 === 0 ? 1 : 3), 0);
+  const check = (10 - (checksum % 10)) % 10;
+  return [...digits, check].join("");
+}
+
 export async function createProduct(formData) {
   const supabase = await createClient();
   const shopId = await getShopId(supabase);
@@ -35,7 +42,7 @@ export async function createProduct(formData) {
     cost_price: parseFloat(formData.get("cost_price")) || 0,
     compare_at_price: parseFloat(formData.get("compare_at_price")) || null,
     sku: formData.get("sku") || null,
-    barcode: formData.get("barcode") || null,
+    barcode: formData.get("barcode") || generateEAN13(),
     unit: formData.get("unit") || "piece",
     weight: parseFloat(formData.get("weight")) || null,
     track_stock: formData.get("track_stock") === "on",

@@ -5,7 +5,15 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
-import { Upload, X, ImageIcon, Star, ChevronDown, ChevronUp, ShieldCheck } from "lucide-react";
+import { Upload, X, ImageIcon, Star, ChevronDown, ChevronUp, ShieldCheck, RefreshCw } from "lucide-react";
+
+// Generate a random EAN-13 barcode (12 digits + check digit)
+function generateEAN13() {
+  const digits = Array.from({ length: 12 }, () => Math.floor(Math.random() * 10));
+  const checksum = digits.reduce((sum, d, i) => sum + d * (i % 2 === 0 ? 1 : 3), 0);
+  const check = (10 - (checksum % 10)) % 10;
+  return [...digits, check].join("");
+}
 
 const UNITS = ["piece", "kg", "g", "liter", "ml", "box", "pack", "pair", "dozen", "meter", "cm"];
 const WARRANTY_DURATIONS = [
@@ -42,6 +50,7 @@ export default function ProductForm({ product, categories, brands = [], onSave, 
   // Live margin calc
   const [sellingPrice, setSellingPrice] = useState(product?.selling_price ?? "");
   const [costPrice, setCostPrice] = useState(product?.cost_price ?? "");
+  const [barcode, setBarcode] = useState(product?.barcode ?? "");
   const margin = sellingPrice && costPrice && parseFloat(sellingPrice) > 0
     ? (((parseFloat(sellingPrice) - parseFloat(costPrice)) / parseFloat(sellingPrice)) * 100).toFixed(1)
     : null;
@@ -232,7 +241,27 @@ export default function ProductForm({ product, categories, brands = [], onSave, 
           <Section title="Inventory & shipping">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input label="SKU" name="sku" defaultValue={product?.sku} placeholder="e.g. PHONE-SAM-A55" />
-              <Input label="Barcode" name="barcode" defaultValue={product?.barcode} placeholder="EAN / UPC / QR code" />
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Barcode</label>
+                <div className="flex gap-2">
+                  <input
+                    name="barcode"
+                    value={barcode}
+                    onChange={e => setBarcode(e.target.value)}
+                    placeholder="EAN-13 / UPC / CODE128"
+                    className="h-10 flex-1 rounded-lg border border-gray-300 dark:border-white/10 bg-white dark:bg-white/5 px-3 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setBarcode(generateEAN13())}
+                    title="Auto-generate barcode"
+                    className="h-10 px-3 rounded-lg border border-gray-300 dark:border-white/10 bg-white dark:bg-white/5 text-gray-500 dark:text-gray-400 hover:bg-violet-50 dark:hover:bg-violet-500/10 hover:text-violet-600 dark:hover:text-violet-400 hover:border-violet-300 dark:hover:border-violet-500/30 transition-colors"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                  </button>
+                </div>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Click <RefreshCw className="inline w-3 h-3" /> to auto-generate an EAN-13 barcode</p>
+              </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
