@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCartStore } from "@/lib/store/cart-store";
 import { formatCurrency } from "@/lib/utils/format";
 import CartItem from "./CartItem";
@@ -9,7 +9,11 @@ import DiscountModal from "./DiscountModal";
 
 export default function Cart({ shopId, onOrderComplete, isOnline = true, queueCheckout, loyaltyProgram }) {
   const { items, discount, customer, clearCart, holdOrder, getSubtotal, getDiscountAmount, getTotal } = useCartStore();
+  const adjustSelectedQuantity = useCartStore((s) => s.adjustSelectedQuantity);
+  const removeSelectedItem = useCartStore((s) => s.removeSelectedItem);
+  const selectNextItem = useCartStore((s) => s.selectNextItem);
   const [showPayment, setShowPayment] = useState(false);
+  const [initialPaymentMethod, setInitialPaymentMethod] = useState("cash");
   const [showDiscount, setShowDiscount] = useState(false);
   const [holdLabel, setHoldLabel] = useState("");
   const [showHold, setShowHold] = useState(false);
@@ -19,6 +23,29 @@ export default function Cart({ shopId, onOrderComplete, isOnline = true, queueCh
   const discountAmount = getDiscountAmount();
   const total = getTotal();
   const isEmpty = items.length === 0;
+
+  useEffect(() => {
+    function onCommand(e) {
+      const { type, method, delta, direction } = e.detail ?? {};
+      if (type === "pay" && !isEmpty) {
+        setInitialPaymentMethod(method ?? "cash");
+        setShowPayment(true);
+      }
+      if (type === "discount" && !isEmpty) setShowDiscount(true);
+      if (type === "hold" && !isEmpty) setShowHold(true);
+      if (type === "clear" && !isEmpty) clearCart();
+      if (type === "qty") adjustSelectedQuantity(delta ?? 1);
+      if (type === "remove") removeSelectedItem();
+      if (type === "select") selectNextItem(direction ?? 1);
+      if (type === "new-sale") {
+        setLastOrder(null);
+        if (!isEmpty) clearCart();
+      }
+    }
+
+    window.addEventListener("pos-command", onCommand);
+    return () => window.removeEventListener("pos-command", onCommand);
+  }, [adjustSelectedQuantity, clearCart, isEmpty, removeSelectedItem, selectNextItem]);
 
   function handleHold() {
     const label = holdLabel.trim() || `Order ${Date.now()}`;
@@ -223,6 +250,7 @@ export default function Cart({ shopId, onOrderComplete, isOnline = true, queueCh
           isOnline={isOnline}
           queueCheckout={queueCheckout}
           loyaltyProgram={loyaltyProgram}
+          initialMethod={initialPaymentMethod}
         />
       )}
     </>

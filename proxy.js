@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
-// Lightweight admin client for domain lookups (no cookies needed)
+const RESERVED_SUBDOMAINS = new Set(["www", "app", "api", "admin", "dashboard", "store"]);
+
 function getAdminClient() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -11,63 +12,157 @@ function getAdminClient() {
   );
 }
 
+function normalizeHost(value) {
+  return (value ?? "")
+    .toLowerCase()
+    .split(",")[0]
+    .trim()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/.*$/, "")
+    .split(":")[0]
+    .replace(/\.$/, "");
+}
+
+function getAppHosts() {
+  const hosts = new Set(["localhost", "127.0.0.1"]);
+
+  for (const value of [
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.VERCEL_URL,
+    process.env.NEXT_PUBLIC_APP_DOMAIN,
+  ]) {
+    const host = normalizeHost(value);
+    if (host) hosts.add(host);
+  }
+
+  for (const value of (process.env.APP_DOMAINS ?? "").split(",")) {
+    const host = normalizeHost(value);
+    if (host) hosts.add(host);
+  }
+
+  return hosts;
+}
+
+function getStorefrontPath(shopSlug, pathname) {
+  const existingPrefix = `/store/${shopSlug}`;
+
+  if (pathname === existingPrefix || pathname.startsWith(`${existingPrefix}/`)) {
+    return pathname;
+  }
+
+  return `${existingPrefix}${pathname === "/" ? "" : pathname}`;
+}
+
+function getStorefrontVisiblePath(shopSlug, pathname) {
+  const existingPrefix = `/store/${shopSlug}`;
+
+  if (pathname === existingPrefix) return "/";
+  if (pathname.startsWith(`${existingPrefix}/`)) {
+    return pathname.slice(existingPrefix.length) || "/";
+  }
+
+  return null;
+}
+
+async function findShopByDomain(admin, column, host, options = {}) {
+  const { includeWwwVariants = true, requireStorefrontEnabled = false } = options;
+  const withoutWww = host.startsWith("www.") ? host.slice(4) : null;
+  const withWww = host.startsWith("www.") ? null : `www.${host}`;
+  const domains = includeWwwVariants
+    ? [host, withoutWww, withWww].filter(Boolean)
+    : [host];
+
+  let query = admin
+    .from("shops")
+    .select("id, slug")
+    .in(column, domains)
+    .limit(1);
+
+  if (requireStorefrontEnabled) {
+    query = query.eq("storefront_enabled", true);
+  }
+
+  const { data } = await query.maybeSingle();
+
+  return data ?? null;
+}
+
+function rewriteToStorefront(nextUrl, shopSlug, host) {
+  const url = nextUrl.clone();
+  url.pathname = getStorefrontPath(shopSlug, nextUrl.pathname);
+  const res = NextResponse.rewrite(url);
+  res.headers.set("x-shop-slug", shopSlug);
+  res.headers.set("x-storefront-domain", host);
+  return res;
+}
+
 export async function proxy(request) {
   const { nextUrl } = request;
   const pathname = nextUrl.pathname;
-  const hostname = request.headers.get("host") ?? "";
+  const host = normalizeHost(request.headers.get("x-forwarded-host") ?? request.headers.get("host"));
+  const appHosts = getAppHosts();
+  const matchingAppHost = [...appHosts].find((appHost) => host.endsWith(`.${appHost}`));
+  const isAppDomain =
+    appHosts.has(host) ||
+    host.endsWith(".vercel.app") ||
+    Boolean(matchingAppHost);
+  let posDomainShop = null;
+  let isTenantPosDomain = false;
 
-  // Strip port for local dev
-  const host = hostname.split(":")[0];
-
-  const appHost = (process.env.NEXT_PUBLIC_APP_URL ?? "localhost")
-    .replace(/https?:\/\//, "")
-    .split(":")[0];
-
-  const isAppDomain = host === appHost || host === "localhost" || host === "127.0.0.1" || host.endsWith(".vercel.app");
-
-  // ─── Custom domain / subdomain routing ─────────────────────────────────────
   if (!isAppDomain) {
     const admin = getAdminClient();
+    posDomainShop = await findShopByDomain(admin, "pos_custom_domain", host, {
+      includeWwwVariants: false,
+    });
 
-    let shopSlug = null;
+    if (posDomainShop?.slug) {
+      isTenantPosDomain = true;
+    } else {
+      const storefrontShop = await findShopByDomain(admin, "storefront_custom_domain", host, {
+        includeWwwVariants: true,
+        requireStorefrontEnabled: true,
+      });
 
-    // 1. Look up exact custom domain match
-    const { data: byDomain } = await admin
-      .from("shops")
-      .select("slug, storefront_enabled")
-      .eq("storefront_custom_domain", host)
-      .single();
+      if (storefrontShop?.slug) {
+        const visiblePath = getStorefrontVisiblePath(storefrontShop.slug, pathname);
+        if (visiblePath) {
+          const url = nextUrl.clone();
+          url.pathname = visiblePath;
+          return NextResponse.redirect(url);
+        }
 
-    if (byDomain?.storefront_enabled) {
-      shopSlug = byDomain.slug;
-    }
-
-    // 2. Check if it's a subdomain of our app domain (shopname.swiftpos.lk)
-    if (!shopSlug && host.endsWith(`.${appHost}`)) {
-      const sub = host.replace(`.${appHost}`, "");
-      if (!["www", "app", "api", "admin"].includes(sub)) {
-        const { data: bySub } = await admin
-          .from("shops")
-          .select("slug, storefront_enabled")
-          .eq("slug", sub)
-          .single();
-        if (bySub?.storefront_enabled) shopSlug = bySub.slug;
+        return rewriteToStorefront(nextUrl, storefrontShop.slug, host);
       }
-    }
 
-    if (shopSlug) {
-      const url = nextUrl.clone();
-      url.pathname = `/store/${shopSlug}${pathname === "/" ? "" : pathname}`;
-      const res = NextResponse.rewrite(url);
-      res.headers.set("x-shop-slug", shopSlug);
-      return res;
+      return new NextResponse("Domain not found", { status: 404 });
     }
-
-    // Unknown host — show 404
-    return NextResponse.rewrite(new URL("/not-found", nextUrl));
   }
 
-  // ─── Main app domain — normal auth flow ────────────────────────────────────
+  if (matchingAppHost) {
+    const subdomain = host.slice(0, -1 * (`.${matchingAppHost}`).length);
+
+    if (subdomain && !RESERVED_SUBDOMAINS.has(subdomain)) {
+      const admin = getAdminClient();
+      const { data: bySubdomain } = await admin
+        .from("shops")
+        .select("slug")
+        .eq("slug", subdomain)
+        .eq("storefront_enabled", true)
+        .maybeSingle();
+
+      if (bySubdomain?.slug) {
+        const visiblePath = getStorefrontVisiblePath(bySubdomain.slug, pathname);
+        if (visiblePath) {
+          const url = nextUrl.clone();
+          url.pathname = visiblePath;
+          return NextResponse.redirect(url);
+        }
+
+        return rewriteToStorefront(nextUrl, bySubdomain.slug, host);
+      }
+    }
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -93,13 +188,31 @@ export async function proxy(request) {
     .some((p) => pathname.startsWith(p));
   const isStorefront = pathname.startsWith("/store/");
   const isApi = pathname.startsWith("/api/");
-  const isMarketing = pathname === "/" || ["/hardware", "/about", "/contact"].some((p) => pathname.startsWith(p));
+  const isMarketing = !isTenantPosDomain && (pathname === "/" || ["/hardware", "/about", "/contact"].some((p) => pathname.startsWith(p)));
   const isOnboarding = pathname.startsWith("/onboarding");
+
+  if (isTenantPosDomain && pathname === "/") {
+    const url = nextUrl.clone();
+    url.pathname = "/dashboard";
+    return NextResponse.redirect(url);
+  }
 
   if (!user && !isAuthPage && !isStorefront && !isApi && !isMarketing && !isOnboarding) {
     const url = nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
+  }
+
+  if (user && isTenantPosDomain && posDomainShop?.id) {
+    const { data: profile } = await supabase
+      .from("users")
+      .select("shop_id")
+      .eq("id", user.id)
+      .single();
+
+    if (profile?.shop_id && profile.shop_id !== posDomainShop.id) {
+      return new NextResponse("This POS domain belongs to another shop", { status: 403 });
+    }
   }
 
   if (user && isAuthPage) {

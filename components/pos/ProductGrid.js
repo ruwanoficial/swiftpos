@@ -2,11 +2,12 @@
 
 import { useState, useRef, useEffect } from "react";
 import ProductCard from "./ProductCard";
+import { useCartStore } from "@/lib/store/cart-store";
 
-export default function ProductGrid({ products, categories, focusRef, setSearchRef }) {
+export default function ProductGrid({ products, categories, focusRef, setSearchRef, activeCategory, onCategoryChange, posSettings }) {
   const [search, setSearch] = useState("");
-  const [activeCategory, setActiveCategory] = useState("all");
   const searchRef = useRef(null);
+  const addItem = useCartStore((s) => s.addItem);
 
   // Expose focus + search setter to parent
   useEffect(() => {
@@ -16,8 +17,8 @@ export default function ProductGrid({ products, categories, focusRef, setSearchR
 
   // Keep search box focused for barcode scanning
   useEffect(() => {
-    searchRef.current?.focus();
-  }, []);
+    if (posSettings?.keep_search_focused !== false) searchRef.current?.focus();
+  }, [posSettings?.keep_search_focused]);
 
   const filtered = products.filter((p) => {
     const matchSearch =
@@ -25,10 +26,27 @@ export default function ProductGrid({ products, categories, focusRef, setSearchR
       p.name.toLowerCase().includes(search.toLowerCase()) ||
       p.sku?.toLowerCase().includes(search.toLowerCase()) ||
       p.barcode?.includes(search);
-    const matchCategory =
-      activeCategory === "all" || p.category_id === activeCategory;
+    const matchCategory = activeCategory === "all" || p.category_id === activeCategory;
     return matchSearch && matchCategory;
   });
+
+  function handleSearchKeyDown(e) {
+    if (e.key !== "Enter") return;
+    if (posSettings?.barcode_enter_add === false) return;
+    const needle = search.trim().toLowerCase();
+    if (!needle) return;
+
+    const exact = products.find((p) =>
+      p.barcode?.toLowerCase() === needle ||
+      p.sku?.toLowerCase() === needle ||
+      p.name.toLowerCase() === needle
+    );
+    if (exact) {
+      e.preventDefault();
+      addItem(exact);
+      setSearch("");
+    }
+  }
 
   return (
     <div className="flex flex-col h-full min-h-0">
@@ -42,6 +60,7 @@ export default function ProductGrid({ products, categories, focusRef, setSearchR
             ref={searchRef}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={handleSearchKeyDown}
             placeholder="Search or scan barcode..."
             className="w-full h-10 pl-9 pr-4 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
           />
@@ -58,9 +77,9 @@ export default function ProductGrid({ products, categories, focusRef, setSearchR
       {/* Category tabs */}
       {categories.length > 0 && (
         <div className="flex gap-2 px-3 py-2 overflow-x-auto shrink-0 border-b border-gray-100 scrollbar-hide">
-          <CategoryTab label="All" active={activeCategory === "all"} onClick={() => setActiveCategory("all")} />
+          <CategoryTab label="All" active={activeCategory === "all"} onClick={() => onCategoryChange("all")} />
           {categories.map((c) => (
-            <CategoryTab key={c.id} label={c.name} active={activeCategory === c.id} onClick={() => setActiveCategory(c.id)} />
+            <CategoryTab key={c.id} label={c.name} active={activeCategory === c.id} onClick={() => onCategoryChange(c.id)} />
           ))}
         </div>
       )}

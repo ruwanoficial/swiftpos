@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 
 const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL?.trim();
 
@@ -26,13 +27,15 @@ export async function loginWithPassword(formData) {
 
 export async function loginWithMagicLink(formData) {
   const supabase = await createClient();
+  const headersList = await headers();
 
   const email = formData.get("email");
+  const origin = headersList.get("origin") ?? process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: {
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard`,
+      emailRedirectTo: `${origin}/dashboard`,
     },
   });
 

@@ -93,6 +93,21 @@ const PALETTE_PRESETS = [
 
 const fmtAmt = (n) => `Rs. ${Number(n ?? 0).toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+function normalizeDomainInput(value) {
+  return (value ?? "")
+    .toLowerCase()
+    .trim()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/.*$/, "")
+    .split(":")[0]
+    .replace(/\.$/, "");
+}
+
+const PLATFORM_DOMAIN =
+  normalizeDomainInput(process.env.NEXT_PUBLIC_APP_DOMAIN) ||
+  normalizeDomainInput(process.env.NEXT_PUBLIC_APP_URL) ||
+  "swiftpos.com";
+
 function CopyBtn({ text }) {
   const [copied, setCopied] = useState(false);
   return (
@@ -653,6 +668,8 @@ function SettingsTab({ shop, onUpdate }) {
   const [storefront_enabled, setEnabled] = useState(shop?.storefront_enabled ?? false);
   const [show_prices, setShowPrices]   = useState(shop?.storefront_show_prices ?? true);
   const [allow_orders, setAllowOrders] = useState(shop?.storefront_allow_orders ?? false);
+  const [storefrontDomain, setStorefrontDomain] = useState(shop?.storefront_custom_domain ?? "");
+  const [posDomain, setPosDomain] = useState(shop?.pos_custom_domain ?? "");
   const [saving, setSaving] = useState(false);
   const [saved,  setSaved]  = useState(false);
 
@@ -665,9 +682,22 @@ function SettingsTab({ shop, onUpdate }) {
       storefront_enabled,
       storefront_show_prices: show_prices,
       storefront_allow_orders: allow_orders,
+      storefront_custom_domain: normalizeDomainInput(storefrontDomain) || null,
+      pos_custom_domain: normalizeDomainInput(posDomain) || null,
     }).eq("id", profile.shop_id);
+    const normalizedDomains = {
+      storefront_custom_domain: normalizeDomainInput(storefrontDomain) || "",
+      pos_custom_domain: normalizeDomainInput(posDomain) || "",
+    };
+    setStorefrontDomain(normalizedDomains.storefront_custom_domain);
+    setPosDomain(normalizedDomains.pos_custom_domain);
     setSaved(true); setTimeout(() => setSaved(false), 2000);
-    onUpdate({ storefront_enabled, storefront_show_prices: show_prices, storefront_allow_orders: allow_orders });
+    onUpdate({
+      storefront_enabled,
+      storefront_show_prices: show_prices,
+      storefront_allow_orders: allow_orders,
+      ...normalizedDomains,
+    });
     setSaving(false);
   }
 
@@ -688,6 +718,47 @@ function SettingsTab({ shop, onUpdate }) {
             <Toggle value={opt.val} onChange={opt.set} />
           </div>
         ))}
+      </div>
+
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
+        <h3 className="font-semibold text-gray-800">Custom Domains</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Field label="Storefront domain" hint="Customer-facing website, e.g. myshop.lk or www.myshop.lk">
+            <input
+              value={storefrontDomain}
+              onChange={e => setStorefrontDomain(e.target.value)}
+              placeholder="myshop.lk"
+              className={INPUT}
+            />
+          </Field>
+          <Field label="POS/admin domain" hint="Private POS login URL, e.g. pos.myshop.lk">
+            <input
+              value={posDomain}
+              onChange={e => setPosDomain(e.target.value)}
+              placeholder="pos.myshop.lk"
+              className={INPUT}
+            />
+          </Field>
+        </div>
+        <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-xs text-blue-800 space-y-2">
+          <p className="font-semibold">DNS records to create at the customer's domain provider</p>
+          <div className="grid grid-cols-3 gap-2 rounded-lg bg-white p-3 font-mono">
+            <div><span className="text-gray-400">Type</span><br />CNAME</div>
+            <div><span className="text-gray-400">Name</span><br />www</div>
+            <div><span className="text-gray-400">Value</span><br />{PLATFORM_DOMAIN}</div>
+          </div>
+          <div className="grid grid-cols-3 gap-2 rounded-lg bg-white p-3 font-mono">
+            <div><span className="text-gray-400">Type</span><br />CNAME</div>
+            <div><span className="text-gray-400">Name</span><br />pos</div>
+            <div><span className="text-gray-400">Value</span><br />{PLATFORM_DOMAIN}</div>
+          </div>
+          <div className="grid grid-cols-3 gap-2 rounded-lg bg-white p-3 font-mono">
+            <div><span className="text-gray-400">Type</span><br />A / ALIAS</div>
+            <div><span className="text-gray-400">Name</span><br />@</div>
+            <div><span className="text-gray-400">Value</span><br />hosting provider target</div>
+          </div>
+          <p>Each custom domain must also be added in Vercel/hosting so SSL can be issued.</p>
+        </div>
       </div>
 
       {/* Store URL display */}

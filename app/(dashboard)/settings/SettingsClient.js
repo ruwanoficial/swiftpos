@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 const TABS = [
+  { id: "pos", label: "POS", icon: "Keys" },
   { id: "store", label: "Store", icon: "🏪" },
   { id: "receipt", label: "Receipt", icon: "🧾" },
   { id: "tax", label: "Tax", icon: "📊" },
@@ -12,6 +13,44 @@ const TABS = [
   { id: "payhere", label: "PayHere", icon: "💳" },
   { id: "billing", label: "Billing", icon: "📦" },
 ];
+
+const STOREFRONT_THEMES = [
+  { id: "breeze", name: "Breeze", desc: "Clean retail theme" },
+  { id: "luxe", name: "Luxe", desc: "Premium dark theme" },
+  { id: "fresh", name: "Fresh", desc: "Grocery and wellness" },
+  { id: "bold", name: "Bold", desc: "Electronics and streetwear" },
+  { id: "bistro", name: "Bistro", desc: "Food and cafe style" },
+];
+
+const DEFAULT_POS_SETTINGS = {
+  search_key: "F1",
+  camera_key: "F3",
+  discount_key: "F4",
+  hold_key: "F6",
+  recall_key: "F7",
+  payment_cash_key: "F8",
+  payment_card_key: "F9",
+  payment_checkout_key: "F10",
+  help_key: "F12",
+  category_keys_enabled: true,
+  barcode_enter_add: true,
+  keep_search_focused: true,
+};
+
+function normalizeDomainInput(value) {
+  return (value ?? "")
+    .toLowerCase()
+    .trim()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/.*$/, "")
+    .split(":")[0]
+    .replace(/\.$/, "");
+}
+
+const PLATFORM_DOMAIN =
+  normalizeDomainInput(process.env.NEXT_PUBLIC_APP_DOMAIN) ||
+  normalizeDomainInput(process.env.NEXT_PUBLIC_APP_URL) ||
+  "ceylonpos.com";
 
 const PALETTE_PRESETS = [
   { name: "Violet",  primary: "#7C3AED", accent: "#A855F7" },
@@ -49,6 +88,7 @@ export default function SettingsClient({ shop, subscription }) {
       </div>
 
       {tab === "store" && <StoreTab shop={shop} />}
+      {tab === "pos" && <PosTab shop={shop} />}
       {tab === "receipt" && <ReceiptTab shop={shop} />}
       {tab === "tax" && <TaxTab shop={shop} />}
       {tab === "storefront" && <StorefrontTab shop={shop} />}
@@ -159,6 +199,98 @@ function StoreTab({ shop }) {
 }
 
 /* ─────────────────────────────────────────────────────── RECEIPT TAB ─── */
+
+function PosTab({ shop }) {
+  const [form, setForm] = useState({ ...DEFAULT_POS_SETTINGS, ...(shop.pos_settings ?? {}) });
+  const [loading, setLoading] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+
+  async function handleSave(e) {
+    e.preventDefault();
+    setLoading(true);
+    const supabase = createClient();
+    const { error } = await supabase.from("shops").update({ pos_settings: form }).eq("id", shop.id);
+    setLoading(false);
+    if (!error) {
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    }
+  }
+
+  const keyFields = [
+    ["search_key", "Search products"],
+    ["camera_key", "Camera scanner"],
+    ["discount_key", "Discount"],
+    ["hold_key", "Hold sale"],
+    ["recall_key", "Recall sale"],
+    ["payment_cash_key", "Cash payment"],
+    ["payment_card_key", "Card payment"],
+    ["payment_checkout_key", "Open payment"],
+    ["help_key", "Shortcut help"],
+  ];
+
+  return (
+    <form onSubmit={handleSave} className="flex flex-col gap-5">
+      <SettingsCard title="Cashier Keyboard Workflow" description="Aronium-style shortcuts for fast counter sales. These apply to this shop's POS screen.">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {keyFields.map(([key, label]) => (
+            <Field key={key} label={label} value={form[key]} onChange={(v) => set(key, v.toUpperCase())} placeholder="F8" />
+          ))}
+        </div>
+      </SettingsCard>
+
+      <SettingsCard title="POS Behavior" description="Defaults for barcode scanners and category navigation.">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-800 dark:text-gray-200">Number keys switch categories</p>
+              <p className="text-xs text-gray-400">1 selects All, 2-9 select the visible category tabs.</p>
+            </div>
+            <Toggle checked={form.category_keys_enabled} onChange={(v) => set("category_keys_enabled", v)} />
+          </div>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-800 dark:text-gray-200">Enter adds exact barcode/SKU match</p>
+              <p className="text-xs text-gray-400">Useful when a USB barcode scanner types into search and presses Enter.</p>
+            </div>
+            <Toggle checked={form.barcode_enter_add} onChange={(v) => set("barcode_enter_add", v)} />
+          </div>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-800 dark:text-gray-200">Keep search focused on POS open</p>
+              <p className="text-xs text-gray-400">Cashiers can scan immediately after opening the terminal.</p>
+            </div>
+            <Toggle checked={form.keep_search_focused} onChange={(v) => set("keep_search_focused", v)} />
+          </div>
+        </div>
+      </SettingsCard>
+
+      <SettingsCard title="Shortcut Reference" description="The same guide appears inside the POS with the help key.">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+          {[
+            ["F2 / arrows", "Select cart line"],
+            ["+ / -", "Change quantity"],
+            ["Delete", "Remove line"],
+            ["Ctrl+N", "New sale"],
+            ["Ctrl+L", "Clear cart"],
+            ["Enter", "Add exact scan"],
+            ["Esc", "Close modal"],
+            ["1-9", "Categories"],
+          ].map(([key, label]) => (
+            <div key={key} className="rounded-xl border border-gray-200 dark:border-white/10 p-3">
+              <kbd className="font-mono font-bold text-gray-900 dark:text-white">{key}</kbd>
+              <p className="text-gray-500 dark:text-gray-400 mt-1">{label}</p>
+            </div>
+          ))}
+        </div>
+      </SettingsCard>
+
+      <SaveBar loading={loading} saved={saved} />
+    </form>
+  );
+}
 
 function ReceiptTab({ shop }) {
   const [form, setForm] = useState({
@@ -355,8 +487,10 @@ function TaxTab({ shop }) {
 /* ─────────────────────────────────────────────────── STOREFRONT TAB ─── */
 
 function StorefrontTab({ shop }) {
+  const currentThemeSettings = shop.theme_settings ?? {};
   const [form, setForm] = useState({
     storefront_enabled: shop.storefront_enabled ?? false,
+    storefront_theme: shop.storefront_theme ?? "breeze",
     storefront_tagline: shop.storefront_tagline ?? "",
     description: shop.description ?? "",
     storefront_announcement: shop.storefront_announcement ?? "",
@@ -364,14 +498,53 @@ function StorefrontTab({ shop }) {
     whatsapp: shop.whatsapp ?? "",
     social_instagram: shop.social_instagram ?? "",
     social_facebook: shop.social_facebook ?? "",
+    social_tiktok: shop.social_tiktok ?? "",
+    social_youtube: shop.social_youtube ?? "",
     storefront_primary_color: shop.storefront_primary_color ?? "#7C3AED",
     storefront_accent_color: shop.storefront_accent_color ?? "#A855F7",
     storefront_custom_domain: shop.storefront_custom_domain ?? "",
+    pos_custom_domain: shop.pos_custom_domain ?? "",
+    theme_settings: {
+      hero: {
+        heading: currentThemeSettings.hero?.heading ?? shop.name ?? "",
+        subheading: currentThemeSettings.hero?.subheading ?? shop.description ?? "",
+        cta_label: currentThemeSettings.hero?.cta_label ?? "Shop All Products",
+        bg_image_url: currentThemeSettings.hero?.bg_image_url ?? "",
+      },
+      about: {
+        enabled: currentThemeSettings.about?.enabled ?? true,
+        title: currentThemeSettings.about?.title ?? "About Us",
+        body: currentThemeSettings.about?.body ?? shop.description ?? "",
+        image_url: currentThemeSettings.about?.image_url ?? "",
+      },
+      contact: {
+        enabled: currentThemeSettings.contact?.enabled ?? true,
+        phone: currentThemeSettings.contact?.phone ?? shop.phone ?? "",
+        email: currentThemeSettings.contact?.email ?? shop.email ?? "",
+        address: currentThemeSettings.contact?.address ?? shop.address_line1 ?? "",
+        maps_url: currentThemeSettings.contact?.maps_url ?? "",
+        hours: currentThemeSettings.contact?.hours ?? "",
+      },
+      sections: {
+        show_featured: currentThemeSettings.sections?.show_featured ?? true,
+        show_categories: currentThemeSettings.sections?.show_categories ?? true,
+        show_new_arrivals: currentThemeSettings.sections?.show_new_arrivals ?? true,
+      },
+    },
   });
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
 
   function update(key, val) { setForm((f) => ({ ...f, [key]: val })); }
+  function updateTheme(section, key, val) {
+    setForm((f) => ({
+      ...f,
+      theme_settings: {
+        ...f.theme_settings,
+        [section]: { ...f.theme_settings[section], [key]: val },
+      },
+    }));
+  }
 
   function applyPreset(preset) {
     setForm((f) => ({ ...f, storefront_primary_color: preset.primary, storefront_accent_color: preset.accent }));
@@ -381,9 +554,18 @@ function StorefrontTab({ shop }) {
     e.preventDefault();
     setLoading(true);
     const supabase = createClient();
-    const { error } = await supabase.from("shops").update(form).eq("id", shop.id);
+    const payload = {
+      ...form,
+      storefront_custom_domain: normalizeDomainInput(form.storefront_custom_domain) || null,
+      pos_custom_domain: normalizeDomainInput(form.pos_custom_domain) || null,
+    };
+    const { error } = await supabase.from("shops").update(payload).eq("id", shop.id);
     setLoading(false);
-    if (!error) { setSaved(true); setTimeout(() => setSaved(false), 3000); }
+    if (!error) {
+      setForm(payload);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    }
   }
 
   const primary = form.storefront_primary_color;
@@ -404,11 +586,34 @@ function StorefrontTab({ shop }) {
         </div>
       </SettingsCard>
 
+      <SettingsCard title="Website Theme" description="Choose the full storefront layout each shop uses.">
+        <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+          {STOREFRONT_THEMES.map((theme) => (
+            <button
+              key={theme.id}
+              type="button"
+              onClick={() => update("storefront_theme", theme.id)}
+              className={`text-left rounded-xl border p-4 transition-all ${
+                form.storefront_theme === theme.id
+                  ? "border-violet-500 bg-violet-50 dark:bg-violet-500/10"
+                  : "border-gray-200 dark:border-white/10 hover:border-gray-300"
+              }`}
+            >
+              <p className="font-semibold text-sm text-gray-900 dark:text-white">{theme.name}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{theme.desc}</p>
+            </button>
+          ))}
+        </div>
+      </SettingsCard>
+
       {/* Content */}
       <SettingsCard title="Content" description="What customers see on your storefront.">
         <div className="flex flex-col gap-4">
           <LogoUpload shopId={shop.id} logoUrl={form.logo_url} onChange={(url) => update("logo_url", url)} />
           <Field label="Tagline" value={form.storefront_tagline} onChange={(v) => update("storefront_tagline", v)} placeholder="Fresh products, delivered fast" />
+          <Field label="Hero Heading" value={form.theme_settings.hero.heading} onChange={(v) => updateTheme("hero", "heading", v)} placeholder={shop.name} />
+          <Field label="Hero Button Label" value={form.theme_settings.hero.cta_label} onChange={(v) => updateTheme("hero", "cta_label", v)} placeholder="Shop All Products" />
+          <Field label="Hero Background Image URL" value={form.theme_settings.hero.bg_image_url} onChange={(v) => updateTheme("hero", "bg_image_url", v)} placeholder="https://..." />
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Description</label>
             <textarea value={form.description} onChange={(e) => update("description", e.target.value)}
@@ -419,13 +624,69 @@ function StorefrontTab({ shop }) {
         </div>
       </SettingsCard>
 
+      <SettingsCard title="Pages & Sections" description="Edit reusable content for homepage, About, and Contact pages.">
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="flex items-center justify-between rounded-xl border border-gray-200 dark:border-white/10 p-3">
+              <span className="text-sm text-gray-700 dark:text-gray-300">Featured products</span>
+              <Toggle checked={form.theme_settings.sections.show_featured} onChange={(v) => updateTheme("sections", "show_featured", v)} />
+            </div>
+            <div className="flex items-center justify-between rounded-xl border border-gray-200 dark:border-white/10 p-3">
+              <span className="text-sm text-gray-700 dark:text-gray-300">Categories</span>
+              <Toggle checked={form.theme_settings.sections.show_categories} onChange={(v) => updateTheme("sections", "show_categories", v)} />
+            </div>
+            <div className="flex items-center justify-between rounded-xl border border-gray-200 dark:border-white/10 p-3">
+              <span className="text-sm text-gray-700 dark:text-gray-300">New arrivals</span>
+              <Toggle checked={form.theme_settings.sections.show_new_arrivals} onChange={(v) => updateTheme("sections", "show_new_arrivals", v)} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="font-semibold text-sm text-gray-900 dark:text-white">About page</p>
+                <Toggle checked={form.theme_settings.about.enabled} onChange={(v) => updateTheme("about", "enabled", v)} />
+              </div>
+              <Field label="About Title" value={form.theme_settings.about.title} onChange={(v) => updateTheme("about", "title", v)} />
+              <textarea
+                value={form.theme_settings.about.body}
+                onChange={(e) => updateTheme("about", "body", e.target.value)}
+                rows={5}
+                placeholder="Tell customers your story..."
+                className="w-full rounded-xl px-3 py-2.5 text-sm border bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none"
+              />
+              <Field label="About Image URL" value={form.theme_settings.about.image_url} onChange={(v) => updateTheme("about", "image_url", v)} />
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="font-semibold text-sm text-gray-900 dark:text-white">Contact page</p>
+                <Toggle checked={form.theme_settings.contact.enabled} onChange={(v) => updateTheme("contact", "enabled", v)} />
+              </div>
+              <Field label="Contact Phone" value={form.theme_settings.contact.phone} onChange={(v) => updateTheme("contact", "phone", v)} />
+              <Field label="Contact Email" value={form.theme_settings.contact.email} onChange={(v) => updateTheme("contact", "email", v)} />
+              <Field label="Contact Address" value={form.theme_settings.contact.address} onChange={(v) => updateTheme("contact", "address", v)} />
+              <Field label="Google Maps URL" value={form.theme_settings.contact.maps_url} onChange={(v) => updateTheme("contact", "maps_url", v)} />
+              <textarea
+                value={form.theme_settings.contact.hours}
+                onChange={(e) => updateTheme("contact", "hours", e.target.value)}
+                rows={3}
+                placeholder={"Mon-Fri: 9am-6pm\nSat: 10am-4pm\nSun: Closed"}
+                className="w-full rounded-xl px-3 py-2.5 text-sm border bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none"
+              />
+            </div>
+          </div>
+        </div>
+      </SettingsCard>
+
       {/* Contact */}
       <SettingsCard title="Contact & Social" description="Links shown on your storefront.">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="WhatsApp Number" value={form.whatsapp} onChange={(v) => update("whatsapp", v)} placeholder="+94 77 000 0000" />
-          <div /> {/* spacer */}
+          <Field label="YouTube" value={form.social_youtube} onChange={(v) => update("social_youtube", v)} placeholder="channel URL or handle" />
           <Field label="Instagram handle" value={form.social_instagram} onChange={(v) => update("social_instagram", v)} placeholder="yourshop" prefix="@" />
           <Field label="Facebook handle" value={form.social_facebook} onChange={(v) => update("social_facebook", v)} placeholder="yourshop" prefix="@" />
+          <Field label="TikTok handle" value={form.social_tiktok} onChange={(v) => update("social_tiktok", v)} placeholder="yourshop" prefix="@" />
         </div>
       </SettingsCard>
 
@@ -518,18 +779,41 @@ function StorefrontTab({ shop }) {
       </SettingsCard>
 
       {/* Custom domain */}
-      <SettingsCard title="Custom Domain" description="Point your own domain (e.g. myshop.lk) to your storefront.">
-        <Field label="Your domain" value={form.storefront_custom_domain} onChange={(v) => update("storefront_custom_domain", v)} placeholder="myshop.lk or shop.mysite.lk" />
+      <SettingsCard title="Custom Domains" description="Point your customer website and private POS/admin URL to this shop.">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Field
+            label="Storefront domain"
+            value={form.storefront_custom_domain}
+            onChange={(v) => update("storefront_custom_domain", v)}
+            placeholder="myshop.lk or www.myshop.lk"
+          />
+          <Field
+            label="POS/admin domain"
+            value={form.pos_custom_domain}
+            onChange={(v) => update("pos_custom_domain", v)}
+            placeholder="pos.myshop.lk"
+          />
+        </div>
         <div className="mt-4 rounded-xl p-4 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20">
           <p className="text-sm font-semibold text-blue-900 dark:text-blue-300 mb-3">DNS Setup Instructions</p>
           <div className="space-y-2 text-xs text-blue-800 dark:text-blue-300">
-            <p>In your domain registrar's DNS settings, add this record:</p>
+            <p>Save only domain names here, without https://, ports, or paths. We normalize them automatically.</p>
             <div className="bg-white dark:bg-black/20 rounded-lg p-3 font-mono grid grid-cols-3 gap-2 mt-2">
               <div><span className="text-gray-400">Type</span><br />CNAME</div>
-              <div><span className="text-gray-400">Name</span><br />@ or www</div>
-              <div><span className="text-gray-400">Value</span><br />swiftpos.lk</div>
+              <div><span className="text-gray-400">Name</span><br />www</div>
+              <div><span className="text-gray-400">Value</span><br />{PLATFORM_DOMAIN}</div>
             </div>
-            <p className="mt-2">DNS changes can take up to 24 hours to propagate. After saving your domain here, contact us to activate SSL.</p>
+            <div className="bg-white dark:bg-black/20 rounded-lg p-3 font-mono grid grid-cols-3 gap-2">
+              <div><span className="text-gray-400">Type</span><br />CNAME</div>
+              <div><span className="text-gray-400">Name</span><br />pos</div>
+              <div><span className="text-gray-400">Value</span><br />{PLATFORM_DOMAIN}</div>
+            </div>
+            <div className="bg-white dark:bg-black/20 rounded-lg p-3 font-mono grid grid-cols-3 gap-2">
+              <div><span className="text-gray-400">Type</span><br />A / ALIAS</div>
+              <div><span className="text-gray-400">Name</span><br />@</div>
+              <div><span className="text-gray-400">Value</span><br />hosting provider target</div>
+            </div>
+            <p className="mt-2">Also add each custom domain in your hosting provider so SSL can be issued. DNS changes can take up to 24 hours.</p>
           </div>
         </div>
       </SettingsCard>

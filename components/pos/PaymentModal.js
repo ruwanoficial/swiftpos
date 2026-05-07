@@ -14,7 +14,7 @@ const METHODS = [
 
 const QUICK_CASH = [500, 1000, 2000, 5000];
 
-export default function PaymentModal({ onClose, onComplete, shopId, isOnline = true, queueCheckout, loyaltyProgram }) {
+export default function PaymentModal({ onClose, onComplete, shopId, isOnline = true, queueCheckout, loyaltyProgram, initialMethod = "cash" }) {
   const { items, discount, customer, getTotal, getSubtotal, getDiscountAmount } = useCartStore();
 
   const baseTotal = getTotal();
@@ -37,7 +37,7 @@ export default function PaymentModal({ onClose, onComplete, shopId, isOnline = t
   const total = Math.max(0, baseTotal - totalDiscount);
 
   // splits: [{id, method, amount (string)}]
-  const [splits, setSplits] = useState([{ id: 1, method: "cash", amount: "" }]);
+  const [splits, setSplits] = useState([{ id: 1, method: initialMethod, amount: "" }]);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState(null);
 

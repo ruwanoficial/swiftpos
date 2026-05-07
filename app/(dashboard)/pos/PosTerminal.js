@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useCartStore } from "@/lib/store/cart-store";
 import { useOfflineSync } from "@/lib/offline/useOfflineSync";
@@ -8,9 +8,23 @@ import ProductGrid from "@/components/pos/ProductGrid";
 import Cart from "@/components/pos/Cart";
 import CameraScanner from "@/components/pos/CameraScanner";
 import { SessionGate, SessionBadge } from "@/components/pos/CashierSession";
-import { Wifi, WifiOff, Camera, Archive } from "lucide-react";
+import { Wifi, WifiOff, Camera, Archive, Keyboard } from "lucide-react";
 
-export default function PosTerminal({ products, categories, shopId, cashierName, loyaltyProgram }) {
+const DEFAULT_POS_SETTINGS = {
+  payment_cash_key: "F8",
+  payment_card_key: "F9",
+  payment_checkout_key: "F10",
+  discount_key: "F4",
+  hold_key: "F6",
+  recall_key: "F7",
+  camera_key: "F3",
+  search_key: "F1",
+  help_key: "F12",
+  category_keys_enabled: true,
+};
+
+export default function PosTerminal({ products, categories, shopId, cashierName, loyaltyProgram, posSettings }) {
+  const settings = useMemo(() => ({ ...DEFAULT_POS_SETTINGS, ...(posSettings ?? {}) }), [posSettings]);
   const heldOrders   = useCartStore(s => s.heldOrders);
   const recallOrder  = useCartStore(s => s.recallOrder);
   const deleteHeldOrder = useCartStore(s => s.deleteHeldOrder);
@@ -19,6 +33,8 @@ export default function PosTerminal({ products, categories, shopId, cashierName,
   const [showHeld,   setShowHeld]   = useState(false);
   const [showCart,   setShowCart]   = useState(false);
   const [showCamera, setShowCamera] = useState(false);
+  const [showHelp,   setShowHelp]   = useState(false);
+  const [activeCategory, setActiveCategory] = useState("all");
   const [syncToast,  setSyncToast]  = useState(null);
 
   const searchFocusRef  = useRef(null);
@@ -34,19 +50,44 @@ export default function PosTerminal({ products, categories, shopId, cashierName,
 
   // Keyboard shortcuts
   useEffect(() => {
+    const command = (detail) => window.dispatchEvent(new CustomEvent("pos-command", { detail }));
+    const keyMatches = (e, key) => e.key.toLowerCase() === String(key).toLowerCase();
+
     function onKey(e) {
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") {
         if (e.key === "Escape") e.target.blur();
         return;
       }
-      if (e.key === "F1") { e.preventDefault(); searchFocusRef.current?.(); }
-      if (e.key === "F2") { e.preventDefault(); setShowHeld(true); }
-      if (e.key === "F3") { e.preventDefault(); setShowCamera(true); }
-      if (e.key === "Escape") { setShowHeld(false); setShowCart(false); setShowCamera(false); }
+      if (keyMatches(e, settings.search_key)) { e.preventDefault(); searchFocusRef.current?.(); }
+      if (e.key === "F2") { e.preventDefault(); command({ type: "select", direction: 1 }); }
+      if (keyMatches(e, settings.camera_key)) { e.preventDefault(); setShowCamera(true); }
+      if (keyMatches(e, settings.discount_key)) { e.preventDefault(); command({ type: "discount" }); }
+      if (keyMatches(e, settings.hold_key)) { e.preventDefault(); command({ type: "hold" }); }
+      if (keyMatches(e, settings.recall_key)) { e.preventDefault(); setShowHeld(true); }
+      if (keyMatches(e, settings.payment_cash_key)) { e.preventDefault(); command({ type: "pay", method: "cash" }); }
+      if (keyMatches(e, settings.payment_card_key)) { e.preventDefault(); command({ type: "pay", method: "card" }); }
+      if (keyMatches(e, settings.payment_checkout_key)) { e.preventDefault(); command({ type: "pay" }); }
+      if (keyMatches(e, settings.help_key)) { e.preventDefault(); setShowHelp(true); }
+      if (e.key === "ArrowUp") { e.preventDefault(); command({ type: "select", direction: -1 }); }
+      if (e.key === "ArrowDown") { e.preventDefault(); command({ type: "select", direction: 1 }); }
+      if (e.key === "+" || e.key === "=") { e.preventDefault(); command({ type: "qty", delta: 1 }); }
+      if (e.key === "-" || e.key === "_") { e.preventDefault(); command({ type: "qty", delta: -1 }); }
+      if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); command({ type: "remove" }); }
+      if (e.ctrlKey && e.key.toLowerCase() === "n") { e.preventDefault(); command({ type: "new-sale" }); }
+      if (e.ctrlKey && e.key.toLowerCase() === "l") { e.preventDefault(); command({ type: "clear" }); }
+      if (settings.category_keys_enabled && /^[1-9]$/.test(e.key)) {
+        const idx = Number(e.key) - 1;
+        const next = idx === 0 ? "all" : categories[idx - 1]?.id;
+        if (next) {
+          e.preventDefault();
+          setActiveCategory(next);
+        }
+      }
+      if (e.key === "Escape") { setShowHeld(false); setShowCart(false); setShowCamera(false); setShowHelp(false); }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [categories, settings]);
 
   function handleCameraScan(barcode) {
     setShowCamera(false);
@@ -73,9 +114,9 @@ export default function PosTerminal({ products, categories, shopId, cashierName,
             <div className="flex items-center gap-3">
               <span className="text-sm font-semibold text-gray-900">POS Terminal</span>
               <div className="hidden md:flex items-center gap-2 text-[10px] text-gray-400">
-                <kbd className="px-1.5 py-0.5 bg-gray-100 rounded font-mono">F1</kbd><span>Search</span>
-                <kbd className="px-1.5 py-0.5 bg-gray-100 rounded font-mono">F2</kbd><span>Held</span>
-                <kbd className="px-1.5 py-0.5 bg-gray-100 rounded font-mono">F3</kbd><span>Camera</span>
+                <kbd className="px-1.5 py-0.5 bg-gray-100 rounded font-mono">{settings.search_key}</kbd><span>Search</span>
+                <kbd className="px-1.5 py-0.5 bg-gray-100 rounded font-mono">{settings.payment_cash_key}</kbd><span>Cash</span>
+                <kbd className="px-1.5 py-0.5 bg-gray-100 rounded font-mono">{settings.payment_checkout_key}</kbd><span>Pay</span>
                 <kbd className="px-1.5 py-0.5 bg-gray-100 rounded font-mono">Esc</kbd><span>Close</span>
               </div>
             </div>
@@ -117,6 +158,12 @@ export default function PosTerminal({ products, categories, shopId, cashierName,
                 )}
               </button>
 
+              <button onClick={() => setShowHelp(true)}
+                className="hidden md:flex items-center justify-center text-gray-600 hover:text-gray-900 p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+                title={`Shortcut help (${settings.help_key})`}>
+                <Keyboard className="w-4 h-4" />
+              </button>
+
               {/* Mobile cart toggle */}
               <button onClick={() => setShowCart(true)}
                 className="relative lg:hidden flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 px-2 py-1 rounded-lg hover:bg-gray-100">
@@ -137,6 +184,9 @@ export default function PosTerminal({ products, categories, shopId, cashierName,
             categories={categories}
             focusRef={searchFocusRef}
             setSearchRef={setSearchRef}
+            activeCategory={activeCategory}
+            onCategoryChange={setActiveCategory}
+            posSettings={settings}
           />
         </div>
 
@@ -208,6 +258,10 @@ export default function PosTerminal({ products, categories, shopId, cashierName,
           </div>
         )}
 
+        {showHelp && (
+          <ShortcutHelp settings={settings} onClose={() => setShowHelp(false)} />
+        )}
+
         {/* Camera barcode scanner */}
         {showCamera && (
           <CameraScanner
@@ -225,5 +279,74 @@ export default function PosTerminal({ products, categories, shopId, cashierName,
         )}
       </div>
     </SessionGate>
+  );
+}
+
+function ShortcutHelp({ settings, onClose }) {
+  const groups = [
+    {
+      title: "Sale flow",
+      rows: [
+        [settings.search_key, "Focus product search / barcode input"],
+        ["Enter", "Add exact SKU, barcode, or product-name match"],
+        [settings.payment_cash_key, "Open cash payment"],
+        [settings.payment_card_key, "Open card payment"],
+        [settings.payment_checkout_key, "Open payment"],
+      ],
+    },
+    {
+      title: "Cart",
+      rows: [
+        ["F2 / Up / Down", "Select cart line"],
+        ["+ / -", "Increase or decrease selected quantity"],
+        ["Delete", "Remove selected line"],
+        [settings.discount_key, "Apply discount"],
+        ["Ctrl+L", "Clear cart"],
+      ],
+    },
+    {
+      title: "Operations",
+      rows: [
+        [settings.hold_key, "Hold current sale"],
+        [settings.recall_key, "Recall held sale"],
+        [settings.camera_key, "Open camera scanner"],
+        ["Ctrl+N", "New sale"],
+        ["1-9", "Switch category tabs"],
+      ],
+    },
+  ];
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[86vh] overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+          <div>
+            <h2 className="text-lg font-semibold text-gray-900">POS shortcuts</h2>
+            <p className="text-xs text-gray-500 mt-0.5">Built for fast cashier operation with minimal mouse use.</p>
+          </div>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-5">
+          {groups.map((group) => (
+            <div key={group.title} className="rounded-xl border border-gray-200 overflow-hidden">
+              <div className="px-4 py-3 bg-gray-50 border-b border-gray-200 font-semibold text-sm text-gray-900">{group.title}</div>
+              <div className="divide-y divide-gray-100">
+                {group.rows.map(([key, label]) => (
+                  <div key={`${group.title}-${key}`} className="px-4 py-3">
+                    <kbd className="inline-flex min-w-14 justify-center px-2 py-1 rounded-md bg-gray-900 text-white text-xs font-mono">{key}</kbd>
+                    <p className="text-xs text-gray-500 mt-1.5">{label}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

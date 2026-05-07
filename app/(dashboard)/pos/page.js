@@ -69,6 +69,12 @@ export default async function PosPage() {
       .maybeSingle(),
   ]);
 
+  const { data: shop } = await supabase
+    .from("shops")
+    .select("pos_settings")
+    .eq("id", profile.shop_id)
+    .single();
+
   return (
     <PosTerminal
       products={products ?? []}
@@ -76,6 +82,7 @@ export default async function PosPage() {
       shopId={profile.shop_id}
       cashierName={profile.full_name ?? "Cashier"}
       loyaltyProgram={loyaltyProgram ?? null}
+      posSettings={shop?.pos_settings ?? null}
     />
   );
 }

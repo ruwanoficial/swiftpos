@@ -61,6 +61,7 @@ CREATE TABLE shops (
     storefront_tagline TEXT,
     storefront_announcement TEXT, -- top banner text
     storefront_custom_domain TEXT,
+    pos_custom_domain TEXT,
     social_facebook TEXT,
     social_instagram TEXT,
     social_tiktok TEXT,

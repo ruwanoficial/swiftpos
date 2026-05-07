@@ -16,8 +16,9 @@ export default function ForgotPasswordPage() {
     setLoading(true);
     setError(null);
     const supabase = createClient();
+    const origin = window.location.origin || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/update-password`,
+      redirectTo: `${origin}/update-password`,
     });
     if (error) { setError(error.message); }
     else { setSent(true); }
