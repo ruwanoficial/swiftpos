@@ -48,3 +48,4 @@ node tests/storefront-admin.cjs
 
 The transaction tests use an embedded database with simplified fixtures. Check permissions and real merchant accounts against staging before production.
 
+
