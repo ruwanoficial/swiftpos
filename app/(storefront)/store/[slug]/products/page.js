@@ -1,3 +1,4 @@
+import { newlinePage } from "@/components/storefront/newline/server";
 import { createClient } from "@/lib/supabase/server";
 import StorefrontProductCard from "@/components/storefront/ProductCard";
 import Link from "next/link";
@@ -5,6 +6,8 @@ import Link from "next/link";
 export const metadata = { title: "All Products" };
 
 export default async function StorefrontProductsPage({ params, searchParams }) {
+  const themed = await newlinePage(await params, "products");
+  if (themed) return themed;
   const { slug } = await params;
   const sp = await searchParams;
   const supabase = await createClient();

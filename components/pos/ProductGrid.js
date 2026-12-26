@@ -24,6 +24,7 @@ export default function ProductGrid({ products, categories, focusRef, setSearchR
     const matchSearch =
       !search ||
       p.name.toLowerCase().includes(search.toLowerCase()) ||
+      p.variant?.name.toLowerCase().includes(search.toLowerCase()) ||
       p.sku?.toLowerCase().includes(search.toLowerCase()) ||
       p.barcode?.includes(search);
     const matchCategory = activeCategory === "all" || p.category_id === activeCategory;
@@ -41,9 +42,9 @@ export default function ProductGrid({ products, categories, focusRef, setSearchR
       p.sku?.toLowerCase() === needle ||
       p.name.toLowerCase() === needle
     );
-    if (exact) {
+    if (exact && !(exact.track_stock && exact.stock_quantity<=0)) {
       e.preventDefault();
-      addItem(exact);
+      addItem(exact,exact.variant);
       setSearch("");
     }
   }
@@ -96,7 +97,7 @@ export default function ProductGrid({ products, categories, focusRef, setSearchR
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
             {filtered.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard key={product.variant?.id??product.id} product={product} />
             ))}
           </div>
         )}

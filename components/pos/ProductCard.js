@@ -11,7 +11,7 @@ export default function ProductCard({ product }) {
 
   return (
     <button
-      onClick={() => !outOfStock && addItem(product)}
+      onClick={() => !outOfStock && addItem(product,product.variant)}
       disabled={outOfStock}
       className={`relative flex flex-col bg-white rounded-xl border text-left transition-all active:scale-95 ${
         outOfStock
@@ -34,7 +34,7 @@ export default function ProductCard({ product }) {
 
       {/* Info */}
       <div className="p-2.5">
-        <p className="text-xs font-medium text-gray-900 line-clamp-2 leading-tight">{product.name}</p>
+        <p className="text-xs font-medium text-gray-900 line-clamp-2 leading-tight">{product.name}{product.variant && " / "+product.variant.name}</p>
         <p className="text-sm font-bold text-gray-900 mt-1">{formatCurrency(product.selling_price)}</p>
         {product.track_stock && (
           <p className={`text-[10px] mt-0.5 ${product.stock_quantity <= 5 ? "text-red-500" : "text-gray-400"}`}>

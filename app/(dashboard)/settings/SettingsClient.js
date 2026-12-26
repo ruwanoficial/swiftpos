@@ -1,4 +1,5 @@
 "use client";
+import { Editor } from "@/components/storefront/newline/Editor";
 
 import { useState, useRef } from "react";
 import Link from "next/link";
@@ -15,6 +16,7 @@ const TABS = [
 ];
 
 const STOREFRONT_THEMES = [
+  {id:"newline",name:"Newline",desc:"Electronics, repairs and cash on delivery"},
   { id: "breeze", name: "Breeze", desc: "Clean retail theme" },
   { id: "luxe", name: "Luxe", desc: "Premium dark theme" },
   { id: "fresh", name: "Fresh", desc: "Grocery and wellness" },
@@ -50,7 +52,7 @@ function normalizeDomainInput(value) {
 const PLATFORM_DOMAIN =
   normalizeDomainInput(process.env.NEXT_PUBLIC_APP_DOMAIN) ||
   normalizeDomainInput(process.env.NEXT_PUBLIC_APP_URL) ||
-  "ceylonpos.com";
+  "swiftpos.lk";
 
 const PALETTE_PRESETS = [
   { name: "Violet",  primary: "#7C3AED", accent: "#A855F7" },
@@ -63,7 +65,8 @@ const PALETTE_PRESETS = [
   { name: "Slate",   primary: "#334155", accent: "#64748B" },
 ];
 
-export default function SettingsClient({ shop, subscription }) {
+export default function SettingsClient({ shop:initialShop, subscription }) {
+  const [shop,setShop]=useState(initialShop);
   const [tab, setTab] = useState("store");
 
   return (
@@ -74,7 +77,7 @@ export default function SettingsClient({ shop, subscription }) {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 p-1 rounded-xl mb-6 w-fit bg-gray-100 dark:bg-white/5">
+      <div className="flex flex-wrap gap-1 p-1 rounded-xl mb-6 w-fit bg-gray-100 dark:bg-white/5">
         {TABS.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
@@ -91,7 +94,7 @@ export default function SettingsClient({ shop, subscription }) {
       {tab === "pos" && <PosTab shop={shop} />}
       {tab === "receipt" && <ReceiptTab shop={shop} />}
       {tab === "tax" && <TaxTab shop={shop} />}
-      {tab === "storefront" && <StorefrontTab shop={shop} />}
+      {tab === "storefront" && <StorefrontTab shop={shop} onSaved={payload=>setShop(prev=>({...prev,...payload}))} />}
       {tab === "payhere" && <PayHereTab shop={shop} />}
       {tab === "billing" && <BillingTab subscription={subscription} shop={shop} />}
     </div>
@@ -486,9 +489,13 @@ function TaxTab({ shop }) {
 
 /* ─────────────────────────────────────────────────── STOREFRONT TAB ─── */
 
-function StorefrontTab({ shop }) {
+function StorefrontTab({ shop,onSaved }) {
   const currentThemeSettings = shop.theme_settings ?? {};
   const [form, setForm] = useState({
+    storefront_allow_orders:shop.storefront_allow_orders??false,
+    storefront_show_prices:shop.storefront_show_prices??true,
+    storefront_delivery_fee:shop.storefront_delivery_fee??0,
+    storefront_min_order:shop.storefront_min_order??0,
     storefront_enabled: shop.storefront_enabled ?? false,
     storefront_theme: shop.storefront_theme ?? "breeze",
     storefront_tagline: shop.storefront_tagline ?? "",
@@ -505,6 +512,7 @@ function StorefrontTab({ shop }) {
     storefront_custom_domain: shop.storefront_custom_domain ?? "",
     pos_custom_domain: shop.pos_custom_domain ?? "",
     theme_settings: {
+      ...currentThemeSettings,
       hero: {
         heading: currentThemeSettings.hero?.heading ?? shop.name ?? "",
         subheading: currentThemeSettings.hero?.subheading ?? shop.description ?? "",
@@ -559,9 +567,11 @@ function StorefrontTab({ shop }) {
       storefront_custom_domain: normalizeDomainInput(form.storefront_custom_domain) || null,
       pos_custom_domain: normalizeDomainInput(form.pos_custom_domain) || null,
     };
-    const { error } = await supabase.from("shops").update(payload).eq("id", shop.id);
+    const { error } = await supabase.from("shops").update(payload).eq("id", shop.id).select("id").single();
     setLoading(false);
+    if(error){alert("Settings were not saved. "+error.message);return;}
     if (!error) {
+      onSaved(payload);
       setForm(payload);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
@@ -587,12 +597,12 @@ function StorefrontTab({ shop }) {
       </SettingsCard>
 
       <SettingsCard title="Website Theme" description="Choose the full storefront layout each shop uses.">
-        <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {STOREFRONT_THEMES.map((theme) => (
             <button
               key={theme.id}
               type="button"
-              onClick={() => update("storefront_theme", theme.id)}
+              onClick={() => setForm(f=>({...f,storefront_theme:theme.id,...(theme.id==="newline"&&f.storefront_theme!=="newline"?{storefront_primary_color:"#63CEFF",storefront_accent_color:"#63CEFF"}:{})}))}
               className={`text-left rounded-xl border p-4 transition-all ${
                 form.storefront_theme === theme.id
                   ? "border-violet-500 bg-violet-50 dark:bg-violet-500/10"
@@ -606,12 +616,21 @@ function StorefrontTab({ shop }) {
         </div>
       </SettingsCard>
 
+      {form.storefront_theme==="newline" && <>
+        <SettingsCard title="Newline checkout" description="Cash on delivery requires both prices and online ordering.">
+        {["storefront_show_prices","storefront_allow_orders"].map(k=><label key={k} className="flex justify-between py-2">{k==="storefront_show_prices"?"Show prices":"Accept orders"}<input type="checkbox" checked={form[k]} onChange={e=>update(k,e.target.checked)}/></label>)}
+        <Field label="Delivery fee (0 to confirm by phone)" type="number" value={form.storefront_delivery_fee} onChange={v=>update("storefront_delivery_fee",Math.max(0,Number(v)))}/>
+        <Field label="Minimum order" type="number" value={form.storefront_min_order} onChange={v=>update("storefront_min_order",Math.max(0,Number(v)))}/>
+        </SettingsCard>
+        <Editor value={form.theme_settings.newline} change={(k,v)=>updateTheme("newline",k,v)}/>
+      </>}
       {/* Content */}
       <SettingsCard title="Content" description="What customers see on your storefront.">
         <div className="flex flex-col gap-4">
           <LogoUpload shopId={shop.id} logoUrl={form.logo_url} onChange={(url) => update("logo_url", url)} />
           <Field label="Tagline" value={form.storefront_tagline} onChange={(v) => update("storefront_tagline", v)} placeholder="Fresh products, delivered fast" />
           <Field label="Hero Heading" value={form.theme_settings.hero.heading} onChange={(v) => updateTheme("hero", "heading", v)} placeholder={shop.name} />
+          <Field label="Hero Subheading" value={form.theme_settings.hero.subheading} onChange={(v) => updateTheme("hero","subheading",v)} />
           <Field label="Hero Button Label" value={form.theme_settings.hero.cta_label} onChange={(v) => updateTheme("hero", "cta_label", v)} placeholder="Shop All Products" />
           <Field label="Hero Background Image URL" value={form.theme_settings.hero.bg_image_url} onChange={(v) => updateTheme("hero", "bg_image_url", v)} placeholder="https://..." />
           <div>

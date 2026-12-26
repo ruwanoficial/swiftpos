@@ -23,13 +23,13 @@ export default function EditProductPage() {
       const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
 
       const [{ data: prod }, { data: cats }, { data: brnds }, { data: imgs }] = await Promise.all([
-        supabase.from("products").select("*").eq("id", id).single(),
+        supabase.from("products").select("*").eq("shop_id",profile.shop_id).eq("id", id).single(),
         supabase.from("categories").select("id, name").eq("shop_id", profile.shop_id).eq("is_active", true).order("name"),
-        supabase.from("brands").select("id, name").eq("shop_id", profile.shop_id).eq("is_active", true).order("name"),
+        supabase.from("brands").select("id, name").eq("shop_id", profile.shop_id).order("name"),
         supabase.from("product_images").select("*").eq("product_id", id).order("sort_order"),
       ]);
 
-      setProduct({ ...prod, product_images: imgs ?? [] });
+      setProduct(prod?{ ...prod, product_images: imgs ?? [] }:null);
       setCategories(cats ?? []);
       setBrands(brnds ?? []);
       setLoading(false);
@@ -40,14 +40,15 @@ export default function EditProductPage() {
   async function handleSave(formData) {
     setSaving(true);
     setSaved(false);
+    formData.set("original_stock",String(product.stock_quantity));
     const result = await updateProduct(id, formData);
     setSaving(false);
-    if (!result?.error) setSaved(true);
+    if (!result?.error) {setSaved(true);setProduct(prev=>({...prev,stock_quantity:Number(formData.get("stock_quantity"))}));}
     return result;
   }
 
   async function handleDelete() {
-    await deleteProduct(id);
+    return await deleteProduct(id);
   }
 
   if (loading) {

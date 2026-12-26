@@ -1,3 +1,4 @@
+import { newlinePage } from "@/components/storefront/newline/server";
 import { createClient } from "@/lib/supabase/server";
 import BreezeHome  from "@/components/storefront/themes/BreezeHome";
 import LuxeHome    from "@/components/storefront/themes/LuxeHome";
@@ -6,6 +7,8 @@ import BoldHome    from "@/components/storefront/themes/BoldHome";
 import BistroHome  from "@/components/storefront/themes/BistroHome";
 
 export default async function StorefrontHomePage({ params }) {
+  const themed = await newlinePage(await params, "home");
+  if (themed) return themed;
   const { slug } = await params;
   const supabase = await createClient();
 

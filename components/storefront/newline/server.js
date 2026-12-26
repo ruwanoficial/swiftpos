@@ -1,0 +1,201 @@
+import { headers } from "next/headers";
+import { cache } from "react";
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { revision } from "./actions";
+import Store from "./Store";
+
+export const storefrontShop = cache(async (slug) => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("shops")
+    .select("*")
+    .eq("slug", slug)
+    .eq("storefront_enabled", true)
+    .single();
+  if (error && error.code !== "PGRST116") throw error;
+  if (data) return data;
+  // Anonymous visitors cannot read the shops table under the base RLS policy.
+  // Limit the service-role fallback to enabled Newline shops and public columns.
+  const fallback = await createAdminClient()
+    .from("shops")
+    .select(
+      "id,slug,name,description,logo_url,phone,email,address_line1,city,whatsapp,currency,storefront_theme,storefront_enabled,theme_settings,storefront_tagline,storefront_announcement,storefront_banner_text,storefront_delivery_fee,storefront_min_order,storefront_show_prices,storefront_allow_orders,storefront_primary_color,storefront_accent_color,seo_title,seo_description,og_image_url,social_instagram,social_facebook,social_tiktok,social_youtube",
+    )
+    .eq("slug", slug)
+    .eq("storefront_theme", "newline")
+    .eq("storefront_enabled", true)
+    .maybeSingle();
+  if (fallback.error) throw fallback.error;
+  return fallback.data;
+});
+async function rows(query) {
+  const result = [];
+  query.order("id");
+  for (let from = 0; ; from += 500) {
+    const { data, error } = await query.range(from, from + 499);
+    if (error) throw error;
+    result.push(...data);
+    if (data.length < 500) return result;
+  }
+}
+const logos = [
+  "Acer",
+  "Amd",
+  "Asus",
+  "Coolermaster",
+  "Corsair",
+  "Dell",
+  "Hp",
+  "Intel",
+  "Kingstontechnology",
+  "Lenovo",
+  "Msibusiness",
+  "Nvidia",
+  "Nzxt",
+  "Razer",
+  "Samsung",
+];
+function brandLogo(name) {
+  const key = name.toLowerCase().replaceAll(" ", "");
+  const file = logos.find(
+    (l) =>
+      l.toLowerCase() ===
+      ({ msi: "msibusiness", kingston: "kingstontechnology" }[key] || key),
+  );
+  return file ? "/themes/newline/brands/" + file + ".svg" : null;
+}
+export async function newlinePage(params, page) {
+  const shop = await storefrontShop(params.slug);
+  if (shop?.storefront_theme !== "newline") return null;
+  const ts = { ...shop.theme_settings };
+  ts.social = Object.fromEntries(
+    ["facebook", "instagram", "youtube", "tiktok"].map((k) => [
+      k,
+      shop["social_" + k] || ts.social?.[k] || "",
+    ]),
+  );
+
+  if (["contact", "about"].includes(page) && ts[page]?.enabled === false)
+    notFound();
+  if (ts.newline?.[page] === false) notFound();
+  const version = await revision(shop.id);
+  const db = createAdminClient();
+
+  const prices = shop.storefront_show_prices !== false;
+  const [cats, products, brands] = await Promise.all([
+    rows(
+      db
+        .from("categories")
+        .select("id,name,slug,image_url")
+        .eq("shop_id", shop.id)
+        .eq("is_active", true)
+        .eq("show_on_storefront", true)
+        .order("sort_order"),
+    ),
+    rows(
+      db
+        .from("products")
+        .select(
+          "id,name,slug,category_id,brand_id,description,sku,stock_quantity,track_stock,is_featured,selling_price,compare_at_price,warranty_info,warranty_months,product_images(url,shop_id,is_primary,sort_order),product_variants(id,shop_id,name,selling_price,compare_at_price,stock_quantity,is_active)",
+        )
+        .eq("shop_id", shop.id)
+        .eq("is_active", true)
+        .eq("show_on_storefront", true)
+        .order("created_at", { ascending: false }),
+    ),
+    rows(
+      db
+        .from("brands")
+        .select("id,name,logo_url")
+        .eq("shop_id", shop.id)
+        .order("name"),
+    ),
+  ]);
+  const ids = new Set(cats.map((c) => c.id));
+  const list = products
+    .filter((p) => !p.category_id || ids.has(p.category_id))
+    .map((p) => {
+      const option = (v) => ({
+        id: v.id,
+        name: v.name,
+        price: prices ? Number(v.selling_price) : null,
+        old: prices ? Number(v.compare_at_price) : null,
+        max: p.track_stock
+          ? Math.min(999, Math.max(0, v.stock_quantity || 0))
+          : 999,
+      });
+      const variants = p.product_variants
+        .filter((v) => v.shop_id === shop.id && v.is_active)
+        .map(option);
+      return {
+        ...option(p),
+        slug: p.slug,
+        category: p.category_id,
+        brand: p.brand_id,
+        sku: p.sku,
+        description: p.description,
+        featured: p.is_featured,
+        warranty:
+          p.warranty_info ||
+          (p.warranty_months ? p.warranty_months + " month warranty" : ""),
+        variants,
+        images: p.product_images
+          .filter((i) => i.shop_id === shop.id)
+          .sort(
+            (a, b) =>
+              Number(b.is_primary) - Number(a.is_primary) ||
+              a.sort_order - b.sort_order,
+          )
+          .map((i) => i.url),
+      };
+    });
+  const current =
+    page === "product"
+      ? list.find((p) => p.slug === params.productSlug)
+      : page === "category"
+        ? cats.find((c) => c.slug === params.categorySlug)
+        : null;
+  if (["category", "product"].includes(page) && !current) notFound();
+  const contact = ts.contact || {};
+  const data = {
+    customDomain: (await headers()).get("x-storefront-route") === shop.slug,
+    version,
+    checkoutKey:page==="checkout"?crypto.randomUUID():undefined,
+    id: shop.id,
+    slug: shop.slug,
+    name: shop.name,
+    logo: shop.logo_url,
+    ts,
+    description: shop.description,
+    tagline: shop.storefront_tagline,
+    announcement: shop.storefront_announcement || shop.storefront_banner_text,
+    color: shop.storefront_primary_color,
+    accent: shop.storefront_accent_color,
+    phone: contact.phone || shop.phone,
+    email: contact.email || shop.email,
+    address:
+      contact.address ||
+      [shop.address_line1, shop.city].filter(Boolean).join(", "),
+    whatsapp: shop.whatsapp,
+    fee: Number(shop.storefront_delivery_fee || 0),
+    min: Number(shop.storefront_min_order || 0),
+    currency: shop.currency || "LKR",
+    prices,
+    orders: prices && !!shop.storefront_allow_orders,
+  };
+  return (
+    <Store
+      shop={data}
+      page={page}
+      currentId={current?.id}
+      products={list}
+      categories={cats}
+      brands={brands.map((b) => ({
+        ...b,
+        logo_url: b.logo_url || brandLogo(b.name),
+      }))}
+    />
+  );
+}

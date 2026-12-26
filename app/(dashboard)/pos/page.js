@@ -51,7 +51,7 @@ export default async function PosPage() {
   const [{ data: products }, { data: categories }, { data: loyaltyProgram }] = await Promise.all([
     supabase
       .from("products")
-      .select("id, name, sku, barcode, selling_price, cost_price, stock_quantity, track_stock, category_id, product_images(url, is_primary)")
+      .select("id, name, sku, barcode, selling_price, cost_price, stock_quantity, track_stock, category_id, product_images(url, is_primary), product_variants(id, shop_id, name, stock_quantity, is_active, selling_price, cost_price, sku, barcode)")
       .eq("shop_id", profile.shop_id)
       .eq("is_active", true)
       .eq("show_on_pos", true)
@@ -71,12 +71,13 @@ export default async function PosPage() {
 
   const { data: shop } = await supabase
     .from("shops")
-    .select("pos_settings")
+    .select("pos_settings, storefront_theme")
     .eq("id", profile.shop_id)
     .single();
 
   return (
     <PosTerminal
+      linkedInventory={shop?.storefront_theme==="newline"}
       products={products ?? []}
       categories={categories ?? []}
       shopId={profile.shop_id}

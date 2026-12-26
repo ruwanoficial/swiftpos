@@ -1,3 +1,4 @@
+import { newlinePage, storefrontShop } from "@/components/storefront/newline/server";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import StorefrontProductCard from "@/components/storefront/ProductCard";
@@ -6,11 +7,15 @@ import Link from "next/link";
 export async function generateMetadata({ params }) {
   const { slug, categorySlug } = await params;
   const supabase = await createClient();
-  const { data: category } = await supabase.from("categories").select("name, description").eq("slug", categorySlug).single();
+  const shop=await storefrontShop(slug);
+  if(!shop)return {};
+  const { data: category } = await supabase.from("categories").select("name, description").eq("shop_id",shop.id).eq("slug", categorySlug).eq("show_on_storefront",true).eq("is_active",true).single();
   return { title: category?.name ?? "Category" };
 }
 
 export default async function CategoryPage({ params }) {
+  const themed = await newlinePage(await params, "category");
+  if (themed) return themed;
   const { slug, categorySlug } = await params;
   const supabase = await createClient();
 

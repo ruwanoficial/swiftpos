@@ -44,9 +44,11 @@ export default async function StorefrontAdminPage() {
     .eq("shop_id", shopId)
     .eq("is_active", true);
 
+  const { data: enquiries } = await supabase.from("storefront_enquiries").select("*").eq("shop_id",shopId).order("created_at",{ascending:false}).limit(100);
   return (
     <StorefrontAdminClient
       shop={shop}
+      enquiries={enquiries??[]}
       storefrontOrders={storefrontOrders}
       recentOrders={recentOrders ?? []}
       productCount={productCount ?? 0}

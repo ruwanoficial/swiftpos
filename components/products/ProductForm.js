@@ -123,9 +123,9 @@ export default function ProductForm({ product, categories, brands = [], onSave, 
   }
 
   async function handleDelete() {
-    if (!confirm("Delete this product? This cannot be undone.")) return;
+    if (!confirm("Delete this product? Items linked to prior orders will be deactivated instead.")) return;
     setDeleting(true);
-    await onDelete();
+    try { const result=await onDelete(); if(result?.error)setError(result.error); } finally { setDeleting(false); }
   }
 
   return (

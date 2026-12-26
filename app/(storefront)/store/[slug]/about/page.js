@@ -1,3 +1,4 @@
+import { newlinePage } from "@/components/storefront/newline/server";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ThemeAboutPage from "@/components/storefront/ThemeAboutPage";
@@ -13,6 +14,8 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function StorefrontAboutPage({ params }) {
+  const themed = await newlinePage(await params, "about");
+  if (themed) return themed;
   const { slug } = await params;
   const supabase = await createClient();
 

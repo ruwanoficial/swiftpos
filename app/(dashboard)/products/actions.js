@@ -107,17 +107,20 @@ export async function updateProduct(productId, formData) {
     meta_description: formData.get("meta_description") || null,
   };
 
-  const { error } = await supabase
-    .from("products")
-    .update(payload)
-    .eq("id", productId)
-    .eq("shop_id", shopId);
+  // Do not overwrite a sale made while the product form was open.
+  const initial=formData.has("original_stock")?Number(formData.get("original_stock")):null
+  if(initial===payload.stock_quantity)delete payload.stock_quantity
+  let update=supabase.from("products").update(payload).eq("id",productId).eq("shop_id",shopId)
+  if(initial!==null&&payload.stock_quantity!==undefined)update=update.eq("stock_quantity",initial)
+  const {error}=await update.select("id").single()
+  if(error?.code==="PGRST116")return {error:"Stock changed or the product is unavailable. Reload before saving."}
 
   if (error) return { error: error.message };
 
   // Sync product images: replace all with current set
   const imageUrls = formData.getAll("image_url");
-  await supabase.from("product_images").delete().eq("product_id", productId);
+  const removed=await supabase.from("product_images").delete().eq("shop_id",shopId).eq("product_id", productId);
+  if(removed.error)return {error:removed.error.message};
   if (imageUrls.length > 0) {
     const images = imageUrls.map((url, i) => ({
       product_id: productId,
@@ -140,8 +143,11 @@ export async function deleteProduct(productId) {
     .from("products")
     .delete()
     .eq("id", productId)
-    .eq("shop_id", shopId);
+    .eq("shop_id", shopId).select("id").single();
 
-  if (error) return { error: error.message };
+  if(error?.code==="23503"){
+    const result=await supabase.from("products").update({is_active:false,show_on_storefront:false,show_on_pos:false}).eq("shop_id",shopId).eq("id",productId).select("id").single()
+    if(result.error)return {error:result.error.message}
+  }else if (error) return { error: error.message };
   redirect("/products");
 }

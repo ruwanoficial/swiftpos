@@ -1,4 +1,5 @@
 "use client";
+import { Editor, OnlineInbox } from "@/components/storefront/newline/Editor";
 
 import { useState, useEffect } from "react";
 import {
@@ -39,6 +40,7 @@ const TABS = [
 ];
 
 const THEMES = [
+  { id: "newline", name:"Newline", tagline:"Tech & electronics", emoji:"💻", description:"Dark computer shop with live inventory, animated promotions, repair enquiries and cash on delivery.", tags:["electronics","retail"], preview:{bg:"#091525",primary:"#63ceff",text:"#ffffff",card:"#152438"} },
   {
     id: "breeze", name: "Breeze", tagline: "Clean & Minimal", emoji: "🌬️",
     description: "Light, airy, professional. Great for any type of store.",
@@ -106,7 +108,7 @@ function normalizeDomainInput(value) {
 const PLATFORM_DOMAIN =
   normalizeDomainInput(process.env.NEXT_PUBLIC_APP_DOMAIN) ||
   normalizeDomainInput(process.env.NEXT_PUBLIC_APP_URL) ||
-  "swiftpos.com";
+  "swiftpos.lk";
 
 function CopyBtn({ text }) {
   const [copied, setCopied] = useState(false);
@@ -157,7 +159,7 @@ const TEXTAREA = `${INPUT} resize-none`;
 function OverviewTab({ shop, storefrontOrders, recentOrders, productCount }) {
   const [origin, setOrigin] = useState("");
   useEffect(() => { setOrigin(window.location.origin); }, []);
-  const storeUrl = shop?.slug ? `${origin}/store/${shop.slug}` : null;
+  const storeUrl = shop?.storefront_custom_domain ? "https://"+normalizeDomainInput(shop.storefront_custom_domain) : shop?.slug ? `${origin}/store/${shop.slug}` : null;
   const isLive = shop?.storefront_enabled;
 
   return (
@@ -172,7 +174,7 @@ function OverviewTab({ shop, storefrontOrders, recentOrders, productCount }) {
               <p className={`font-semibold text-sm ${isLive ? "text-emerald-800" : "text-gray-600"}`}>
                 {isLive ? "Your store is live" : "Store is offline"}
               </p>
-              {storeUrl && <p className="text-xs text-gray-500 font-mono">/store/{shop.slug}</p>}
+              {storeUrl && <p className="text-xs text-gray-500 font-mono">{storeUrl}</p>}
             </div>
           </div>
           {storeUrl && (
@@ -255,13 +257,14 @@ function DesignTab({ shop, onUpdate }) {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
     const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
-    await supabase.from("shops").update({
+    const { error: saveError } = await supabase.from("shops").update({
       storefront_theme: selectedTheme,
       shop_category: selectedCategory,
       storefront_primary_color: primaryColor,
       storefront_accent_color: accentColor,
       storefront_tagline: tagline,
-    }).eq("id", profile.shop_id);
+    }).eq("id", profile.shop_id).select("id").single();
+    if(saveError){setSaving(false);alert("Storefront settings were not saved. "+saveError.message);return;}
     setSaved(true); setTimeout(() => setSaved(false), 2500);
     onUpdate({ storefront_theme: selectedTheme, shop_category: selectedCategory, storefront_primary_color: primaryColor, storefront_accent_color: accentColor, storefront_tagline: tagline });
     setSaving(false);
@@ -298,7 +301,7 @@ function DesignTab({ shop, onUpdate }) {
             const isSelected = selectedTheme === theme.id;
             const isSuggested = theme.tags.includes(selectedCategory);
             return (
-              <button key={theme.id} onClick={() => setSelectedTheme(theme.id)}
+              <button key={theme.id} onClick={() => {setSelectedTheme(theme.id);if(theme.id==="newline"&&selectedTheme!=="newline"){setPrimaryColor("#63CEFF");setAccentColor("#63CEFF");}}}
                 className={`relative text-left rounded-2xl overflow-hidden border-2 transition-all hover:scale-[1.02] hover:shadow-lg ${
                   isSelected ? "border-violet-500 shadow-md shadow-violet-100" : "border-gray-200 hover:border-gray-300"
                 }`}>
@@ -403,6 +406,7 @@ function DesignTab({ shop, onUpdate }) {
 // ── Content Tab ───────────────────────────────────────────────────────────────
 function ContentTab({ shop, onUpdate }) {
   const initTs = shop?.theme_settings ?? {};
+  const [newline, setNewline] = useState(initTs.newline ?? {});
 
   const [hero, setHero] = useState({
     heading:       initTs?.hero?.heading       ?? "",
@@ -412,17 +416,17 @@ function ContentTab({ shop, onUpdate }) {
   });
 
   const [about, setAbout] = useState({
-    enabled:   initTs?.about?.enabled   ?? false,
+    enabled:   initTs?.about?.enabled   ?? true,
     title:     initTs?.about?.title     ?? "About Us",
     body:      initTs?.about?.body      ?? "",
     image_url: initTs?.about?.image_url ?? "",
   });
 
   const [contact, setContact] = useState({
-    enabled:   initTs?.contact?.enabled   ?? false,
+    enabled:   initTs?.contact?.enabled   ?? true,
     phone:     initTs?.contact?.phone     ?? shop?.phone ?? "",
     email:     initTs?.contact?.email     ?? shop?.email ?? "",
-    address:   initTs?.contact?.address   ?? shop?.address ?? "",
+    address:   initTs?.contact?.address   ?? shop?.address_line1 ?? "",
     hours:     initTs?.contact?.hours     ?? "",
     maps_url:  initTs?.contact?.maps_url  ?? "",
   });
@@ -456,8 +460,8 @@ function ContentTab({ shop, onUpdate }) {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
     const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
-    const ts = { hero, about, contact, social, sections };
-    await supabase.from("shops").update({
+    const ts = { ...initTs, hero, about, contact, social, sections, newline };
+    const { error: saveError } = await supabase.from("shops").update({
       theme_settings: ts,
       description,
       storefront_announcement: announcement,
@@ -465,7 +469,8 @@ function ContentTab({ shop, onUpdate }) {
       social_facebook:  social.facebook  || null,
       social_tiktok:    social.tiktok    || null,
       social_youtube:   social.youtube   || null,
-    }).eq("id", profile.shop_id);
+    }).eq("id", profile.shop_id).select("id").single();
+    if(saveError){setSaving(false);alert("Storefront settings were not saved. "+saveError.message);return;}
     setSaved(true); setTimeout(() => setSaved(false), 2500);
     onUpdate({ theme_settings: ts, description, storefront_announcement: announcement });
     setSaving(false);
@@ -643,6 +648,7 @@ function ContentTab({ shop, onUpdate }) {
         </div>
       </Section>
 
+      {shop.storefront_theme==="newline" && <Editor value={newline} change={(k,v)=>setNewline(prev=>({...prev,[k]:v}))}/>}
       <SaveButton onSave={handleSave} saving={saving} saved={saved} />
     </div>
   );
@@ -667,6 +673,8 @@ function Section({ title, hint, titleRight, children }) {
 function SettingsTab({ shop, onUpdate }) {
   const [storefront_enabled, setEnabled] = useState(shop?.storefront_enabled ?? false);
   const [show_prices, setShowPrices]   = useState(shop?.storefront_show_prices ?? true);
+  const [fee,setFee]=useState(shop?.storefront_delivery_fee??0);
+  const [minimum,setMinimum]=useState(shop?.storefront_min_order??0);
   const [allow_orders, setAllowOrders] = useState(shop?.storefront_allow_orders ?? false);
   const [storefrontDomain, setStorefrontDomain] = useState(shop?.storefront_custom_domain ?? "");
   const [posDomain, setPosDomain] = useState(shop?.pos_custom_domain ?? "");
@@ -678,13 +686,14 @@ function SettingsTab({ shop, onUpdate }) {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
     const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
-    await supabase.from("shops").update({
+    const { error: saveError } = await supabase.from("shops").update({
       storefront_enabled,
       storefront_show_prices: show_prices,
-      storefront_allow_orders: allow_orders,
+      storefront_allow_orders: allow_orders, storefront_delivery_fee:Number(fee), storefront_min_order:Number(minimum),
       storefront_custom_domain: normalizeDomainInput(storefrontDomain) || null,
       pos_custom_domain: normalizeDomainInput(posDomain) || null,
-    }).eq("id", profile.shop_id);
+    }).eq("id", profile.shop_id).select("id").single();
+    if(saveError){setSaving(false);alert("Storefront settings were not saved. "+saveError.message);return;}
     const normalizedDomains = {
       storefront_custom_domain: normalizeDomainInput(storefrontDomain) || "",
       pos_custom_domain: normalizeDomainInput(posDomain) || "",
@@ -695,7 +704,7 @@ function SettingsTab({ shop, onUpdate }) {
     onUpdate({
       storefront_enabled,
       storefront_show_prices: show_prices,
-      storefront_allow_orders: allow_orders,
+      storefront_allow_orders: allow_orders, storefront_delivery_fee:Number(fee), storefront_min_order:Number(minimum),
       ...normalizedDomains,
     });
     setSaving(false);
@@ -785,6 +794,7 @@ function SettingsTab({ shop, onUpdate }) {
         </div>
       )}
 
+      <Field label="Delivery fee (0 to confirm by phone)"><input type="number" min="0" step="0.01" value={fee} onChange={e=>setFee(Math.max(0,Number(e.target.value)))}/></Field><Field label="Minimum order"><input type="number" min="0" value={minimum} onChange={e=>setMinimum(Math.max(0,Number(e.target.value)))}/></Field>
       <SaveButton onSave={handleSave} saving={saving} saved={saved} />
     </div>
   );
@@ -819,12 +829,13 @@ function CategoriesTab({ shop }) {
   async function saveCategory(cat) {
     setSaving(cat.id);
     const supabase = createClient();
-    await supabase.from("categories").update({
+    const {error} = await supabase.from("categories").update({
       image_url: cat.image_url || null,
       description: cat.description || null,
       sort_order: Number(cat.sort_order) || 0,
       show_on_storefront: cat.show_on_storefront,
-    }).eq("id", cat.id);
+    }).eq("id", cat.id).eq("shop_id",shop.id).select("id").single();
+    if(error){setSaving(null);alert(error.message);return;}
     setSaved(cat.id);
     setTimeout(() => setSaved(null), 2000);
     setSaving(null);
@@ -936,7 +947,7 @@ function CategoriesTab({ shop }) {
 }
 
 // ── Main export ───────────────────────────────────────────────────────────────
-export default function StorefrontAdminClient({ shop: initialShop, storefrontOrders, recentOrders, productCount }) {
+export default function StorefrontAdminClient({ shop: initialShop, enquiries = [], storefrontOrders, recentOrders, productCount }) {
   const [tab, setTab] = useState("overview");
   const [shop, setShop] = useState(initialShop);
 
@@ -969,6 +980,7 @@ export default function StorefrontAdminClient({ shop: initialShop, storefrontOrd
         ))}
       </div>
 
+      {tab === "overview" && (shop.storefront_theme==="newline" || enquiries.length>0 || storefrontOrders.some(o=>o.newline_key)) && <OnlineInbox orders={storefrontOrders.filter(o=>o.newline_key)} enquiries={enquiries} shop={shop}/>}
       {tab === "overview"   && <OverviewTab    shop={shop} storefrontOrders={storefrontOrders} recentOrders={recentOrders} productCount={productCount} />}
       {tab === "design"     && <DesignTab     shop={shop} onUpdate={handleUpdate} />}
       {tab === "content"    && <ContentTab    shop={shop} onUpdate={handleUpdate} />}

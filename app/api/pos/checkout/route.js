@@ -37,10 +37,8 @@ export async function POST(request) {
       p_type: "order",
     });
 
-    // Create order
-    const { data: order, error: orderError } = await admin
-      .from("orders")
-      .insert({
+
+    const header = {
         shop_id: profile.shop_id,
         user_id: profile.id,
         customer_id: customerId ?? null,
@@ -62,15 +60,9 @@ export async function POST(request) {
         amount_paid: amountPaid,
         change_amount: changeAmount ?? 0,
         completed_at: new Date().toISOString(),
-      })
-      .select()
-      .single();
-
-    if (orderError) throw new Error(orderError.message);
-
-    // Insert order items
+      };
     const orderItems = items.map((item) => ({
-      order_id: order.id,
+
       shop_id: profile.shop_id,
       product_id: item.productId,
       variant_id: item.variantId ?? null,
@@ -85,20 +77,29 @@ export async function POST(request) {
       total: item.price * item.quantity,
     }));
 
-    const { error: itemsError } = await admin.from("order_items").insert(orderItems);
-    if (itemsError) throw new Error(itemsError.message);
 
-    // Record all payment splits
-    await admin.from("payments").insert(
-      payments.map(p => ({
-        order_id: order.id,
+    const paymentRows = payments.map(p => ({
+
         shop_id: profile.shop_id,
         method: p.method,
         amount: p.amount,
         status: "completed",
-      }))
-    );
-
+      }));
+    const {data:store,error:shopError}=await admin.from("shops").select("storefront_theme").eq("id",profile.shop_id).single()
+    if(shopError)throw shopError
+    let order;
+    if(store.storefront_theme==="newline"){
+      const result=await admin.rpc("newline_register",{p_order:header,p_items:orderItems,p_payments:paymentRows})
+      if(result.error)throw result.error
+      order=result.data
+    }else{
+      const result=await admin.from("orders").insert(header).select().single()
+      if(result.error)throw result.error
+      order=result.data
+      const {error}=await admin.from("order_items").insert(orderItems.map(row=>({...row,order_id:order.id})))
+      if(error)throw error
+      await admin.from("payments").insert(paymentRows.map(row=>({...row,order_id:order.id})))
+    }
     // Handle coupon use tracking
     if (couponId) {
       await admin.from("coupon_uses").insert({
@@ -108,20 +109,11 @@ export async function POST(request) {
         customer_id: customerId ?? null,
         discount_amount: couponDiscount ?? 0,
       });
-      await admin.from("coupon_codes")
-        .update({ uses_count: admin.rpc ? undefined : undefined })
-        .eq("id", couponId);
-      // Increment uses_count
-      await admin.rpc("increment_coupon_uses", { p_coupon_id: couponId }).catch(() => {
-        // If RPC doesn't exist, update manually
-        admin.from("coupon_codes")
-          .select("uses_count")
-          .eq("id", couponId)
-          .single()
-          .then(({ data }) => {
-            if (data) admin.from("coupon_codes").update({ uses_count: (data.uses_count ?? 0) + 1 }).eq("id", couponId);
-          });
-      });
+      const {error:couponError}=await admin.rpc("increment_coupon_uses", {p_coupon_id:couponId});
+      if(couponError){
+        const {data}=await admin.from("coupon_codes").select("uses_count").eq("shop_id",profile.shop_id).eq("id",couponId).single()
+        if(data)await admin.from("coupon_codes").update({uses_count:(data.uses_count??0)+1}).eq("shop_id",profile.shop_id).eq("id",couponId)
+      }
     }
 
     // Handle loyalty points

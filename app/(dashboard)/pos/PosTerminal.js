@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
+import {useRouter} from "next/navigation";
 import { useCartStore } from "@/lib/store/cart-store";
 import { useOfflineSync } from "@/lib/offline/useOfflineSync";
 import ProductGrid from "@/components/pos/ProductGrid";
@@ -23,7 +24,21 @@ const DEFAULT_POS_SETTINGS = {
   category_keys_enabled: true,
 };
 
-export default function PosTerminal({ products, categories, shopId, cashierName, loyaltyProgram, posSettings }) {
+export default function PosTerminal({ products, linkedInventory, categories, shopId, cashierName, loyaltyProgram, posSettings }) {
+  const router=useRouter();
+  function refreshStock(){if(linkedInventory&&navigator.onLine)router.refresh()}
+  useEffect(()=>{
+    if(!linkedInventory)return
+    const refresh=()=>{if(!document.hidden && navigator.onLine)router.refresh()}
+    window.addEventListener("focus",refresh)
+    const timer=setInterval(refresh,60000)
+    return ()=>{clearInterval(timer);window.removeEventListener("focus",refresh)}
+  },[router,linkedInventory])
+  const available=useMemo(()=>linkedInventory?products.flatMap(p=>{
+    const variants=p.product_variants?.filter(v=>v.shop_id===shopId&&v.is_active)
+    if(!variants?.length)return [p]
+    return variants.map(v=>({...p,variant:v,stock_quantity:v.stock_quantity,selling_price:v.selling_price,sku:v.sku,barcode:v.barcode}))
+  }):products,[products,shopId,linkedInventory])
   const settings = useMemo(() => ({ ...DEFAULT_POS_SETTINGS, ...(posSettings ?? {}) }), [posSettings]);
   const heldOrders   = useCartStore(s => s.heldOrders);
   const recallOrder  = useCartStore(s => s.recallOrder);
@@ -43,6 +58,7 @@ export default function PosTerminal({ products, categories, shopId, cashierName,
   // Offline sync
   const { isOnline, queueCount, syncing, queueCheckout } = useOfflineSync({
     onSynced: (order) => {
+      refreshStock();
       setSyncToast(`Synced offline order ${order.order_number}`);
       setTimeout(() => setSyncToast(null), 4000);
     },
@@ -180,7 +196,7 @@ export default function PosTerminal({ products, categories, shopId, cashierName,
           </div>
 
           <ProductGrid
-            products={products}
+            products={available}
             categories={categories}
             focusRef={searchFocusRef}
             setSearchRef={setSearchRef}
@@ -192,7 +208,7 @@ export default function PosTerminal({ products, categories, shopId, cashierName,
 
         {/* Right — cart (desktop) */}
         <div className="w-80 xl:w-96 hidden lg:flex flex-col bg-white shrink-0">
-          <Cart shopId={shopId} isOnline={isOnline} queueCheckout={queueCheckout} loyaltyProgram={loyaltyProgram} />
+          <Cart shopId={shopId} onOrderComplete={refreshStock} isOnline={isOnline} queueCheckout={queueCheckout} loyaltyProgram={loyaltyProgram} />
         </div>
 
         {/* Mobile cart drawer */}
@@ -209,7 +225,7 @@ export default function PosTerminal({ products, categories, shopId, cashierName,
                 </button>
               </div>
               <div className="flex-1 overflow-hidden">
-                <Cart shopId={shopId} onOrderComplete={() => setShowCart(false)} isOnline={isOnline} queueCheckout={queueCheckout} />
+                <Cart shopId={shopId} onOrderComplete={() => {setShowCart(false);refreshStock()}} isOnline={isOnline} queueCheckout={queueCheckout} />
               </div>
             </div>
           </>

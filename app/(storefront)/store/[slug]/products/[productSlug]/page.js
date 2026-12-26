@@ -1,3 +1,4 @@
+import { newlinePage, storefrontShop } from "@/components/storefront/newline/server";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ProductDetailClient from "./ProductDetailClient";
@@ -5,16 +6,19 @@ import ProductDetailClient from "./ProductDetailClient";
 export async function generateMetadata({ params }) {
   const { slug, productSlug } = await params;
   const supabase = await createClient();
-  const { data: shop } = await supabase.from("shops").select("id, name").eq("slug", slug).single();
-  const { data: product } = await supabase.from("products").select("name, description, image_url").eq("shop_id", shop?.id).eq("slug", productSlug).single();
+  const shop=await storefrontShop(slug)
+  if(!shop)return {}
+  const {data:product}=await supabase.from("products").select("name,description,product_images(url)").eq("shop_id",shop.id).eq("slug",productSlug).eq("show_on_storefront",true).eq("is_active",true).single()
   return {
     title: product?.name ?? "Product",
     description: product?.description,
-    openGraph: product?.image_url ? { images: [product.image_url] } : undefined,
+    openGraph: product?.product_images?.[0]?.url ? { images: [product.product_images[0].url] } : undefined,
   };
 }
 
 export default async function ProductDetailPage({ params }) {
+  const themed = await newlinePage(await params, "product");
+  if (themed) return themed;
   const { slug, productSlug } = await params;
   const supabase = await createClient();
 

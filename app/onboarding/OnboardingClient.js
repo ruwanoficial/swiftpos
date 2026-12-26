@@ -176,7 +176,7 @@ export default function OnboardingClient({ shop, userName, daysLeft }) {
                 Share this link with your customers:
               </p>
               <code className="text-sm font-mono text-violet-600 dark:text-violet-400 mt-1 block">
-                swiftpos.lk{storefrontUrl}
+                {process.env.NEXT_PUBLIC_APP_DOMAIN || process.env.NEXT_PUBLIC_APP_URL || "swiftpos.lk"}{storefrontUrl}
               </code>
             </div>
             <Link href={storefrontUrl} target="_blank"

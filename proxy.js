@@ -40,6 +40,9 @@ function getAppHosts() {
     if (host) hosts.add(host);
   }
 
+  for (const host of [...hosts]) {
+    if (host.includes(".") && host !== "127.0.0.1") hosts.add(host.startsWith("www.") ? host.slice(4) : "www."+host);
+  }
   return hosts;
 }
 
@@ -87,10 +90,15 @@ async function findShopByDomain(admin, column, host, options = {}) {
   return data ?? null;
 }
 
-function rewriteToStorefront(nextUrl, shopSlug, host) {
+function rewriteToStorefront(request, shopSlug, host) {
+  const {nextUrl}=request;
   const url = nextUrl.clone();
   url.pathname = getStorefrontPath(shopSlug, nextUrl.pathname);
-  const res = NextResponse.rewrite(url);
+  // Keep links relative to the tenant domain and avoid a second proxy
+  // pass redirecting an internal rewrite back to the visible URL.
+  const headers = new Headers(request.headers);
+  headers.set("x-storefront-route", shopSlug);
+  const res = NextResponse.rewrite(url, {request:{headers}});
   res.headers.set("x-shop-slug", shopSlug);
   res.headers.set("x-storefront-domain", host);
   return res;
@@ -99,6 +107,7 @@ function rewriteToStorefront(nextUrl, shopSlug, host) {
 export async function proxy(request) {
   const { nextUrl } = request;
   const pathname = nextUrl.pathname;
+  if (pathname.startsWith("/themes/newline/")) return NextResponse.next();
   const host = normalizeHost(request.headers.get("x-forwarded-host") ?? request.headers.get("host"));
   const appHosts = getAppHosts();
   const matchingAppHost = [...appHosts].find((appHost) => host.endsWith(`.${appHost}`));
@@ -126,12 +135,13 @@ export async function proxy(request) {
       if (storefrontShop?.slug) {
         const visiblePath = getStorefrontVisiblePath(storefrontShop.slug, pathname);
         if (visiblePath) {
+          if (request.headers.get("x-storefront-route") === storefrontShop.slug) return NextResponse.next();
           const url = nextUrl.clone();
           url.pathname = visiblePath;
           return NextResponse.redirect(url);
         }
 
-        return rewriteToStorefront(nextUrl, storefrontShop.slug, host);
+        return rewriteToStorefront(request, storefrontShop.slug, host);
       }
 
       return new NextResponse("Domain not found", { status: 404 });
@@ -153,12 +163,13 @@ export async function proxy(request) {
       if (bySubdomain?.slug) {
         const visiblePath = getStorefrontVisiblePath(bySubdomain.slug, pathname);
         if (visiblePath) {
+          if (request.headers.get("x-storefront-route") === bySubdomain.slug) return NextResponse.next();
           const url = nextUrl.clone();
           url.pathname = visiblePath;
           return NextResponse.redirect(url);
         }
 
-        return rewriteToStorefront(nextUrl, bySubdomain.slug, host);
+        return rewriteToStorefront(request, bySubdomain.slug, host);
       }
     }
   }

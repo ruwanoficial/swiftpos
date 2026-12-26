@@ -30,20 +30,22 @@ export default function CategoriesClient({ initialCategories, shopId }) {
     const supabase = createClient();
 
     if (editing) {
-      const { data } = await supabase
+      const { data,error } = await supabase
         .from("categories")
         .update({ name: form.name.trim(), description: form.description || null, show_on_storefront: form.show_on_storefront })
-        .eq("id", editing.id)
+        .eq("id", editing.id).eq("shop_id",shopId)
         .select()
         .single();
+      if(error){setSaving(false);alert(error.message);return;}
       setCategories((prev) => prev.map((c) => (c.id === editing.id ? data : c)));
     } else {
       const slug = `${slugify(form.name, { lower: true, strict: true })}-${nanoid(4)}`;
-      const { data } = await supabase
+      const { data,error } = await supabase
         .from("categories")
         .insert({ shop_id: shopId, name: form.name.trim(), slug, description: form.description || null, show_on_storefront: form.show_on_storefront })
         .select()
         .single();
+      if(error){setSaving(false);alert(error.message);return;}
       if (data) setCategories((prev) => [...prev, data]);
     }
 
@@ -53,14 +55,16 @@ export default function CategoriesClient({ initialCategories, shopId }) {
 
   async function handleToggle(cat) {
     const supabase = createClient();
-    await supabase.from("categories").update({ is_active: !cat.is_active }).eq("id", cat.id);
+    const {error}=await supabase.from("categories").update({ is_active: !cat.is_active }).eq("id", cat.id).eq("shop_id",shopId).select("id").single();
+    if(error){alert(error.message);return;}
     setCategories((prev) => prev.map((c) => (c.id === cat.id ? { ...c, is_active: !c.is_active } : c)));
   }
 
   async function handleDelete(cat) {
     if (!confirm(`Delete "${cat.name}"? Products in it will be uncategorized.`)) return;
     const supabase = createClient();
-    await supabase.from("categories").delete().eq("id", cat.id);
+    const {error}=await supabase.from("categories").delete().eq("id", cat.id).eq("shop_id",shopId).select("id").single();
+    if(error){alert(error.message);return;}
     setCategories((prev) => prev.filter((c) => c.id !== cat.id));
   }
 

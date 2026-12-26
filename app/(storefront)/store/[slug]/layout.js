@@ -1,3 +1,4 @@
+import {storefrontShop} from "@/components/storefront/newline/server";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import StorefrontThemeProvider from "@/components/storefront/StorefrontThemeProvider";
@@ -7,13 +8,7 @@ import CartDrawer from "@/components/storefront/CartDrawer";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const supabase = await createClient();
-  const { data: shop } = await supabase
-    .from("shops")
-    .select("name, description, storefront_tagline, seo_title, seo_description, og_image_url")
-    .eq("slug", slug)
-    .eq("storefront_enabled", true)
-    .single();
+  const shop = await storefrontShop(slug);
   if (!shop) return { title: "Shop not found" };
   return {
     title: {
@@ -29,8 +24,10 @@ export default async function StorefrontLayout({ children, params }) {
   const { slug } = await params;
   const supabase = await createClient();
 
-  const { data: shop } = await supabase.from("shops").select("*").eq("slug", slug).single();
+  const shop = await storefrontShop(slug);
   if (!shop || !shop.storefront_enabled) notFound();
+
+  if(shop.storefront_theme==="newline") return children;
 
   const { data: categories } = await supabase
     .from("categories")
