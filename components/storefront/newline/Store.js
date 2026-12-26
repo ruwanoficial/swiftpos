@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { revision } from "./actions";
-import { useEffect, useState, useRef } from "react";
+import { Fragment, useEffect, useState, useRef } from "react";
 import {
   Search,
   ShoppingCart,
@@ -40,6 +40,12 @@ import {
 import Forms from "./Forms";
 import "./theme.css";
 import "./store.css";
+import {
+  blockOrder,
+  defaultMenu,
+  resolveTarget,
+  collections,
+} from "./catalog.mjs";
 
 const titles = {
   products: "Shop all",
@@ -160,9 +166,44 @@ export default function Store({
     }
   }, [ready, products, cart, saved]);
   const total = entries.reduce((sum, r) => sum + r.qty * r.option.price, 0);
-  const offers = products
+  const offers = (!shop.prices || nl.promos === false ? [] : products)
     .filter((p) => choice(p).max && choice(p).old > choice(p).price)
     .map((p) => ({ ...p, old: choice(p).old, price: choice(p).price }));
+  const promos = [];
+  for (let i = 1, deal = 0; i <= 2; i++) {
+    const key = "banner" + i;
+    const heading = nl[key + "Headline"]?.trim();
+    if (heading) {
+      const target = nl[key + "Target"] || "products";
+      const path = resolveTarget(target, categories);
+      if (
+        path !== null &&
+        enabled(target) &&
+        (target !== "deals" || shop.prices)
+      ) {
+        promos.push({
+          name: heading,
+          path,
+          label: nl[key + "Label"],
+          cta: nl[key + "Button"] || "Explore",
+          images: [
+            nl[key + "ImageURL"] ||
+              "/themes/newline/" + (i === 1 ? "laptop" : "hero") + ".webp",
+          ],
+        });
+        continue;
+      }
+    }
+    const p = offers[deal++];
+    if (p)
+      promos.push({
+        ...p,
+        path: "products/" + p.slug,
+        name: nl["promoTitle" + i] || p.name,
+        cta: nl.promoButton || "Shop deal",
+        label: (nl.promoLabel || "Save") + " " + money(p.old - p.price),
+      });
+  }
   const props = { shop, url };
   useEffect(() => {
     try {
@@ -269,6 +310,30 @@ export default function Store({
       </span>
     );
   }
+  function navigation() {
+    const items = Array.isArray(nl.menu) ? nl.menu : defaultMenu;
+    return items.map(({ target, label }, i) => {
+      const path = resolveTarget(target, categories);
+      if (
+        path === null ||
+        !enabled(target) ||
+        (target === "deals" && !shop.prices)
+      )
+        return null;
+      return (
+        <a
+          key={i}
+          className={
+            target === "deals" ? "offer" : page === target ? "active" : ""
+          }
+          href={url(path)}
+        >
+          {target === "deals" && <Tag />}
+          {label || titles[target] || "Home"}
+        </a>
+      );
+    });
+  }
   function links(keys) {
     return keys.filter(enabled).map((k) => (
       <a className={page === k ? "active" : ""} key={k} href={url(k)}>
@@ -297,7 +362,7 @@ export default function Store({
       <aside className="directory">
         <a className="cap" href={url("products")}>
           <LayoutGrid />
-          All categories
+          {nl.categoryHeading || "All categories"}
           <ChevronRight />
         </a>
         {categories.map((c) => {
@@ -392,15 +457,11 @@ export default function Store({
       )
     );
   }
-  const featured = products
-    .filter((p) => p.featured && choice(p).max)
-    .slice(0, 4);
-  const picks = featured.length
-    ? featured
-    : products.filter((p) => choice(p).max).slice(0, 4);
-  const latest = products
-    .filter((p) => sections.show_featured === false || !picks.includes(p))
-    .slice(0, 4);
+  const { picks, latest } = collections(
+    products,
+    (p) => choice(p).max,
+    nl.edition === "pulse" ? 5 : 4,
+  );
   const results = products
     .filter(
       (p) =>
@@ -437,9 +498,42 @@ export default function Store({
     ?.replace(/\D/g, "")
     .replace(/^0(?=\d{9}$)/, "94");
   const blue = shop.color || "#63ceff";
+  const homeBlocks =
+    page === "home"
+      ? {
+          guidance: nl.guidance !== false && <Guidance {...props} />,
+          picks:
+            sections.show_featured !== false &&
+            group(nl.picksTitle || "Our picks", picks),
+          repairs: <Story {...props} />,
+          promos: promos.length > 0 && nl.promos !== false && (
+            <section className="promos">
+              {promos.map((p, i) => (
+                <a className="promo" href={url(p.path)} key={i}>
+                  <small>{p.label}</small>
+                  <h2>{p.name}</h2>
+                  <strong>
+                    {p.cta} <ArrowRight />
+                  </strong>
+                  {picture(p)}
+                </a>
+              ))}
+            </section>
+          ),
+          latest:
+            sections.show_new_arrivals !== false &&
+            group(nl.latestTitle || "New arrivals", latest),
+          business: <Story {...props} business />,
+          feedback: nl.feedback !== false && <Feedback {...props} />,
+          brandStrip: nl.brandStrip !== false && brands.length > 0 && (
+            <Brands heading={nl.brandsTitle} brands={brands} url={url} />
+          ),
+        }
+      : {};
   return (
     <div
       className="nl"
+      data-edition={nl.edition || "newline"}
       style={{
         "--blue": blue,
         "--nl-accent": shop.accent || blue,
@@ -487,15 +581,7 @@ export default function Store({
         </div>
         <div className="bar">
           <nav className="wrap">
-            <a href={url()}>Home</a>
-            {links(["products"])}
-            {shop.prices && (
-              <a className="offer" href={url("deals")}>
-                <Tag />
-                Deals
-              </a>
-            )}
-            {links(["repairs", "brands", "delivery", "about", "contact"])}
+            {navigation()}
             {shop.phone && (
               <a href={"tel:" + shop.phone}>
                 <Phone />
@@ -512,17 +598,7 @@ export default function Store({
             </button>
           </div>
           {sidebar && directory()}
-          {links([
-            "products",
-            "deals",
-            "business",
-            "repairs",
-            "brands",
-            "delivery",
-            "about",
-            "contact",
-            "faq",
-          ])}
+          {navigation()}
         </dialog>
       </header>
       <main className={"wrap store page-" + page}>
@@ -539,33 +615,9 @@ export default function Store({
               {sidebar && directory()}
               <Hero {...props} categories={categories} />
             </div>
-            <Guidance {...props} />
-            {sections.show_featured !== false &&
-              group(featured.length ? "Featured products" : "Our picks", picks)}
-            <Story {...props} />
-            {offers.length > 0 && nl.promos !== false && (
-              <section className="promos">
-                {offers.slice(0, 2).map((p, i) => (
-                  <a
-                    className="promo"
-                    href={url("products/" + p.slug)}
-                    key={p.id}
-                  >
-                    <small>Save {money(p.old - p.price)}</small>
-                    <h2>{p.name}</h2>
-                    <strong>
-                      Shop deal <ArrowRight />
-                    </strong>
-                    {picture(p)}
-                  </a>
-                ))}
-              </section>
-            )}
-            {sections.show_new_arrivals !== false &&
-              group("New arrivals", latest)}
-            <Story {...props} business />
-            <Feedback {...props} />
-            {brands.length > 0 && <Brands brands={brands} url={url} />}
+            {blockOrder(nl).map((key) => (
+              <Fragment key={key}>{homeBlocks[key]}</Fragment>
+            ))}
           </>
         ) : page === "product" ? (
           <>
@@ -711,7 +763,7 @@ export default function Store({
             />
           )
         ) : page === "brands" ? (
-          <Brands brands={brands} url={url} full />
+          <Brands heading={nl.brandsTitle} brands={brands} url={url} full />
         ) : ["category", "products", "deals", "wishlist"].includes(page) ? (
           <div className={sidebar ? "split catalog" : "catalog"}>
             {sidebar && directory()}
@@ -759,7 +811,7 @@ export default function Store({
         <div className="wrap columns">
           <div>
             {logo()}
-            <p>{shop.tagline || shop.description}</p>
+            <p>{nl.footerText || shop.tagline || shop.description}</p>
             {Object.entries(shop.ts.social || {}).map(
               ([network, value]) =>
                 /^https?:\/\//.test(value) && (

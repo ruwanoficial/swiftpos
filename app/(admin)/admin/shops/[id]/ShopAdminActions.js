@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle, XCircle, Clock, Loader2, RefreshCw, CalendarDays, Plus } from "lucide-react";
 import { format, addDays } from "date-fns";
@@ -9,6 +9,8 @@ export default function ShopAdminActions({ shop, subscription }) {
   const router = useRouter();
   const [loading, setLoading] = useState(null);
   const [msg, setMsg] = useState(null);
+  const dialog = useRef(null);
+  const [confirmation, setConfirmation] = useState("");
 
   // Trial extension
   const [extendDays, setExtendDays] = useState("7");
@@ -31,7 +33,9 @@ export default function ShopAdminActions({ shop, subscription }) {
       });
       const data = await res.json();
       setMsg({ ok: res.ok, text: data.message ?? (res.ok ? "Done" : data.error) });
-      if (res.ok) router.refresh();
+      if (res.ok && action === "delete_shop") {
+        window.location.replace("/admin/shops");
+      } else if (res.ok) router.refresh();
     } catch (err) {
       setMsg({ ok: false, text: err.message });
     } finally {
@@ -197,6 +201,40 @@ export default function ShopAdminActions({ shop, subscription }) {
         <InfoRow label="Currency" value={shop.currency ?? "LKR"} />
         <InfoRow label="Country"  value={shop.country ?? "Sri Lanka"} />
         <InfoRow label="Phone"    value={shop.phone ?? "—"} />
+      </div>
+      <div className="border-t border-rose-500/20 px-5 py-4">
+        <button type="button" disabled={!!loading} onClick={() => {
+          setConfirmation("");
+          setMsg(null);
+          dialog.current.showModal();
+        }} className="w-full rounded-lg border border-rose-500/30 bg-rose-500/10 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/20 disabled:opacity-40">
+          Delete shop
+        </button>
+        <dialog ref={dialog} aria-labelledby="delete-title" aria-describedby="delete-warning"
+          onCancel={e => { if (loading) e.preventDefault(); }}
+          className="m-auto w-[min(92vw,440px)] rounded-2xl border border-white/10 bg-[#151515] p-6 text-white backdrop:bg-black/75">
+          <h2 id="delete-title" className="break-words text-lg font-bold">Delete {shop.name}?</h2>
+          <p id="delete-warning" className="my-4 text-sm leading-relaxed text-gray-300">
+            This permanently removes the storefront, inventory, sales, orders and subscription records.
+            Users lose access to this shop and keep their login accounts. This cannot be undone.
+          </p>
+          <label className="block text-sm">
+            Type <strong className="break-all text-rose-300">{shop.slug}</strong> to confirm
+            <input value={confirmation} onChange={e => setConfirmation(e.target.value)}
+              disabled={!!loading} autoComplete="off" autoCapitalize="none" spellCheck={false}
+              className="mt-2 w-full rounded-lg border border-white/20 bg-black/30 p-3 focus:border-rose-400" />
+          </label>
+          {msg && !msg.ok && <p role="alert" className="mt-3 text-sm text-rose-300">{msg.text}</p>}
+          <div className="mt-6 flex flex-wrap justify-end gap-3 text-sm font-semibold">
+            <button type="button" disabled={!!loading} onClick={() => dialog.current.close()}
+              className="rounded-lg bg-white/10 px-4 py-2">Cancel</button>
+            <button type="button" disabled={!!loading || !confirmation || confirmation !== shop.slug}
+              onClick={() => call("delete_shop", { confirmation })}
+              className="rounded-lg bg-rose-600 px-4 py-2 disabled:opacity-40">
+              {loading ? "Deleting…" : "Permanently delete"}
+            </button>
+          </div>
+        </dialog>
       </div>
     </div>
   );

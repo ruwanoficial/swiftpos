@@ -9,6 +9,7 @@ export default async function DashboardLayout({ children }) {
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  if(user.email && user.email===process.env.SUPER_ADMIN_EMAIL?.trim()) redirect("/admin");
 
   const { data: profile } = await supabase
     .from("users")
@@ -16,7 +17,18 @@ export default async function DashboardLayout({ children }) {
     .eq("id", user.id)
     .single();
 
-  if (!profile) redirect("/login");
+  if (!profile?.shop_id || !profile.shops) return (
+    <main className="mx-auto max-w-md p-8">
+      <h1 className="text-xl font-bold">No shop assigned</h1>
+      <p className="my-4">Your account has no active shop. Contact the SwiftPOS administrator to check your access.</p>
+      <form action={async function signOut(){
+        "use server";
+        const client=await createClient();
+        await client.auth.signOut({scope:"local"});
+        redirect("/login");
+      }}><button className="rounded-lg bg-violet-600 px-4 py-2 text-white">Sign out</button></form>
+    </main>
+  );
 
   const { data: subscription } = await supabase
     .from("subscriptions")
@@ -26,7 +38,6 @@ export default async function DashboardLayout({ children }) {
 
   const shop = profile.shops;
   const userProfile = { ...profile, email: user.email };
-  const isSuperAdmin = !!process.env.SUPER_ADMIN_EMAIL && user.email === process.env.SUPER_ADMIN_EMAIL?.trim();
 
   // Compute trial state server-side for the banner
   const now = new Date();
@@ -49,7 +60,7 @@ export default async function DashboardLayout({ children }) {
         />
       )}
       <div className="flex flex-1 min-h-0">
-        <Sidebar shop={shop} subscription={subscription} isSuperAdmin={isSuperAdmin} />
+        <Sidebar shop={shop} subscription={subscription} />
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           <Topbar user={userProfile} subscription={subscription} />
           <main className="flex-1 overflow-auto">{children}</main>

@@ -1,4 +1,5 @@
 "use client";
+import { editions } from "@/components/storefront/newline/catalog.mjs";
 import { Editor, OnlineInbox } from "@/components/storefront/newline/Editor";
 
 import { useState, useEffect } from "react";
@@ -33,45 +34,13 @@ import { createClient } from "@/lib/supabase/client";
 
 const TABS = [
   { id: "overview",    label: "Overview",    icon: BarChart2 },
-  { id: "design",      label: "Design",      icon: Palette },
-  { id: "content",     label: "Content",     icon: FileText },
+  { id: "design",      label: "Themes",      icon: Palette },
+  { id: "content",     label: "Customize",     icon: FileText },
   { id: "categories",  label: "Categories",  icon: Package },
   { id: "settings",    label: "Settings",    icon: Settings },
 ];
 
-const THEMES = [
-  { id: "newline", name:"Newline", tagline:"Tech & electronics", emoji:"💻", description:"Dark computer shop with live inventory, animated promotions, repair enquiries and cash on delivery.", tags:["electronics","retail"], preview:{bg:"#091525",primary:"#63ceff",text:"#ffffff",card:"#152438"} },
-  {
-    id: "breeze", name: "Breeze", tagline: "Clean & Minimal", emoji: "🌬️",
-    description: "Light, airy, professional. Great for any type of store.",
-    tags: ["retail", "fashion", "beauty", "services"],
-    preview: { bg: "#fafaf9", primary: "#7C3AED", text: "#1a1a2e", card: "#ffffff" },
-  },
-  {
-    id: "luxe", name: "Luxe", tagline: "Dark & Elegant", emoji: "✨",
-    description: "Editorial dark theme with serif elegance. Perfect for premium brands.",
-    tags: ["fashion", "retail", "beauty"],
-    preview: { bg: "#080808", primary: "#c8a96e", text: "#f5f0e8", card: "#181818" },
-  },
-  {
-    id: "fresh", name: "Fresh", tagline: "Organic & Natural", emoji: "🌿",
-    description: "Warm greens and earthy tones. Perfect for grocery, produce, and health.",
-    tags: ["grocery", "restaurant", "retail"],
-    preview: { bg: "#fafdf6", primary: "#2d7a2d", text: "#1a2e1a", card: "#ffffff" },
-  },
-  {
-    id: "bold", name: "Bold", tagline: "High-Contrast Electric", emoji: "⚡",
-    description: "Dark background with vibrant accent. Built for tech, gaming, and streetwear.",
-    tags: ["electronics", "retail", "fashion"],
-    preview: { bg: "#0d0d10", primary: "#6366f1", text: "#eeeeff", card: "#1c1c24" },
-  },
-  {
-    id: "bistro", name: "Bistro", tagline: "Warm Restaurant Style", emoji: "🍽️",
-    description: "Warm amber tones with a menu-style layout. Built for food, cafés, and catering.",
-    tags: ["restaurant", "grocery"],
-    preview: { bg: "#1a1208", primary: "#c8922a", text: "#f5ead5", card: "#2c2010" },
-  },
-];
+const THEMES = ['breeze','luxe','fresh','bold','bistro'].map(id=>({id,name:id[0].toUpperCase()+id.slice(1)}));
 
 const SHOP_CATEGORIES = [
   { id: "retail", label: "Retail" }, { id: "restaurant", label: "Restaurant" },
@@ -243,8 +212,9 @@ function OverviewTab({ shop, storefrontOrders, recentOrders, productCount }) {
 }
 
 // ── Design Tab (Theme + Colors) ───────────────────────────────────────────────
-function DesignTab({ shop, onUpdate }) {
+function DesignTab({ shop, onUpdate, customize }) {
   const [selectedTheme, setSelectedTheme] = useState(shop?.storefront_theme ?? "breeze");
+  const [edition, setEdition] = useState(shop.theme_settings?.newline?.edition ?? "newline");
   const [selectedCategory, setSelectedCategory] = useState(shop?.shop_category ?? "retail");
   const [primaryColor, setPrimaryColor] = useState(shop?.storefront_primary_color ?? "#7C3AED");
   const [accentColor, setAccentColor]   = useState(shop?.storefront_accent_color  ?? "#A855F7");
@@ -255,31 +225,30 @@ function DesignTab({ shop, onUpdate }) {
   async function handleSave() {
     setSaving(true);
     const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
+    const style = selectedTheme==="newline" ? {
+      theme_settings:{...shop.theme_settings,newline:{...shop.theme_settings?.newline,edition}}
+    } : {};
     const { error: saveError } = await supabase.from("shops").update({
+      ...style,
       storefront_theme: selectedTheme,
       shop_category: selectedCategory,
       storefront_primary_color: primaryColor,
       storefront_accent_color: accentColor,
       storefront_tagline: tagline,
-    }).eq("id", profile.shop_id).select("id").single();
-    if(saveError){setSaving(false);alert("Storefront settings were not saved. "+saveError.message);return;}
+    }).eq("id", shop.id).select("id").single();
+    if(saveError){setSaving(false);alert(saveError.message.includes("chk_storefront_theme")?"This layout needs the Newline database update. Contact your SwiftPOS administrator.":"Storefront settings were not saved. "+saveError.message);return;}
     setSaved(true); setTimeout(() => setSaved(false), 2500);
-    onUpdate({ storefront_theme: selectedTheme, shop_category: selectedCategory, storefront_primary_color: primaryColor, storefront_accent_color: accentColor, storefront_tagline: tagline });
+    onUpdate({ ...style, storefront_theme: selectedTheme, shop_category: selectedCategory, storefront_primary_color: primaryColor, storefront_accent_color: accentColor, storefront_tagline: tagline });
     setSaving(false);
   }
 
-  const suggestedThemes = shop?.shop_category
-    ? THEMES.filter(t => t.tags.includes(selectedCategory))
-    : THEMES;
-
+  const current = THEMES.find(t=>t.id===shop.storefront_theme)
   return (
     <div className="space-y-6">
       {/* Shop category */}
       <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
         <h3 className="font-semibold text-gray-800 mb-1">Shop Category</h3>
-        <p className="text-xs text-gray-500 mb-4">Helps us recommend the best themes for your business.</p>
+        <p className="text-xs text-gray-500 mb-4">Choose the closest match for your business.</p>
         <div className="flex flex-wrap gap-2">
           {SHOP_CATEGORIES.map(cat => (
             <button key={cat.id} onClick={() => setSelectedCategory(cat.id)}
@@ -292,70 +261,25 @@ function DesignTab({ shop, onUpdate }) {
         </div>
       </div>
 
-      {/* Theme picker */}
-      <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-        <h3 className="font-semibold text-gray-800 mb-1">Store Theme</h3>
-        <p className="text-xs text-gray-500 mb-4">Each theme has a completely different layout and personality.</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {THEMES.map(theme => {
-            const isSelected = selectedTheme === theme.id;
-            const isSuggested = theme.tags.includes(selectedCategory);
-            return (
-              <button key={theme.id} onClick={() => {setSelectedTheme(theme.id);if(theme.id==="newline"&&selectedTheme!=="newline"){setPrimaryColor("#63CEFF");setAccentColor("#63CEFF");}}}
-                className={`relative text-left rounded-2xl overflow-hidden border-2 transition-all hover:scale-[1.02] hover:shadow-lg ${
-                  isSelected ? "border-violet-500 shadow-md shadow-violet-100" : "border-gray-200 hover:border-gray-300"
-                }`}>
-                {/* Preview */}
-                <div className="h-40 relative overflow-hidden" style={{ backgroundColor: theme.preview.bg }}>
-                  <div className="absolute inset-x-0 top-0 h-8 flex items-center px-4 gap-2"
-                    style={{ backgroundColor: theme.preview.bg, borderBottom: `1px solid ${theme.preview.primary}22` }}>
-                    <div className="w-4 h-4 rounded" style={{ backgroundColor: theme.preview.primary }} />
-                    <div className="flex-1 h-1.5 rounded" style={{ backgroundColor: `${theme.preview.text}15` }} />
-                    <div className="w-8 h-5 rounded-md" style={{ backgroundColor: theme.preview.primary }} />
-                  </div>
-                  <div className="absolute inset-x-4 top-12 bottom-4 flex flex-col gap-2">
-                    <div className="h-2.5 w-24 rounded" style={{ backgroundColor: `${theme.preview.text}40` }} />
-                    <div className="h-5 w-36 rounded" style={{ backgroundColor: `${theme.preview.text}80` }} />
-                    <div className="flex gap-2 mt-1">
-                      <div className="h-7 w-20 rounded-lg" style={{ backgroundColor: theme.preview.primary }} />
-                    </div>
-                    <div className="flex gap-2 mt-1">
-                      {[0, 1, 2].map(i => (
-                        <div key={i} className="flex-1 rounded-xl overflow-hidden"
-                          style={{ backgroundColor: theme.preview.card, border: `1px solid ${theme.preview.text}10` }}>
-                          <div className="h-10 w-full" style={{ backgroundColor: `${theme.preview.primary}20` }} />
-                          <div className="p-1.5">
-                            <div className="h-1 rounded mb-1" style={{ backgroundColor: `${theme.preview.text}30` }} />
-                            <div className="h-1.5 w-2/3 rounded" style={{ backgroundColor: theme.preview.primary }} />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  {isSelected && (
-                    <div className="absolute top-2 right-2 w-7 h-7 rounded-full bg-violet-600 flex items-center justify-center shadow-lg">
-                      <Check className="w-4 h-4 text-white" />
-                    </div>
-                  )}
-                  {isSuggested && !isSelected && (
-                    <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[9px] font-bold">
-                      Recommended
-                    </div>
-                  )}
-                </div>
-                <div className="p-4 bg-white">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-base">{theme.emoji}</span>
-                    <span className="font-bold text-gray-900 text-sm">{theme.name}</span>
-                    <span className="ml-auto text-xs text-gray-400">{theme.tagline}</span>
-                  </div>
-                  <p className="text-xs text-gray-500 leading-relaxed">{theme.description}</p>
-                </div>
-              </button>
-            );
+      <section className="rounded-2xl bg-white p-5 shadow-sm space-y-4">
+        <h3 className="font-semibold text-gray-900">Storefront themes</h3>
+        <p className="text-sm text-gray-600">Choose a layout, save it and open Customize to edit your menu, banners and homepage. Your POS supplies categories and products.</p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {editions.map(t=>{
+            const chosen=selectedTheme==='newline' && edition===t.id
+            return <button type="button" key={t.id} aria-pressed={chosen}
+             onClick={()=>{setSelectedTheme('newline');setEdition(t.id);setPrimaryColor(t.color);setAccentColor(t.color);setSaved(false)}}
+             className={'rounded-xl overflow-hidden text-left border-2 transition hover:shadow-lg '+(chosen?'border-violet-600':'border-gray-200')}>
+              <div className="relative h-36 bg-slate-950">
+                <img className="w-full h-full object-cover" alt="" src={'/themes/newline/'+t.image+'.webp'}/>
+                {chosen&&<span className="absolute top-2 right-2 bg-violet-600 p-1 text-white rounded-full"><Check size={16}/></span>}
+              </div>
+              <div className="p-3"><strong className="text-gray-900">{t.name}</strong><p className="text-xs text-gray-600 mt-1">{t.detail}</p></div>
+            </button>
           })}
         </div>
-      </div>
+        {current&&current.id!=='newline'&&<button type="button" className="text-sm text-gray-600" onClick={()=>{setSelectedTheme(current.id);setPrimaryColor(shop.storefront_primary_color);setAccentColor(shop.storefront_accent_color)}}>Keep existing theme / {current.name}</button>}
+      </section>
 
       {/* Colors */}
       <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
@@ -399,12 +323,14 @@ function DesignTab({ shop, onUpdate }) {
       </div>
 
       <SaveButton onSave={handleSave} saving={saving} saved={saved} />
+      {selectedTheme==='newline'&&shop.storefront_theme===selectedTheme&&(shop.theme_settings?.newline?.edition??'newline')===edition&&
+        <button type="button" onClick={customize} className="rounded-xl bg-violet-600 text-white font-semibold px-5 py-3">Customize menu and homepage</button>}
     </div>
   );
 }
 
 // ── Content Tab ───────────────────────────────────────────────────────────────
-function ContentTab({ shop, onUpdate }) {
+function ContentTab({ shop, onUpdate, categories }) {
   const initTs = shop?.theme_settings ?? {};
   const [newline, setNewline] = useState(initTs.newline ?? {});
 
@@ -458,8 +384,6 @@ function ContentTab({ shop, onUpdate }) {
   async function handleSave() {
     setSaving(true);
     const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
     const ts = { ...initTs, hero, about, contact, social, sections, newline };
     const { error: saveError } = await supabase.from("shops").update({
       theme_settings: ts,
@@ -469,7 +393,7 @@ function ContentTab({ shop, onUpdate }) {
       social_facebook:  social.facebook  || null,
       social_tiktok:    social.tiktok    || null,
       social_youtube:   social.youtube   || null,
-    }).eq("id", profile.shop_id).select("id").single();
+    }).eq("id", shop.id).select("id").single();
     if(saveError){setSaving(false);alert("Storefront settings were not saved. "+saveError.message);return;}
     setSaved(true); setTimeout(() => setSaved(false), 2500);
     onUpdate({ theme_settings: ts, description, storefront_announcement: announcement });
@@ -525,7 +449,7 @@ function ContentTab({ shop, onUpdate }) {
       <Section title="📦 Homepage Sections">
         {[
           { key: "show_featured",     label: "Featured Products",  desc: "Show your handpicked featured products" },
-          { key: "show_categories",   label: "Category Grid",       desc: "Show category browsing section" },
+          { key: "show_categories",   label: "Category navigation",       desc: "Show category browsing section" },
           { key: "show_new_arrivals", label: "New Arrivals",        desc: "Show recently added products" },
         ].map(opt => (
           <div key={opt.key} className="flex items-center justify-between py-2">
@@ -648,7 +572,7 @@ function ContentTab({ shop, onUpdate }) {
         </div>
       </Section>
 
-      {shop.storefront_theme==="newline" && <Editor value={newline} change={(k,v)=>setNewline(prev=>({...prev,[k]:v}))}/>}
+      {shop.storefront_theme==="newline" && <Editor categories={categories} value={newline} change={(k,v)=>setNewline(prev=>({...prev,[k]:v}))}/>}
       <SaveButton onSave={handleSave} saving={saving} saved={saved} />
     </div>
   );
@@ -684,15 +608,13 @@ function SettingsTab({ shop, onUpdate }) {
   async function handleSave() {
     setSaving(true);
     const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
     const { error: saveError } = await supabase.from("shops").update({
       storefront_enabled,
       storefront_show_prices: show_prices,
       storefront_allow_orders: allow_orders, storefront_delivery_fee:Number(fee), storefront_min_order:Number(minimum),
       storefront_custom_domain: normalizeDomainInput(storefrontDomain) || null,
       pos_custom_domain: normalizeDomainInput(posDomain) || null,
-    }).eq("id", profile.shop_id).select("id").single();
+    }).eq("id", shop.id).select("id").single();
     if(saveError){setSaving(false);alert("Storefront settings were not saved. "+saveError.message);return;}
     const normalizedDomains = {
       storefront_custom_domain: normalizeDomainInput(storefrontDomain) || "",
@@ -947,8 +869,8 @@ function CategoriesTab({ shop }) {
 }
 
 // ── Main export ───────────────────────────────────────────────────────────────
-export default function StorefrontAdminClient({ shop: initialShop, enquiries = [], storefrontOrders, recentOrders, productCount }) {
-  const [tab, setTab] = useState("overview");
+export default function StorefrontAdminClient({ shop: initialShop, initialTab="overview", categories=[], enquiries = [], storefrontOrders, recentOrders, productCount }) {
+  const [tab, setTab] = useState(initialTab);
   const [shop, setShop] = useState(initialShop);
 
   const handleUpdate = (updates) => setShop(prev => ({ ...prev, ...updates }));
@@ -968,8 +890,12 @@ export default function StorefrontAdminClient({ shop: initialShop, enquiries = [
         )}
       </div>
 
+      {tab==='overview'&&<div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-slate-950 p-5 text-white">
+       <div><p className="text-xs text-sky-300">Current storefront</p><h2 className="font-semibold text-lg">{shop.storefront_theme==='newline'?(editions.find(t=>t.id===shop.theme_settings?.newline?.edition)?.name??'Newline'):THEMES.find(t=>t.id===shop.storefront_theme)?.name??'Classic'}</h2></div>
+       <div className="flex gap-3"><button onClick={()=>setTab('design')} className="rounded-lg bg-white/10 px-3 py-2 text-sm">Choose theme</button><button onClick={()=>setTab('content')} className="rounded-lg bg-sky-300 text-slate-950 px-3 py-2 text-sm font-semibold">Customize</button></div>
+      </div>}
       {/* Tabs */}
-      <div className="flex gap-1 p-1 bg-gray-100 rounded-xl w-fit">
+      <div className="flex flex-wrap gap-1 p-1 bg-gray-100 rounded-xl w-fit">
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
@@ -982,8 +908,8 @@ export default function StorefrontAdminClient({ shop: initialShop, enquiries = [
 
       {tab === "overview" && (shop.storefront_theme==="newline" || enquiries.length>0 || storefrontOrders.some(o=>o.newline_key)) && <OnlineInbox orders={storefrontOrders.filter(o=>o.newline_key)} enquiries={enquiries} shop={shop}/>}
       {tab === "overview"   && <OverviewTab    shop={shop} storefrontOrders={storefrontOrders} recentOrders={recentOrders} productCount={productCount} />}
-      {tab === "design"     && <DesignTab     shop={shop} onUpdate={handleUpdate} />}
-      {tab === "content"    && <ContentTab    shop={shop} onUpdate={handleUpdate} />}
+      {tab === "design"     && <DesignTab customize={()=>setTab("content")} shop={shop} onUpdate={handleUpdate} />}
+      {tab === "content"    && <ContentTab categories={categories} shop={shop} onUpdate={handleUpdate} />}
       {tab === "categories" && <CategoriesTab shop={shop} />}
       {tab === "settings"   && <SettingsTab   shop={shop} onUpdate={handleUpdate} />}
     </div>

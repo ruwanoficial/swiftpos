@@ -48,6 +48,11 @@ export async function registerShop(formData) {
   });
   if (authError) return { error: authError.message };
 
+  if (!authData?.user?.id || authData.user.identities?.length === 0)
+    return {error:"Registration could not be completed. If you already have an account, please sign in."};
+  if (authData.user.email && authData.user.email === process.env.SUPER_ADMIN_EMAIL?.trim())
+    redirect(authData.session ? "/admin" : "/login");
+
   const userId = authData.user.id;
 
   // 2. Create shop with theme colors + business type

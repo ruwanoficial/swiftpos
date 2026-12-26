@@ -1331,7 +1331,7 @@
 .nl .office:before {
   background:
     linear-gradient(90deg, #081426 15%, #081426ed 36%, #08142626 80%),
-    url("/themes/newline/office.webp") right center/78% auto no-repeat;
+    var(--office-image,url("/themes/newline/office.webp")) right center/78% auto no-repeat;
 }
 .nl .office h2,
 .nl .office h1 {
@@ -1519,7 +1519,7 @@
   .nl .office:before {
     background:
       linear-gradient(#081426 2%, transparent 60%),
-      url("/themes/newline/office.webp") center/cover;
+      var(--office-image,url("/themes/newline/office.webp")) center/cover;
     top: auto;
     height: 56vw;
   }

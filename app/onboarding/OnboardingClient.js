@@ -26,12 +26,11 @@ const QUICK_STARTS = [
   },
   {
     icon: Globe,
-    title: "View your online store",
-    desc: "Your public storefront is already live.",
-    href: null, // filled below
+    title: "Choose a storefront theme",
+    desc: "Choose Newline, Studio or Pulse and customize your homepage.",
+    href: "/storefront-admin?tab=design",
     color: "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400",
-    action: "View store",
-    isStorefront: true,
+    action: "Choose theme",
   },
   {
     icon: Settings,
@@ -144,9 +143,8 @@ export default function OnboardingClient({ shop, userName, daysLeft }) {
         <div className="mb-8">
           <h2 className="font-bold text-gray-900 dark:text-white mb-4">Get started in minutes</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {QUICK_STARTS.map(({ icon: Icon, title, desc, href, action, color, isStorefront }) => (
-              <Link key={title} href={isStorefront ? storefrontUrl : href}
-                target={isStorefront ? "_blank" : undefined}
+            {QUICK_STARTS.map(({ icon: Icon, title, desc, href, action, color }) => (
+              <Link key={title} href={href}
                 className="group bg-white dark:bg-[#18181B] rounded-2xl border border-gray-200 dark:border-white/10 p-5 hover:border-violet-300 dark:hover:border-violet-500/40 hover:shadow-lg transition-all">
                 <div className="flex items-start gap-4">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${color}`}>

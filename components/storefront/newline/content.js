@@ -1,3 +1,4 @@
+import { resolveTarget } from "./catalog.mjs";
 import { useState, useRef } from "react";
 import {
   ArrowRight,
@@ -56,17 +57,22 @@ export function Top({ shop, url, offers, money }) {
     ...[shop.announcement, nl.announcement2, nl.announcement3]
       .filter(Boolean)
       .map((text) => ["products", text]),
-    ["delivery", "Pay in cash when your order arrives"],
+    ...(shop.orders && nl.autoNews !== false
+      ? [["delivery", nl.cashNotice || "Pay in cash when your order arrives"]]
+      : []),
   ];
-  if (offers.length)
+  if (offers.length && nl.autoNews !== false)
     items.push([
       "deals",
       "Save up to " +
         money(Math.max(...offers.map((p) => p.old - p.price))) +
         " on selected products",
     ]);
-  if (nl.repairs !== false)
-    items.push(["repairs", "Laptop running slowly? Talk to our repair team"]);
+  if (nl.repairs !== false && nl.autoNews !== false)
+    items.push([
+      "repairs",
+      nl.repairNotice || "Laptop running slowly? Talk to our repair team",
+    ]);
   return (
     <div className="utility">
       <div className="wrap">
@@ -78,14 +84,16 @@ export function Top({ shop, url, offers, money }) {
           <MapPin />
           {shop.name}
         </a>
-        <Rotate items={items} delay={6000} className="announcements">
-          {([path, text], i) => (
-            <a key={i} href={url(path)}>
-              {text}
-              <ArrowRight />
-            </a>
-          )}
-        </Rotate>
+        {items.length > 0 && (
+          <Rotate items={items} delay={6000} className="announcements">
+            {([path, text], i) => (
+              <a key={i} href={url(path)}>
+                {text}
+                <ArrowRight />
+              </a>
+            )}
+          </Rotate>
+        )}
         {nl.business !== false && (
           <a href={url("business")}>
             <Building2 />
@@ -109,6 +117,17 @@ export function Hero({ shop, url, categories }) {
     const c = categories.find((c) => pattern.test(c.name));
     return c ? "category/" + c.slug : "products";
   }
+  function destination(key, fallback) {
+    const target = nl[key];
+    if (!target) return fallback;
+    if (
+      nl[target] === false ||
+      shop.ts[target]?.enabled === false ||
+      (target === "deals" && !shop.prices)
+    )
+      return "products";
+    return resolveTarget(target, categories) ?? "products";
+  }
   const slides = [
     [
       shop.tagline || "Laptop specialists",
@@ -116,32 +135,39 @@ export function Hero({ shop, url, categories }) {
       h.subheading ||
         "Tell us what you do and what you want to spend. We’ll help you find the right fit.",
       h.cta_label || "Explore laptops",
-      category(/laptop/i),
+      destination("heroTarget", category(/laptop/i)),
       h.bg_image_url || "/themes/newline/laptop.webp",
     ],
-    ...(nl.repairs === false
+    ...(nl.repairSlide === false || nl.repairs === false
       ? []
       : [
           [
-            "Service centre",
-            nl.repairTitle || "Repair before you replace.",
-            nl.repairCopy ||
+            nl.repairSlideLabel || "Service centre",
+            nl.repairSlideTitle ||
+              nl.repairTitle ||
+              "Repair before you replace.",
+            nl.repairSlideCopy ||
+              nl.repairCopy ||
               "From slow startups to charging issues, talk to our team.",
-            "Get repair help",
+            nl.repairButton || "Get repair help",
             "repairs",
             nl.repairImage || "/themes/newline/repair.webp",
           ],
         ]),
     [
-      "Gaming desktops",
+      nl.gamingLabel || "Gaming desktops",
       nl.gamingTitle || "Built for game night.",
       nl.gamingCopy ||
         "Explore complete PCs for smooth frame rates and sharper detail.",
-      "Shop gaming PCs",
-      category(/desktop|gaming pc/i),
+      nl.gamingButton || "Shop gaming PCs",
+      destination("gamingTarget", category(/desktop|gaming pc/i)),
       nl.gamingImage || "/themes/newline/hero.webp",
     ],
   ];
+  if (nl.gaming === false) slides.pop();
+  else if (nl.edition === "pulse") slides.unshift(slides.pop());
+  if (nl.edition === "studio" && !h.bg_image_url)
+    slides[0][5] = "/themes/newline/office.webp";
   return (
     <Rotate className="showcase" items={slides} delay={8000}>
       {([label, title, copy, cta, path, image], i, move) => {
@@ -198,7 +224,7 @@ export function Guidance({ shop }) {
   return (
     <section className="guidance">
       <div>
-        <div className="kicker">{shop.name}</div>
+        <div className="kicker">{nl.adviceLabel || shop.name}</div>
         <h2>{nl.adviceTitle || "Good advice. Fair prices."}</h2>
       </div>
       <p>
@@ -209,7 +235,8 @@ export function Guidance({ shop }) {
         <a className="talk" href={"tel:" + shop.phone}>
           <Phone />
           <span>
-            Call for more info<strong>{shop.phone}</strong>
+            {nl.callLabel || "Call for more info"}
+            <strong>{shop.phone}</strong>
           </span>
         </a>
       )}
@@ -221,15 +248,24 @@ export function Story({ shop, url, business = false, full = false }) {
   if (business ? n.business === false : n.repairs === false) return null;
   if (business)
     return (
-      <section className="office">
-        <div className="kicker">{shop.name} for business</div>
+      <section
+        className="office"
+        style={
+          n.officeImage
+            ? { "--office-image": "url(" + JSON.stringify(n.officeImage) + ")" }
+            : undefined
+        }
+      >
+        <div className="kicker">
+          {n.officeLabel || shop.name + " for business"}
+        </div>
         <h2>{n.officeTitle || "Equip your team."}</h2>
         <p>
           {n.officeCopy ||
             "From a single workstation to a full office rollout, tell us what your team needs. We’ll help you choose hardware and prepare a quote."}
         </p>
         <a className="primary" href={full ? "#customer" : url("business")}>
-          Request a quote <ArrowRight />
+          {n.officeButton || "Request a quote"} <ArrowRight />
         </a>
       </section>
     );
@@ -241,7 +277,7 @@ export function Story({ shop, url, business = false, full = false }) {
         alt="Laptop repair"
       />
       <div>
-        <div className="kicker">Computer repairs</div>
+        <div className="kicker">{n.repairLabel || "Computer repairs"}</div>
         <h2>{n.repairTitle || "Does it need fixing or replacing?"}</h2>
         <p>
           {n.repairCopy ||
@@ -249,7 +285,7 @@ export function Story({ shop, url, business = false, full = false }) {
         </p>
         <div className="choices">
           <a className="primary" href={full ? "#customer" : url("repairs")}>
-            Get repair help <ArrowRight />
+            {n.repairButton || "Get repair help"} <ArrowRight />
           </a>
           {shop.phone && (
             <a href={"tel:" + shop.phone}>
@@ -262,7 +298,7 @@ export function Story({ shop, url, business = false, full = false }) {
     </section>
   );
 }
-export function Brands({ brands, url, full }) {
+export function Brands({ brands, url, full, heading }) {
   const rail = useRef();
   if (!brands.length)
     return full ? (
@@ -277,7 +313,7 @@ export function Brands({ brands, url, full }) {
   return (
     <section className={"brands " + (full ? "allbrands" : "group")}>
       <div className="row">
-        <h2>Explore brands</h2>
+        <h2>{heading || "Explore brands"}</h2>
         {!full && (
           <div className="rail-actions">
             <a className="link" href={url("brands")}>
@@ -322,7 +358,9 @@ export function Feedback({ shop, url }) {
   return (
     <section className="feedback">
       <Quote />
-      <div className="kicker">Customer reviews</div>
+      <div className="kicker">
+        {shop.ts.newline?.reviewHeading || "Customer reviews"}
+      </div>
       {r ? (
         <figure key={index}>
           {Number(r.rating) > 0 && (
@@ -334,7 +372,7 @@ export function Feedback({ shop, url }) {
           <figcaption>{r.name}</figcaption>
         </figure>
       ) : (
-        <h2>How was your visit?</h2>
+        <h2>{shop.ts.newline?.reviewPrompt || "How was your visit?"}</h2>
       )}
       {items.length > 1 && (
         <div className="pager">

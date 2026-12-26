@@ -12,13 +12,13 @@ export async function loginWithPassword(formData) {
   const email = formData.get("email");
   const password = formData.get("password");
 
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
     return { error: error.message };
   }
 
-  if (SUPER_ADMIN_EMAIL && email === SUPER_ADMIN_EMAIL) {
+  if (SUPER_ADMIN_EMAIL && data.user?.email === SUPER_ADMIN_EMAIL) {
     redirect("/admin");
   }
 

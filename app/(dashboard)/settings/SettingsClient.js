@@ -596,9 +596,9 @@ function StorefrontTab({ shop,onSaved }) {
         </div>
       </SettingsCard>
 
-      <SettingsCard title="Website Theme" description="Choose the full storefront layout each shop uses.">
+      <SettingsCard title="Website Theme" description="Open Storefront / Themes for all layouts and menu options.">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {STOREFRONT_THEMES.map((theme) => (
+          {STOREFRONT_THEMES.filter(t=>t.id==="newline"||t.id===shop.storefront_theme).map((theme) => (
             <button
               key={theme.id}
               type="button"

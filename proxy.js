@@ -226,6 +226,12 @@ export async function proxy(request) {
     }
   }
 
+  if (user?.email && user.email===process.env.SUPER_ADMIN_EMAIL?.trim() &&
+      (isAuthPage || isOnboarding || pathname==="/dashboard")) {
+    const url=nextUrl.clone();
+    url.pathname="/admin";
+    return NextResponse.redirect(url);
+  }
   if (user && isAuthPage) {
     const url = nextUrl.clone();
     url.pathname = "/dashboard";

@@ -10,7 +10,7 @@ export default async function OnboardingPage() {
   if (!user) redirect("/login");
 
   const { data: profile } = await supabase.from("users").select("*, shops(*)").eq("id", user.id).single();
-  if (!profile) redirect("/login");
+  if (!profile?.shop_id || !profile.shops) redirect("/dashboard");
 
   const { data: subscription } = await supabase
     .from("subscriptions").select("trial_ends_at, plan")

@@ -1,9 +1,51 @@
 "use client";
+import { blocks, blockOrder, defaultMenu, destinations } from "./catalog.mjs";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 const field =
   "w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm bg-white dark:bg-gray-900 dark:text-white";
-export function Editor({ value = {}, change }) {
+export function Editor({ value = {}, change, categories = [] }) {
+  const order = blockOrder(value);
+  function reorder(i, offset) {
+    const next = order.slice();
+    next.splice(i + offset, 0, ...next.splice(i, 1));
+    change("order", next);
+  }
+  const menu = Array.isArray(value.menu) ? value.menu : defaultMenu;
+  const targets = {
+    ...destinations,
+    ...Object.fromEntries(categories.map((c) => ["category:" + c.id, c.name])),
+  };
+  function updateItem(i, patch) {
+    change(
+      "menu",
+      menu.map((item, j) => (i === j ? { ...item, ...patch } : item)),
+    );
+  }
+  function move(i, d) {
+    const next = [...menu];
+    next.splice(i + d, 0, ...next.splice(i, 1));
+    change("menu", next);
+  }
+  function targetSelect(key, label) {
+    return (
+      <label key={key} className="text-sm">
+        {label}
+        <select
+          className={field}
+          value={value[key] || ""}
+          onChange={(e) => change(key, e.target.value)}
+        >
+          <option value="">Automatic</option>
+          {Object.entries(targets).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+  }
   const reviews = value.reviews || [];
   function review(index, patch) {
     change(
@@ -19,8 +61,160 @@ export function Editor({ value = {}, change }) {
         details. Edit the remaining sections here. Leave optional text blank for
         the theme default.
       </p>
+      <details className="border-y py-4">
+        <summary className="cursor-pointer font-semibold">Main menu</summary>
+        <p className="text-xs my-3">
+          Shared by desktop and mobile. Hidden pages and unavailable categories
+          are skipped.
+        </p>
+        {menu.map(({ label, target }, i) => (
+          <div
+            key={i}
+            className="grid gap-2 sm:grid-cols-[1fr_1fr_auto] items-center mb-2"
+          >
+            <input
+              aria-label={"Menu label " + (i + 1)}
+              className={field}
+              maxLength={32}
+              value={label}
+              onChange={(e) => updateItem(i, { label: e.target.value })}
+            />
+            <select
+              aria-label={"Destination " + (i + 1)}
+              className={field}
+              value={target}
+              onChange={(e) =>
+                updateItem(i, {
+                  target: e.target.value,
+                  label: targets[e.target.value],
+                })
+              }
+            >
+              {!targets[target] && (
+                <option value={target}>Unavailable category</option>
+              )}
+              {Object.entries(targets).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+            <div className="flex gap-3 text-sm">
+              <button
+                type="button"
+                aria-label="Move up"
+                disabled={!i}
+                onClick={() => move(i, -1)}
+              >
+                Up
+              </button>
+              <button
+                type="button"
+                disabled={i === menu.length - 1}
+                onClick={() => move(i, 1)}
+              >
+                Down
+              </button>
+              <button
+                type="button"
+                className="text-rose-500"
+                onClick={() =>
+                  change(
+                    "menu",
+                    menu.filter((_, j) => i !== j),
+                  )
+                }
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        ))}
+        <button
+          type="button"
+          className="text-violet-600 mr-4"
+          disabled={menu.length >= 12}
+          onClick={() =>
+            change("menu", [...menu, { label: "Shop all", target: "products" }])
+          }
+        >
+          + Add link
+        </button>
+        <button type="button" onClick={() => change("menu", defaultMenu)}>
+          Restore default menu
+        </button>
+      </details>
+      <details className="border-b pb-4">
+        <summary className="cursor-pointer font-semibold">
+          Homepage order
+        </summary>
+        {order.map((k, i) => (
+          <div key={k} className="flex items-center gap-4 text-sm py-2">
+            <span className="mr-auto">
+              {i + 1}. {blocks[k]}
+            </span>
+            <button
+              type="button"
+              disabled={!i}
+              className="disabled:opacity-30"
+              onClick={() => reorder(i, -1)}
+            >
+              Up
+            </button>
+            <button
+              type="button"
+              disabled={i === order.length - 1}
+              className="disabled:opacity-30"
+              onClick={() => reorder(i, 1)}
+            >
+              Down
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          className="text-violet-500"
+          onClick={() => change("order", null)}
+        >
+          Restore layout order
+        </button>
+      </details>
+      <details className="border-b pb-4">
+        <summary className="cursor-pointer font-semibold">
+          Custom promotion banners
+        </summary>
+        <p className="text-sm my-2">
+          Enter a headline to replace an automatic product deal. Clear it to use
+          the next POS deal again.
+        </p>
+        {[1, 2].map((i) => (
+          <fieldset key={i} className="grid sm:grid-cols-2 gap-3 mb-3">
+            <legend className="font-semibold">Banner {i}</legend>
+            {["Headline", "Label", "Button", "Image URL"].map((label) => {
+              const key = "banner" + i + label.replace(" ", "");
+              return (
+                <label className="text-sm" key={key}>
+                  {label}
+                  <input
+                    className={field}
+                    value={value[key] || ""}
+                    onChange={(e) => change(key, e.target.value)}
+                  />
+                </label>
+              );
+            })}
+            {targetSelect("banner" + i + "Target", "Link destination")}
+          </fieldset>
+        ))}
+      </details>
       <div className="flex flex-wrap gap-5">
         {[
+          ["feedback", "Reviews"],
+          ["guidance", "Buying advice"],
+          ["gaming", "Gaming slide"],
+          ["repairSlide", "Repair slide"],
+          ["autoNews", "Automatic announcements"],
+          ["brandStrip", "Brand strip"],
           ["business", "Business quotes"],
           ["repairs", "Repairs"],
           ["promos", "Promotions"],
@@ -35,32 +229,86 @@ export function Editor({ value = {}, change }) {
           </label>
         ))}
       </div>
-      <div className="grid sm:grid-cols-2 gap-3">
-        {Object.entries({
-          courier: "Delivery company",
+      {Object.entries({
+        "Announcements and slider": {
           announcement2: "Second announcement",
           announcement3: "Third announcement",
-          adviceTitle: "Advice heading",
-          advice: "Buying advice",
-          repairTitle: "Repair heading",
-          repairCopy: "Repair text",
-          repairImage: "Repair image URL",
+          cashNotice: "Cash on delivery message",
+          repairNotice: "Repair message",
+          repairSlideLabel: "Repair slide label",
+          repairSlideTitle: "Repair slide heading",
+          repairSlideCopy: "Repair slide text",
+          gamingLabel: "Gaming label",
           gamingTitle: "Gaming heading",
           gamingCopy: "Gaming text",
           gamingImage: "Gaming image URL",
+          gamingButton: "Gaming button",
+        },
+        "Buying advice and repairs": {
+          adviceLabel: "Advice label",
+          adviceTitle: "Advice heading",
+          advice: "Buying advice",
+          callLabel: "Call button",
+          repairLabel: "Repair label",
+          repairTitle: "Repair heading",
+          repairCopy: "Repair text",
+          repairImage: "Repair image URL",
+          repairButton: "Repair button",
+        },
+        "Business sales": {
+          officeLabel: "Business label",
           officeTitle: "Business heading",
           officeCopy: "Business text",
-        }).map(([k, label]) => (
-          <label key={k} className="text-sm">
-            {label}
-            <input
-              className={field}
-              value={value[k] || ""}
-              onChange={(e) => change(k, e.target.value)}
-            />
-          </label>
-        ))}
-      </div>
+          officeButton: "Quote button",
+          officeImage: "Business image URL",
+        },
+        "Products and promotions": {
+          categoryHeading: "Category heading",
+          picksTitle: "Our picks heading",
+          latestTitle: "New arrivals heading",
+          promoLabel: "Savings label",
+          promoButton: "Deal button",
+          promoTitle1: "First offer heading",
+          promoTitle2: "Second offer heading",
+          brandsTitle: "Brand heading",
+        },
+        "Footer and reviews": {
+          footerText: "Footer description",
+          reviewHeading: "Review heading",
+          reviewPrompt: "Review invitation",
+          courier: "Delivery company",
+        },
+      }).map(([title, fields]) => (
+        <details className="border-t pt-3" key={title}>
+          <summary className="cursor-pointer font-semibold">{title}</summary>
+          {fields.picksTitle && (
+            <p className="my-2 text-sm">
+              New arrivals use the latest visible products. Mark items Featured
+              in Products to curate picks. Otherwise in-stock items appear
+              automatically. Set a higher compare-at price to create deals.
+            </p>
+          )}
+          <div className="grid sm:grid-cols-2 gap-3 mt-3">
+            {fields.gamingTitle && (
+              <>
+                {targetSelect("heroTarget", "First slide destination")}
+                {targetSelect("gamingTarget", "Gaming destination")}
+              </>
+            )}
+            {Object.entries(fields).map(([k, label]) => (
+              <label key={k} className="text-sm">
+                {label}
+                <textarea
+                  rows={/Copy$|^advice$/.test(k) ? 3 : 1}
+                  className={field}
+                  value={value[k] || ""}
+                  onChange={(e) => change(k, e.target.value)}
+                />
+              </label>
+            ))}
+          </div>
+        </details>
+      ))}
       <details>
         <summary className="cursor-pointer font-semibold">
           Delivery, policies and FAQs

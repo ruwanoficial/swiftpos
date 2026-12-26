@@ -57,11 +57,16 @@ export default async function AdminLayout({ children }) {
           <div className="px-3 py-2 mb-2">
             <p className="text-xs text-gray-500 truncate">{user.email}</p>
           </div>
-          <Link href="/dashboard"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-500 hover:text-white hover:bg-white/5 transition-colors">
-            <LogOut className="w-4 h-4" />
-            Back to Dashboard
-          </Link>
+          <form action={async function signOut(){
+            "use server";
+            const client=await createClient();
+            await client.auth.signOut({scope:"local"});
+            redirect("/login");
+          }}>
+            <button className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5">
+              <LogOut className="w-4 h-4" /> Sign out
+            </button>
+          </form>
         </div>
       </aside>
 

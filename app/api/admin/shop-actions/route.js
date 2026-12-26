@@ -5,7 +5,7 @@ import { format, addDays } from "date-fns";
 
 export const dynamic = "force-dynamic";
 
-const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL;
+const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL?.trim();
 
 const PLAN_LIMITS = {
   starter:    { max_products: 500,  max_staff: 5,  max_locations: 1,  storefront_allowed: true, quotation_allowed: true, monthly_price: 2490 },
@@ -18,7 +18,7 @@ export async function POST(request) {
     // Auth gate — only SUPER_ADMIN_EMAIL can call this
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user || user.email !== SUPER_ADMIN_EMAIL) {
+    if (!SUPER_ADMIN_EMAIL || user?.email !== SUPER_ADMIN_EMAIL) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
@@ -29,6 +29,29 @@ export async function POST(request) {
     if (!shopId) return NextResponse.json({ error: "shopId required" }, { status: 400 });
 
     switch (action) {
+      case "delete_shop": {
+        if (request.headers.get("content-type")?.split(";")[0] !== "application/json" ||
+            request.headers.get("sec-fetch-site") === "cross-site") {
+          return NextResponse.json({ error: "Invalid request" }, { status: 403 });
+        }
+        const { confirmation } = body;
+        if (typeof shopId !== "string" || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(shopId) ||
+            typeof confirmation !== "string" || !confirmation.trim()) {
+          return NextResponse.json({ error: "Enter the shop slug to confirm deletion." }, { status: 400 });
+        }
+        // Match both fields in one statement. The database cascades shop records
+        // and detaches user profiles without deleting authentication accounts.
+        const { data, error } = await admin.from("shops").delete()
+          .eq("id", shopId).eq("slug", confirmation).select("id").maybeSingle();
+        if (error) {
+          console.error("[admin/delete_shop]", shopId, error.code);
+          return NextResponse.json({ error: "Could not delete this shop. Check the server logs before retrying." }, { status: 500 });
+        }
+        if (!data) {
+          return NextResponse.json({ error: "Shop missing or slug changed. Reload the page and check the shop." }, { status: 409 });
+        }
+        return NextResponse.json({ message: "Shop deleted" });
+      }
 
       // ── Extend trial by N days (default 7) ──────────────────
       case "extend_trial": {

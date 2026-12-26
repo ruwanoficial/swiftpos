@@ -13,7 +13,7 @@ export function Rotate({ items, delay, children, className }) {
     return () => motion.removeEventListener("change", stop);
   }, []);
   useEffect(() => {
-    if (paused || hover) return;
+    if (items.length < 2 || paused || hover) return;
     const timer = setInterval(() => {
       if (!document.hidden) set((n) => (n + 1) % items.length);
     }, delay);
@@ -37,8 +37,9 @@ export function Rotate({ items, delay, children, className }) {
         if (Math.abs(dx) > 60) move(index - Math.sign(dx));
       }}
     >
-      {children(items[index], index, move)}
+      {children(items[index % items.length], index % items.length, move)}
       <button
+        hidden={items.length < 2}
         className="motion"
         aria-label={(paused ? "Play " : "Pause ") + className}
         onClick={() => pause(!paused)}
