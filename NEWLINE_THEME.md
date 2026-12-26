@@ -36,3 +36,4 @@ node tests/newline.cjs
 ```
 
 The transaction tests use an embedded database with simplified fixtures. Check permissions and real merchant accounts against staging before production.
+
