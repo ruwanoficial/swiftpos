@@ -22,6 +22,21 @@ export async function POST(request) {
 
     if (!profile?.shop_id)
       return NextResponse.json({ error: "No active shop." }, { status: 403 });
+    const { data: sub, error: subError } = await admin
+      .from("subscriptions")
+      .select("plan,trial_ends_at")
+      .eq("shop_id", profile.shop_id)
+      .single();
+    if (subError || !sub)
+      return NextResponse.json(
+        { error: "Could not verify the subscription." },
+        { status: 503 },
+      );
+    if (sub.plan === "trial" && !(Date.parse(sub.trial_ends_at) > Date.now()))
+      return NextResponse.json(
+        { error: "Trial ended. Choose a plan in Settings → Billing." },
+        { status: 403 },
+      );
     const body = await request.json();
     if (body.shopId && body.shopId !== profile.shop_id)
       return NextResponse.json(

@@ -21,6 +21,88 @@ async function run() {
   );
   await db.exec(migration);
   await db.exec(migration);
+  await db.exec(
+    "create table orders(shop_id uuid); create table storefront_orders(shop_id uuid)",
+  );
+  const lifecycle = fs.readFileSync(
+    "database/migrations/phase19_trial_lifecycle.sql",
+    "utf8",
+  );
+  const legacy = crypto.randomUUID();
+  await db.query("insert into shops values($1)", [legacy]);
+  await db.query(
+    "insert into subscriptions(shop_id,trial_ends_at,created_at) values($1,now()-interval '12 days',now()-interval '15 days')",
+    [legacy],
+  );
+  await db.exec(lifecycle);
+  await db.exec(lifecycle);
+  const cleanup = async () =>
+    (await db.query("select cleanup_expired_trials() n")).rows[0].n;
+  assert.equal(await cleanup(), 0);
+  assert.equal(PLAN_LIMITS.starter.monthly_price, 1490);
+  async function newShop(age) {
+    const id = crypto.randomUUID();
+    await db.query("insert into shops values($1)", [id]);
+    const { rows } = await db.query(
+      "insert into subscriptions(shop_id) values($1) returning trial_ends_at-created_at=interval '72 hours' trial,trial_delete_at-created_at=interval '240 hours' deadline",
+      [id],
+    );
+    assert.ok(rows[0].trial && rows[0].deadline);
+    await db.query(
+      "update subscriptions set trial_ends_at=trial_ends_at-$2::interval,created_at=created_at-$2::interval where shop_id=$1",
+      [id, age],
+    );
+    return id;
+  }
+  const grace = await newShop("239 hours");
+  for (const table of ["orders", "storefront_orders"])
+    await assert.rejects(
+      db.query("insert into " + table + " values($1)", [grace]),
+      /Trial expired/,
+    );
+  assert.equal(await cleanup(), 0);
+  const due = await newShop("241 hours");
+  assert.equal(await cleanup(), 1);
+  assert.equal(
+    (await db.query("select from shops where id=$1", [due])).rows.length,
+    0,
+  );
+  const protectedShop = await newShop("12 days");
+  const transfer = async (ref) =>
+    (
+      await db.query(
+        "insert into billing_transfers(shop_id,submitted_by,plan,amount,method,reference) values($1,gen_random_uuid(),'starter',1490,'bank_transfer',$2) returning id",
+        [protectedShop, ref],
+      )
+    ).rows[0].id;
+  const review = async (id, approve) =>
+    db.query(
+      "select review_billing_transfer($1,gen_random_uuid(),$2,'test',$3)",
+      [id, approve, JSON.stringify(PLAN_LIMITS.starter)],
+    );
+  const pending = await transfer("temporary");
+  assert.equal(await cleanup(), 0);
+  await review(pending, false);
+  const retry = await transfer("final");
+  await review(retry, true);
+  assert.equal(await cleanup(), 0);
+  const paid = (
+    await db.query("select * from subscriptions where shop_id=$1", [
+      protectedShop,
+    ])
+  ).rows[0];
+  assert.equal(paid.trial_delete_at, null);
+  assert.equal(Number(paid.monthly_price), 1490);
+  const rejected = await newShop("11 days");
+  await db.query(
+    "insert into billing_transfers(shop_id,submitted_by,plan,amount,method,reference,status) values($1,gen_random_uuid(),'starter',1490,'bank_transfer','no','rejected')",
+    [rejected],
+  );
+  assert.equal(await cleanup(), 1);
+  assert.equal(await cleanup(), 0);
+  console.log(
+    "Trial deadline, grace period, payment protection and automatic cleanup passed",
+  );
   const shop = crypto.randomUUID(),
     admin = crypto.randomUUID(),
     owner = crypto.randomUUID();
@@ -44,7 +126,8 @@ async function run() {
   const sub = async () =>
     (
       await db.query(
-        "select *,current_period_end + interval '1 month' next_end from subscriptions",
+        "select *,current_period_end + interval '1 month' next_end from subscriptions where shop_id=$1",
+        [shop],
       )
     ).rows[0];
   const reject = await submit("x1");
@@ -66,6 +149,7 @@ async function run() {
   await decide(await submit("x2"), true);
   assert.deepEqual((await sub()).current_period_end, first.next_end);
   await db.exec("set role authenticated");
+  await assert.rejects(cleanup(), /permission denied/);
   await assert.rejects(
     db.query("select slip from billing_transfers"),
     /permission denied/,

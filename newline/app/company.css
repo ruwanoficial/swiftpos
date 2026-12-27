@@ -1,0 +1,410 @@
+﻿.utility {
+  background: #0b1726;
+  border-bottom: 1px solid #203046;
+  color: #c5d3e3;
+  font-size: 12px;
+}
+.utility .wrap,
+.utility a,
+.rail-actions,
+.promo strong,
+.partners a,
+.quotes a,
+.logos small,
+.reviews p:has(svg) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.utility .wrap {
+  gap: 26px;
+  min-height: 35px;
+}
+.utility a:first-child {
+  margin-right: auto;
+}
+.utility a[href="/deals"] {
+  margin-right: auto;
+  color: var(--blue);
+}
+.utility svg {
+  width: 15px;
+  height: 15px;
+  color: var(--blue);
+}
+.promos,
+.partners {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.promos {
+  margin-top: 23px;
+}
+.promo,
+.office {
+  isolation: isolate;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #2a3952;
+  background: #071424;
+}
+.promo {
+  padding: clamp(22px, 2.3vw, 34px) 5%;
+  display: flex;
+  align-items: start;
+  justify-content: center;
+  flex-direction: column;
+  min-height: clamp(185px, 15vw, 230px);
+}
+.promo:before,
+.office:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transition: transform 0.5s;
+}
+.promo:hover:before {
+  transform: scale(1.04);
+}
+.vector:before {
+  background:
+    linear-gradient(90deg, #14092b 1%, #1c0b3990 40%, transparent 66%),
+    url("/vector.webp") right center/78% auto no-repeat,
+    #14092b;
+}
+.glide:before {
+  background:
+    linear-gradient(90deg, #04182a 10%, #04182ab0 40%, transparent 72%),
+    url("/glide.webp") right center/78% auto no-repeat,
+    #04182a;
+}
+.promo small {
+  color: #a7eeff;
+  background: #0a506899;
+  border: 1px solid #307891;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  border-radius: 6px;
+}
+.vector small {
+  color: #e5cfff;
+  background: #512687a3;
+  border-color: #8756c2;
+}
+.promo h2 {
+  margin: 12px 0 0;
+  line-height: 1.2;
+  color: #fff;
+}
+.promo p {
+  color: #d3dbeb;
+  font-size: 14px;
+}
+.promo strong {
+  font-size: 14px;
+  margin-top: 16px;
+}
+.promo svg {
+  width: 17px;
+}
+.rail-actions {
+  gap: 10px;
+}
+.rail-actions .link {
+  margin-right: 15px;
+}
+.rail-actions button {
+  border: 1px solid #35455a;
+  border-radius: 50%;
+  padding: 7px;
+}
+.rail-actions svg {
+  width: 18px;
+  height: 18px;
+}
+.logos {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 80px) / 6);
+  gap: 16px;
+  overflow: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin-top: 20px;
+}
+.logos a {
+  background: linear-gradient(135deg, #172233, #101823);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  height: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  scroll-snap-align: start;
+}
+.logos a:hover {
+  border-color: var(--blue);
+}
+.logos img {
+  width: 60%;
+  height: 39px;
+  object-fit: contain;
+  opacity: 0.85;
+}
+.logos a:hover img {
+  opacity: 1;
+}
+.logos b {
+  letter-spacing: 0.18em;
+  font-size: 11px;
+}
+.logos small {
+  margin-top: 10px;
+  color: var(--dim);
+}
+.logos small svg {
+  width: 15px;
+}
+.allbrands .logos {
+  grid-template-columns: repeat(5, 1fr);
+  grid-auto-flow: row;
+}
+.allbrands .logos a {
+  height: 145px;
+}
+.allbrands p {
+  margin-top: 10px;
+}
+.office {
+  margin-top: 50px;
+  padding: clamp(32px, 5vw, 86px);
+}
+.office:before {
+  background:
+    linear-gradient(90deg, #081426 15%, #081426ed 36%, #08142626 80%),
+    url("/office.webp") right center/78% auto no-repeat;
+}
+.office h2,
+.office h1 {
+  font-size: clamp(31px, 3.5vw, 54px);
+  margin: 13px 0;
+}
+.office p {
+  max-width: 48%;
+  color: #d7e2f3;
+}
+.office a {
+  margin-top: 23px;
+}
+.crumb + .office {
+  margin-top: 0;
+}
+.service {
+  margin-top: 26px;
+}
+.partners a {
+  border: 1px solid var(--line);
+  background: #0e1725;
+  padding: 26px;
+  border-radius: 16px;
+  gap: 20px;
+}
+.partners a > svg:first-child {
+  width: 32px;
+  height: 32px;
+  color: var(--blue);
+}
+.partners a > svg:last-child {
+  margin-left: auto;
+}
+.partners p {
+  font-size: 14px;
+}
+.reviews {
+  background: radial-gradient(ellipse at top left, #182a43, #101926 68%);
+}
+.reviews .primary {
+  flex: none;
+  background: #f3f7ff;
+}
+.reviews p {
+  margin-top: 7px;
+}
+.reviews .row {
+  gap: 25px;
+}
+.reviews p svg {
+  color: #ffc14d;
+}
+.quotes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 32%;
+  gap: 2%;
+  overflow: auto;
+  padding: 16px 0;
+  scroll-snap-type: x mandatory;
+}
+.quotes > div {
+  background: #0a111c;
+  padding: 22px;
+  border-radius: 12px;
+  scroll-snap-align: start;
+}
+.quotes img {
+  border-radius: 50%;
+}
+.quotes span {
+  color: var(--dim);
+  font-size: 13px;
+}
+.quotes p {
+  max-height: 210px;
+  overflow: auto;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  margin-bottom: 16px;
+}
+.attribution {
+  font:
+    16px Arial,
+    sans-serif;
+  color: white;
+  margin-top: 20px;
+}
+@media (max-width: 980px) {
+  .logos {
+    grid-auto-columns: calc((100% - 48px) / 4);
+  }
+  .allbrands .logos {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .promos,
+  .partners {
+    gap: 14px;
+  }
+  .promo:before {
+    background-size:
+      cover,
+      90% auto;
+  }
+  .promo h2 {
+    font-size: 20px;
+  }
+  .partners a {
+    padding: 16px;
+    gap: 12px;
+  }
+  .office p {
+    max-width: 63%;
+  }
+  .office:before {
+    background-size: cover, cover;
+  }
+  .quotes {
+    grid-auto-columns: 48%;
+  }
+}
+@media (max-width: 700px) {
+  .utility a:not([href="/deals"]) {
+    display: none;
+  }
+  .utility a[href="/deals"] {
+    margin: auto;
+    font-size: 11px;
+  }
+  .utility .wrap {
+    min-height: 31px;
+  }
+  .promos,
+  .partners {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 15px;
+  }
+  .promo {
+    min-height: 162px;
+    padding: 20px 6%;
+  }
+  .promo small {
+    font-size: 11px;
+  }
+  .promo strong {
+    margin-top: 10px;
+  }
+  .promo h2 {
+    margin-top: 8px;
+  }
+  .promo:before {
+    background-size:
+      cover,
+      81% auto;
+  }
+  .logos {
+    grid-auto-columns: 40%;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .logos a {
+    height: 90px;
+  }
+  .logos img {
+    height: 30px;
+  }
+  .rail-actions button {
+    display: none;
+  }
+  .rail-actions .link {
+    margin: 0;
+  }
+  .allbrands .logos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .allbrands .logos a {
+    height: 120px;
+  }
+  .office {
+    margin-top: 30px;
+    padding: 26px 22px 52vw;
+  }
+  .office:before {
+    background:
+      linear-gradient(#081426 2%, transparent 60%),
+      url("/office.webp") center/cover;
+    top: auto;
+    height: 56vw;
+  }
+  .office p {
+    max-width: 100%;
+    font-size: 14px;
+  }
+  .partners h3 {
+    font-size: 17px;
+  }
+  .partners p {
+    font-size: 13px;
+  }
+  .reviews .row {
+    align-items: start;
+    flex-direction: column;
+  }
+  .quotes {
+    grid-auto-columns: 95%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .promo:before {
+    transition: none;
+  }
+}
+.reviews h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}

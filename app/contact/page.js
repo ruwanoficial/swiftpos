@@ -70,12 +70,12 @@ export default function ContactPage() {
             <div className="w-14 h-14 bg-indigo-500/15 rounded-2xl flex items-center justify-center mx-auto mb-5 text-3xl">
               🎁
             </div>
-            <h3 className="font-bold text-white text-lg mb-2">Extend trial</h3>
-            <p className="text-sm text-white/50 mb-4 leading-relaxed">Need more time to evaluate? WhatsApp us and we'll extend your free trial by 7 days, no questions asked.</p>
-            <a href={`https://wa.me/${WA}?text=Hi%2C%20I'd%20like%20to%20extend%20my%20Ceylon%20POS%20free%20trial%20please`}
+            <h3 className="font-bold text-white text-lg mb-2">Plan support</h3>
+            <p className="text-sm text-white/50 mb-4 leading-relaxed">Need help choosing a plan or uploading your payment slip? Ask us on WhatsApp.</p>
+            <a href={`https://wa.me/${WA}?text=Hi%2C%20I%20need%20help%20with%20billing`}
               target="_blank" rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-indigo-400 font-semibold text-sm hover:text-indigo-300 transition-colors">
-              Request extension →
+              Ask about billing →
             </a>
           </div>
         </div>

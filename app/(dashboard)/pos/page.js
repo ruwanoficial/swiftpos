@@ -15,31 +15,26 @@ export default async function PosPage() {
     .single();
 
   if(!profile?.shop_id)redirect("/dashboard");
-  // Check subscription — block POS if trial expired or account inactive
+  // Keep billing accessible while trial sales are paused.
   const { data: sub } = await supabase
     .from("subscriptions")
     .select("plan, status, trial_ends_at")
     .eq("shop_id", profile.shop_id)
     .single();
 
-  const isActive = sub?.status === "active";
   const trialEnds = sub?.trial_ends_at ? new Date(sub.trial_ends_at) : null;
-  const trialExpired = sub?.plan === "trial" && trialEnds && trialEnds < new Date();
+  const trialExpired = sub?.plan === "trial" && trialEnds && trialEnds <= new Date();
 
-  if (isActive && trialExpired) {
+  if (trialExpired) {
     // Trial ended — show upgrade wall
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-gray-50 dark:bg-[#111]">
         <div className="text-5xl mb-4">🔒</div>
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Trial Expired</h2>
         <p className="text-gray-500 dark:text-gray-400 max-w-sm mb-6 text-sm leading-relaxed">
-          Your 3-day free trial has ended. Upgrade to a plan to continue processing sales. Your data is safe.
+          Your 3-day free trial has ended. Upgrade to a plan to continue processing sales.
         </p>
         <div className="flex gap-3">
-          <a href="https://wa.me/94773705634?text=Hi%2C+my+trial+expired.+I+need+an+extension." target="_blank" rel="noopener noreferrer"
-            className="px-5 py-2.5 bg-green-500 hover:bg-green-400 text-white text-sm font-bold rounded-xl transition-colors">
-            WhatsApp for extension
-          </a>
           <Link href="/billing"
             className="px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold rounded-xl transition-colors">
             View plans →

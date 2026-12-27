@@ -8,9 +8,25 @@
 4. Before deploying this build, apply database/migrations/phase16_pos.sql after phase 4 for all shops. The POS terminal requires the new pos_register function regardless of storefront theme. This migration does not reconcile previous sales.
 5. Apply database/migrations/phase17_pc_mart.sql after phases 12, 13 and 14 to default new shops to PC Mart and protect root and www aliases.
 6. Apply database/migrations/phase18_billing.sql for SwiftPOS subscriptions. Verify SUPER_ADMIN_EMAIL and the server-only service role key.
-7. Deploy the root application. Verify the marketing homepage, sign-in, dashboard and an existing shop before opening the new shop.
+7. Apply database/migrations/phase19_trial_lifecycle.sql after phase 18. This updates the recurring Starter rate to LKR 1,490 and schedules only new trial subscriptions for deletion. Existing payment amounts are retained.
+8. Deploy the root application. Verify the marketing homepage, sign-in, dashboard and an existing shop before opening the new shop.
 
 If stock decreased but a receipt is missing, check the shop slug in database/diagnostics/pos_sales.sql and run that read-only query in the Supabase SQL editor. Compare the order number, time and stock movements before entering the sale again.
+
+## Automatic trial cleanup
+
+New trials last 72 hours. Sales stop at expiry. The database sets a deletion deadline 168 hours later. The existing Vercel job at /api/cron/trial-reminders runs daily at 03:00 UTC (08:30 Sri Lanka time). Set CRON_SECRET in production and redeploy. Check job logs for cleanup errors. Running the job manually can permanently delete shops and send customer emails.
+
+The first scheduled run after the deadline removes eligible unpaid trial shops and their dependent records. Auth accounts remain. Pending transfers hold deletion until review. Approval removes the deadline. A rejection after the original deadline makes the shop eligible at the next run. Older subscriptions have no deadline. Use this read-only query to inspect scheduled trials before deployment.
+
+```sql
+select s.shop_id, s.trial_ends_at, s.trial_delete_at,
+       exists (select from public.billing_transfers b where b.shop_id=s.shop_id
+               and b.status in ('pending','approved')) as payment_protected
+from public.subscriptions s
+where s.plan='trial' and s.trial_delete_at is not null
+order by s.trial_delete_at;
+```
 
 ## SwiftPOS subscription payments
 

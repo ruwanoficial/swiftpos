@@ -85,7 +85,7 @@ export async function newlinePage(params, page) {
   const db = createAdminClient();
 
   const prices = shop.storefront_show_prices !== false;
-  const [cats, products, brands] = await Promise.all([
+  const [cats, products, brands, subscription] = await Promise.all([
     rows(
       db
         .from("categories")
@@ -113,7 +113,15 @@ export async function newlinePage(params, page) {
         .eq("shop_id", shop.id)
         .order("name"),
     ),
+    db
+      .from("subscriptions")
+      .select("plan,trial_ends_at")
+      .eq("shop_id", shop.id)
+      .maybeSingle(),
   ]);
+  const expiredTrial =
+    subscription.data?.plan === "trial" &&
+    Date.parse(subscription.data.trial_ends_at) <= Date.now();
   const ids = new Set(cats.map((c) => c.id));
   const list = products
     .filter((p) => !p.category_id || ids.has(p.category_id))
@@ -210,7 +218,11 @@ export async function newlinePage(params, page) {
     min: Number(shop.storefront_min_order || 0),
     currency: shop.currency || "LKR",
     prices,
-    orders: prices && !!shop.storefront_allow_orders,
+    orders:
+      !subscription.error &&
+      !expiredTrial &&
+      prices &&
+      !!shop.storefront_allow_orders,
   };
   return (
     <Store

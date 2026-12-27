@@ -1,4 +1,5 @@
 "use server";
+import {TRIAL_DAYS} from "@/lib/billing-plans.mjs";
 
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -166,8 +167,7 @@ export async function registerShop(formData) {
   if (userError) return { error: "Failed to create user profile." };
 
   // 4. Trial subscription — 3 days, full access
-  const trialEnd = new Date();
-  trialEnd.setDate(trialEnd.getDate() + 3);
+  const trialEnd = new Date(Date.now()+TRIAL_DAYS*86400000);
   const { error: trialError } = await admin.from("subscriptions").insert({
     shop_id: finalShop.id,
     plan: "trial",
@@ -218,7 +218,7 @@ export async function registerShop(formData) {
   const { subject, html } = welcomeEmail({
     firstName: fullName.split(" ")[0],
     shopName: finalShop.name,
-    trialDays: 3,
+    trialDays: TRIAL_DAYS,
     dashboardUrl: appUrl + "/dashboard",
     storefrontUrl: appUrl + `/store/${finalShop.slug}`,
   });

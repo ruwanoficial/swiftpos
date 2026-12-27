@@ -1,0 +1,80 @@
+.inbox {
+  max-width: 850px;
+  padding: 36px 0 90px;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.inbox > .row:first-child {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.inbox form {
+  max-width: 400px;
+  width: 100%;
+  margin: 10vh auto 0;
+  padding: 28px;
+  background: #101824;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.inbox article {
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.inbox article:hover {
+  transform: none;
+}
+.inbox .row {
+  flex-wrap: wrap;
+}
+.inbox .filters {
+  margin: 0;
+}
+.inbox p {
+  white-space: pre-wrap;
+}
+.inbox [role="alert"] {
+  color: #ffa799;
+  text-align: center;
+  position: sticky;
+  bottom: 10px;
+  background: #101824;
+  padding: 14px;
+}
+.inbox .link {
+  display: flex;
+  align-items: center;
+}
+.inbox label {
+  min-width: 0;
+}
+.inbox form {
+  display: grid;
+  gap: 18px;
+}
+.inbox .filters {
+  display: flex;
+  gap: 12px;
+}
+.inbox .filters input {
+  flex: 1;
+}
+.inbox .row select {
+  max-width: 100%;
+}
+.manager {
+  border-block: 1px solid var(--line);
+  padding: 18px 0;
+}
+.manager summary {
+  cursor: pointer;
+  color: var(--blue);
+}
+.manager form {
+  margin: 18px 0;
+  max-width: none;
+}
+.manager article {
+  margin-top: 12px;
+}

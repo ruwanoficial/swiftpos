@@ -2,11 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PLATFORM_HOST } from "../lib/utils/domains.mjs";
 const source = (f) => readFileSync("lib/email/" + f, "utf8");
-const loadTemplate = (f) =>
-  import(
-    "data:text/javascript;base64," +
-      Buffer.from(source("templates/" + f + ".js")).toString("base64")
-  );
+const loadTemplate = f => import(new URL("../lib/email/templates/"+f+".js",import.meta.url));
 const { welcomeEmail } = await loadTemplate("welcome");
 const { trialReminderEmail, trialExpiredEmail, renewalReminderEmail } =
   await loadTemplate("trial-reminder");
@@ -16,6 +12,7 @@ const args = {
   shopName: "Demo & Co",
   shopSlug: "demo",
   daysLeft: 1,
+  deadline: "15 Jan 2027",
   trialDays: 3,
   dashboardUrl: base + "/dashboard",
   storefrontUrl: base + "/store/demo",
@@ -41,6 +38,10 @@ for (const template of [
 ]) {
   const { html } = template(args);
   assert.ok(html.includes(args.billingUrl));
+  if (template !== renewalReminderEmail) {
+    assert.ok(html.includes("Rs. 1,490"));
+    assert.ok(html.includes(args.deadline));
+  }
   assert.ok(!html.includes("A < B"));
 }
 const settings = {

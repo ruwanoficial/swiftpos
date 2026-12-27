@@ -1,3 +1,4 @@
+import { deletionDeadline } from "@/lib/billing-plans.mjs";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Sidebar from "@/components/dashboard/Sidebar";
@@ -32,7 +33,7 @@ export default async function DashboardLayout({ children }) {
 
   const { data: subscription } = await supabase
     .from("subscriptions")
-    .select("plan, status, trial_ends_at, current_period_end, storefront_allowed, quotation_allowed, max_products, max_staff")
+    .select("plan, status, trial_ends_at, trial_delete_at, current_period_end, storefront_allowed, quotation_allowed, max_products, max_staff")
     .eq("shop_id", profile.shop_id)
     .single();
 
@@ -43,12 +44,11 @@ export default async function DashboardLayout({ children }) {
   const now = new Date();
   const trialEnds = subscription?.trial_ends_at ? new Date(subscription.trial_ends_at) : null;
   const isOnTrial = subscription?.plan === "trial";
-  const isExpired = isOnTrial && trialEnds && trialEnds < now;
-  const isAccountActive = subscription?.status === "active";
+  const isExpired = isOnTrial && trialEnds && trialEnds <= now;
+
   const daysLeft = trialEnds ? Math.max(0, Math.ceil((trialEnds - now) / (1000 * 60 * 60 * 24))) : null;
 
-  // Show banner if: on trial AND (expiring soon OR expired)
-  const showBanner = isOnTrial && daysLeft !== null && daysLeft <= 7;
+  const showBanner = isOnTrial && daysLeft !== null;
 
   return (
     <div className="flex h-full flex-col">
@@ -56,7 +56,7 @@ export default async function DashboardLayout({ children }) {
         <TrialBanner
           daysLeft={daysLeft}
           isExpired={isExpired}
-          shopName={shop?.name ?? "your shop"}
+          deadline={deletionDeadline(subscription.trial_delete_at)}
         />
       )}
       <div className="flex flex-1 min-h-0">

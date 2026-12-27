@@ -2,7 +2,7 @@
 import { Editor } from "@/components/storefront/newline/Editor";
 
 import Transfers from "@/components/billing/Transfers";
-import { PLAN_LIMITS } from "@/lib/billing-plans.mjs";
+import { PLAN_LIMITS, TRIAL_DAYS } from "@/lib/billing-plans.mjs";
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -1033,7 +1033,7 @@ function BillingTab({ subscription, shop }) {
             )}
             {isExpired && (
               <p className="text-sm text-red-600 dark:text-red-400">
-                Trial ended. Upgrade below to continue using SwiftPOS.
+                {isOnTrial?"Trial ended. Choose a plan below.":"Subscription expired. Renew below."}
               </p>
             )}
             {!isOnTrial && subscription?.current_period_end && (
@@ -1050,7 +1050,7 @@ function BillingTab({ subscription, shop }) {
                   <svg className="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
                     <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e5e7eb" strokeWidth="3" />
                     <circle cx="18" cy="18" r="15.9" fill="none" stroke="#7C3AED" strokeWidth="3"
-                      strokeDasharray={`${(daysLeft / 7) * 100} 100`} strokeLinecap="round" />
+                      strokeDasharray={`${Math.min(100, (daysLeft / TRIAL_DAYS) * 100)} 100`} strokeLinecap="round" />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <span className="text-lg font-bold text-gray-900 dark:text-white leading-none">{daysLeft}</span>

@@ -264,8 +264,8 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <p className="text-xs text-gray-400 text-center">
-            By creating an account you agree to our Terms of Service.
+          <p className="text-xs text-gray-600 text-center">
+            After your 3-day trial, you have 7 days to upgrade before your shop and its data are permanently deleted. Pending payments pause deletion during review. By creating an account you agree to our Terms of Service.
           </p>
 
           {error && <ErrorBox>{error}</ErrorBox>}

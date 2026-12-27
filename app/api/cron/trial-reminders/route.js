@@ -1,3 +1,4 @@
+import { planPrice, deletionDeadline } from "@/lib/billing-plans.mjs";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sendEmail, platformUrl } from "@/lib/email/send";
@@ -28,8 +29,12 @@ export async function GET(request) {
   }
 
   const admin = getAdmin();
+  const { data: removed, error: cleanupError } = await admin.rpc(
+    "cleanup_expired_trials",
+  );
+  if (cleanupError) console.error("[trials] cleanup failed", cleanupError.code);
   const appUrl = platformUrl;
-  let failed = 0;
+  let failed = cleanupError ? 1 : 0;
   const now = new Date();
 
   // ─── Day 2 reminder: trial ends in 1 day ───────────────────────────────────
@@ -43,7 +48,7 @@ export async function GET(request) {
   const { data: endingSoon, error: endingSoonError } = await admin
     .from("subscriptions")
     .select(
-      "shop_id, trial_ends_at, shops(name, slug, email, users(full_name, email, role, is_active))",
+      "shop_id, trial_ends_at, trial_delete_at, shops(name, slug, email, users(full_name, email, role, is_active))",
     )
     .eq("plan", "trial")
     .eq("status", "active")
@@ -65,6 +70,7 @@ export async function GET(request) {
       firstName: user.full_name?.split(" ")[0] ?? "there",
       shopName: shop.name,
       shopSlug: shop.slug,
+      deadline: deletionDeadline(sub.trial_delete_at),
       daysLeft,
       billingUrl: `${appUrl}/settings?tab=billing`,
     });
@@ -85,7 +91,7 @@ export async function GET(request) {
   const { data: justExpired, error: justExpiredError } = await admin
     .from("subscriptions")
     .select(
-      "shop_id, trial_ends_at, shops(name, slug, email, users(full_name, email, role, is_active))",
+      "shop_id, trial_ends_at, trial_delete_at, shops(name, slug, email, users(full_name, email, role, is_active))",
     )
     .eq("plan", "trial")
     .eq("status", "active")
@@ -106,6 +112,7 @@ export async function GET(request) {
       firstName: user.full_name?.split(" ")[0] ?? "there",
       shopName: shop.name,
       shopSlug: shop.slug,
+      deadline: deletionDeadline(sub.trial_delete_at),
       billingUrl: `${appUrl}/settings?tab=billing`,
     });
 
@@ -135,11 +142,6 @@ export async function GET(request) {
     .gte("current_period_end", in3Start.toISOString())
     .lte("current_period_end", in3End.toISOString());
 
-  const PLAN_PRICES = {
-    starter: "Rs. 2,490",
-    pro: "Rs. 3,999",
-    enterprise: "Rs. 9,999",
-  };
   const PLAN_NAMES = {
     starter: "Starter",
     pro: "Pro",
@@ -169,7 +171,7 @@ export async function GET(request) {
       firstName: user.full_name?.split(" ")[0] ?? "there",
       shopName: shop.name,
       planName: PLAN_NAMES[sub.plan] ?? sub.plan,
-      price: PLAN_PRICES[sub.plan] ?? "—",
+      price: planPrice(sub.plan),
       renewalDate,
       billingUrl: `${appUrl}/settings?tab=billing`,
     });
@@ -185,6 +187,7 @@ export async function GET(request) {
   return NextResponse.json({
     ok: failed === 0,
     failed,
+    removed,
     remindersSent,
     expiredSent,
     renewalsSent,

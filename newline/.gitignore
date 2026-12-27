@@ -1,0 +1,5 @@
+.next/
+/requests/
+node_modules/
+*.jpg
+.env*

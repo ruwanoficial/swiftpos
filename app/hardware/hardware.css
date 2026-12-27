@@ -1,0 +1,123 @@
+.hw-nav {
+  background: #163ba8;
+  color: white;
+}
+.hw-nav .cr-wrap,
+.hw-nav a,
+.hw-link,
+.hw-list article,
+.hw-help .cr-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.hw-nav a {
+  font-weight: 500;
+  font-size: clamp(15px, 1.32vw, 20px);
+  padding: 32px 0;
+  gap: 12px;
+}
+.hw-nav a:hover,
+.hw-link:hover,
+.cr-head a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.hw-list section {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: 6%;
+  align-items: start;
+  padding: 52px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.hw-list section:last-child,
+.hw-list article:last-child {
+  border: 0;
+}
+.hw-list section > div:first-child {
+  padding-top: 20px;
+}
+.ceylonra .hw-list h2 {
+  font-size: clamp(36px, 3.7vw, 56px);
+  margin-top: 12px;
+}
+.hw-list article {
+  padding: 24px 0;
+  border-bottom: 1px dashed var(--rule);
+}
+.hw-list h3 {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ceylonra .hw-list p {
+  margin-top: 6px;
+  font-size: 16px;
+  max-width: 43ch;
+}
+.hw-link {
+  font-weight: 600;
+  gap: 7px;
+  color: var(--blue);
+  min-height: 44px;
+  white-space: nowrap;
+}
+.hw-help {
+  background: #f1f0e7;
+  padding: 65px 0;
+}
+.hw-help .cr-btn {
+  flex-shrink: 0;
+}
+.ceylonra .hw-help h2 {
+  margin: 0 0 14px;
+  font-size: clamp(36px, 4vw, 56px);
+}
+@media (max-width: 850px) {
+  .hw-nav .cr-wrap {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0 12px;
+    padding-block: 10px;
+  }
+  .hw-nav a {
+    padding: 14px 0;
+    justify-content: start;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .hw-nav svg {
+    width: 19px;
+    flex-shrink: 0;
+  }
+  .hw-list section {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 26px 0;
+  }
+  .hw-list h2 {
+    margin-bottom: 4px;
+  }
+  .hw-help .cr-wrap {
+    align-items: start;
+    flex-direction: column;
+    gap: 24px;
+  }
+}
+@media (max-width: 540px) {
+  .hw-list article {
+    align-items: start;
+    flex-direction: column;
+    gap: 4px;
+    padding: 20px 0 12px;
+  }
+  .hw-nav a {
+    font-size: clamp(11px, 3.45vw, 15px);
+  }
+  .hw-intro .cr-ctas .cr-btn {
+    font-size: 16px;
+    padding-inline: 18px;
+  }
+}
