@@ -1,6 +1,6 @@
 "use client";
 
-import {printLogo} from "@/lib/utils/print-logo.mjs";
+import {printLogo,logoStyle} from "@/lib/utils/print-logo.mjs";
 import { useState, useMemo } from "react";
 import {
   Plus, Search, Trash2, Send, CheckCircle, Printer,
@@ -59,7 +59,6 @@ function printDocument(inv, shop) {
   body { font-family: 'Segoe UI', system-ui, sans-serif; color: #1a1a2e; background: #fff; }
   .page { max-width: 800px; margin: 0 auto; padding: 48px; position:relative; }
   .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 48px; }
-  .shop-logo { width: 64px; height: 64px; object-fit: contain; border-radius: 12px; }
   .shop-initial { width: 64px; height: 64px; border-radius: 12px; background: linear-gradient(135deg,#0EA5E9,#0369A1); display:flex; align-items:center; justify-content:center; color:#fff; font-size:28px; font-weight:800; }
   .shop-name { font-size: 22px; font-weight: 800; color: #1a1a2e; margin-top:10px; }
   .shop-sub { font-size: 12px; color: #6b7280; margin-top: 4px; line-height: 1.6; }
@@ -449,7 +448,7 @@ function InvoiceEditor({ invoice, shop, customers, products, onSave, onClose }) 
             <div className="flex justify-between items-start mb-8">
               <div>
                 {shop?.logo_url
-                  ? <img src={shop.logo_url} alt="logo" className="h-14 w-14 rounded-xl object-contain mb-2" />
+                  ? <img src={shop.logo_url} alt="logo" style={logoStyle(shop.pos_settings)} className="mb-2" />
                   : <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center text-white text-2xl font-black mb-2">{(shop?.name?.[0] ?? "C").toUpperCase()}</div>
                 }
                 <p className="font-bold text-gray-900 text-lg">{shop?.name ?? "Your Shop"}</p>

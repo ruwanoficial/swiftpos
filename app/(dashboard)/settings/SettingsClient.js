@@ -1,4 +1,5 @@
 "use client";
+import {logoStyle,logoWidth} from "@/lib/utils/print-logo.mjs";
 import { Store as UiStore, Receipt as UiReceipt, ChartColumn as UiChartColumn, Globe as UiGlobe, CreditCard as UiCreditCard, Package as UiPackage, ShoppingCart as UiShoppingCart, CircleCheck as UiCircleCheck, Settings as UiSettings, Info as UiInfo, AlarmClock as UiAlarmClock } from "lucide-react";
 
 import { Keyboard } from "lucide-react";
@@ -79,7 +80,7 @@ export default function SettingsClient({ categories, shop:initialShop, initialTa
       </div>
 
       {tab === "store" && <StoreTab shop={shop} onSaved={payload=>setShop(prev=>({...prev,...payload}))} />}
-      {tab === "pos" && <PosTab shop={shop} />}
+      {tab === "pos" && <PosTab shop={shop} onSaved={pos_settings=>setShop(prev=>({...prev,pos_settings}))} />}
       {tab === "receipt" && <ReceiptTab shop={shop} onSaved={payload=>setShop(prev=>({...prev,...payload}))} />}
       {tab === "tax" && <TaxTab shop={shop} />}
       {tab === "storefront" && <><StorefrontTab categories={categories} shop={shop} onSaved={payload=>setShop(prev=>({...prev,...payload}))} /><CategoriesTab shop={shop}/></>}
@@ -172,7 +173,7 @@ function StoreTab({ shop, onSaved }) {
           <div className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/3 p-4">
             <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-3 text-center">Receipt Preview</p>
             <div className="max-w-[240px] mx-auto border border-dashed border-gray-300 dark:border-white/10 rounded-lg p-3 font-mono text-[10px] text-gray-700 dark:text-gray-300 space-y-1 text-center">
-              {form.receipt_show_logo && shop.logo_url && <img src={shop.logo_url} alt="Shop logo" className="mx-auto max-w-full max-h-16 object-contain mb-2"/>}
+              {form.receipt_show_logo && shop.logo_url && <img src={shop.logo_url} alt="Shop logo" className="mx-auto mb-2" style={logoStyle(shop.pos_settings,true)}/>}
               <p className="font-bold text-sm">{form.name || "Your Shop Name"}</p>
               {form.receipt_header && <p className="text-gray-500 dark:text-gray-400">{form.receipt_header}</p>}
               <div className="border-t border-dashed border-gray-300 dark:border-white/10 my-2 pt-2 text-left space-y-0.5">
@@ -194,7 +195,7 @@ function StoreTab({ shop, onSaved }) {
 
 /* ─────────────────────────────────────────────────────── RECEIPT TAB ─── */
 
-function PosTab({ shop }) {
+function PosTab({ shop, onSaved }) {
   const [form, setForm] = useState({ ...DEFAULT_POS_SETTINGS, ...(shop.pos_settings ?? {}) });
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -208,6 +209,7 @@ function PosTab({ shop }) {
     const { error } = await supabase.from("shops").update({ pos_settings: form }).eq("id", shop.id);
     setLoading(false);
     if (!error) {
+      onSaved(form);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }
@@ -288,6 +290,7 @@ function PosTab({ shop }) {
 
 function ReceiptTab({ shop, onSaved }) {
   const [form, setForm] = useState({
+    pos_settings: shop.pos_settings ?? {},
     receipt_header: shop?.receipt_header ?? "",
     receipt_footer: shop?.receipt_footer ?? "Thank you for shopping with us!",
     receipt_show_logo: shop?.receipt_show_logo ?? true,
@@ -336,6 +339,30 @@ function ReceiptTab({ shop, onSaved }) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Settings */}
         <div className="space-y-5">
+          <SettingsCard title="Print logo size" description="Choose the width on paper. Both previews preserve your logo’s proportions.">
+            <div className="space-y-5">
+              {["receipt","invoice"].map(type=>{
+                const receipt=type==="receipt"
+                const width=logoWidth(form.pos_settings,receipt)
+                const label=receipt?"Receipt logo":"Invoice logo"
+                const resize=value=>{setSaved(false);set("pos_settings",{...form.pos_settings,[type+"_logo_mm"]:value})}
+                return <div key={type}>
+                  <label className="block text-sm font-medium">
+                    <span className="flex justify-between">{label}<span className="tabular-nums">{width} mm</span></span>
+                    <input aria-label={label+" width"} type="range" min={8} max={40} step={1} value={width} aria-valuetext={width+" millimetres"} onChange={e=>resize(Number(e.target.value))} className="w-full accent-violet-600 h-8 cursor-pointer"/>
+                  </label>
+                  <div className="flex items-center justify-between text-xs text-gray-500"><span>8 mm</span><button type="button" className="font-medium text-violet-600 dark:text-violet-300" onClick={()=>resize(logoWidth(null,receipt))}>Reset to {logoWidth(null,receipt)} mm</button><span>40 mm</span></div>
+                </div>
+              })}
+              {!shop.logo_url&&<p className="text-sm">Upload a shop logo under Storefront → Content to see the previews.</p>}
+              {!form.receipt_show_logo&&<p className="text-sm">Turn on Show Logo below to include the logo on receipts.</p>}
+              {shop.logo_url&&<div className="rounded-xl border border-gray-200 bg-white p-4 text-gray-900">
+                <p className="text-xs mb-4 text-gray-500">Invoice preview</p>
+                <img alt="Invoice logo preview" src={shop.logo_url} style={logoStyle(form.pos_settings)}/>
+                <p className="mt-2 font-bold">{shop.name}</p>
+              </div>}
+            </div>
+          </SettingsCard>
           <SettingsCard title="Receipt Content" description="What appears on printed receipts.">
             <div className="space-y-4">
               <div>
@@ -375,7 +402,7 @@ function ReceiptTab({ shop, onSaved }) {
         <div>
           <SettingsCard title="Receipt Preview" description="Live preview of your thermal receipt.">
             <div className="bg-white dark:bg-gray-900 border border-dashed border-gray-200 dark:border-white/10 rounded-xl p-4 font-mono text-xs text-center leading-relaxed text-gray-700 dark:text-gray-300 max-w-xs mx-auto">
-              {form.receipt_show_logo && shop.logo_url && <img src={shop.logo_url} alt="Shop logo" className="mx-auto max-w-full max-h-16 object-contain mb-2"/>}
+              {form.receipt_show_logo && shop.logo_url && <img src={shop.logo_url} alt="Shop logo" className="mx-auto mb-2" style={logoStyle(form.pos_settings,true)}/>}
               {previewLines.map((line, i) => (
                 <p key={i} className={line.startsWith("─") ? "text-gray-300 dark:text-gray-600" : line.startsWith("TOTAL") ? "font-bold text-base text-gray-900 dark:text-white my-1" : ""}>{line}</p>
               ))}

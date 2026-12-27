@@ -31,7 +31,7 @@ export default async function InvoicesPage() {
       .limit(500),
 
     supabase.from("shops")
-      .select("name, email, phone, address_line1, city, country, logo_url, tax_name, tax_rate")
+      .select("name, email, phone, address_line1, city, country, logo_url, pos_settings, tax_name, tax_rate")
       .eq("id", shopId)
       .single(),
   ]);
