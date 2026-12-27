@@ -1,3 +1,4 @@
+import Pickups from "./Pickups";
 import { createClient } from "@/lib/supabase/server";
 import { OnlineInbox } from "./Inbox";
 
@@ -10,7 +11,7 @@ export default async function OnlineOrders({ searchParams }) {
   if (!user) return null;
   const { data: profile } = await db
     .from("users")
-    .select("shop_id,role,shops(currency)")
+    .select("shop_id,role,shops(currency,theme_settings)")
     .eq("id", user.id)
     .eq("is_active", true)
     .single();
@@ -22,6 +23,7 @@ export default async function OnlineOrders({ searchParams }) {
     );
   const id = profile.shop_id;
   const params = await searchParams;
+  if(params.tab==="pickup"||(!params.tab&&profile.shops?.theme_settings?.freshmart?.pickup&&profile.shops?.theme_settings?.template==="freshmart"))return <Pickups/>;
   const page = Math.max(1, parseInt(params.page, 10) || 1);
   const start = (page - 1) * 30;
   const filters = {

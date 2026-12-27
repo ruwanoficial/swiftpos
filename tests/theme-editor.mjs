@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { switchDesign, displaySettings } from "../components/storefront/newline/designs.mjs";
+import {
+  switchDesign,
+  displaySettings,
+} from "../components/storefront/newline/designs.mjs";
 
 const pc = {
   seo_title: "Computer store",
@@ -25,4 +28,36 @@ for (const design of [restored, boutique]) {
   assert.equal(displaySettings(settings).newline.accountNumber, undefined);
   assert.equal(displaySettings(settings, true).newline.accountNumber, "123");
 }
-assert.equal(displaySettings(boutique.theme_settings).newline.heading, undefined);
+assert.equal(
+  displaySettings(boutique.theme_settings).newline.heading,
+  undefined,
+);
+
+const market = switchDesign(
+  { ...pc, storefront_allow_orders: true },
+  "freshmart",
+);
+assert.equal(market.storefront_allow_orders, false);
+assert.equal(
+  displaySettings(market.theme_settings, true).newline.accountNumber,
+  undefined,
+);
+assert.equal(switchDesign(market, "newline").storefront_allow_orders, true);
+const { eligible, slots } =
+  await import("../components/storefront/newline/market.mjs");
+const fruit = { id: "banana", category: "produce" };
+assert.equal(eligible({}, fruit), false);
+assert.equal(
+  eligible(
+    { departments: { produce: true }, overrides: { banana: false } },
+    fruit,
+  ),
+  false,
+);
+assert.equal(eligible({ overrides: { banana: true } }, fruit), true);
+const start = Date.parse("2026-12-28T09:01:00+05:30");
+assert.equal(slots({}, start)[0], "2026-12-28T08:30:00.000Z");
+assert.equal(
+  slots({ closed: "2026-12-28" }, start)[0],
+  "2026-12-29T04:30:00.000Z",
+);

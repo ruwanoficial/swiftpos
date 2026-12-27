@@ -135,7 +135,7 @@ export default function PaymentModal({ onClose, onComplete, shopId, isOnline = t
     const changeAmount = cashSplit ? Math.max(0, totalPaid - total) : 0;
 
     const payload = {
-      shopId,checkoutKey:saleKey.current,
+      shopId,checkoutKey:saleKey.current,pickupId:items.find(x=>x.pickupId)?.pickupId,
       items,
       discount: discount ?? null,
       customerId: customer?.id ?? null,
@@ -155,6 +155,7 @@ export default function PaymentModal({ onClose, onComplete, shopId, isOnline = t
       pointsDiscount,
     };
 
+    if(!isOnline&&payload.pickupId){setError("Connect to complete a pickup.");setProcessing(false);return}
     if (!isOnline) {
       try {
         await queueCheckout(payload);

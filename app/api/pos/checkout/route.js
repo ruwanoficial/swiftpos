@@ -132,7 +132,7 @@ export async function POST(request) {
       amount: p.amount,
       status: "completed",
     }));
-    const { data: order, error } = await admin.rpc("pos_register", {
+    const { data: order, error } = body.pickupId?await admin.rpc("market_move",{p_shop:profile.shop_id,p_id:body.pickupId,p_action:"sale",p_data:{order:header,items:orderItems,payments:paymentRows}}):await admin.rpc("pos_register", {
       p_order: header,
       p_items: orderItems,
       p_payments: paymentRows,
@@ -145,7 +145,7 @@ export async function POST(request) {
             error?.code === "P0001"
               ? error.message
               : error?.code === "PGRST202"
-                ? "The register needs the SwiftPOS phase 16 database migration."
+                ? body.pickupId ? "Apply the phase 21 pickup migration." : "The register needs the SwiftPOS phase 16 database migration."
                 : "Unable to verify the sale. Check Orders before trying again.",
         },
         { status: error?.code === "P0001" ? 409 : 500 },

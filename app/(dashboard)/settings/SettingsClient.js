@@ -26,7 +26,9 @@ const TABS = [
   { id: "billing", label: "Billing", icon: <UiPackage aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> },
 ];
 
+import FreshEditor from "@/components/storefront/newline/FreshEditor";
 const STOREFRONT_THEMES = [
+  {id:"freshmart",name:"FreshMart",desc:"Groceries, shopping lists and optional store pickup"},
   {id:"atelier",name:"Atelier",desc:"Fashion, footwear and accessories"},
   {id:"newline",name:"PC Mart",desc:"Electronics, repairs and business quotes"},
 ];
@@ -614,6 +616,7 @@ function StorefrontTab({ categories, shop,onSaved }) {
     }
   }
 
+  const fresh=form.theme_settings.template==="freshmart";
   const atelier=form.theme_settings.template==="atelier";
 
 
@@ -621,7 +624,7 @@ function StorefrontTab({ categories, shop,onSaved }) {
     <div className={studio?"studio-shell"+(viewing?" studio-viewing":""):""}>
     {studio&&<div className="studio-controls studio-head">
       <button type="button" onClick={()=>{setStudio(false);setViewing(false)}}>← Settings</button>
-      <strong>{atelier?"Atelier":"PC Mart"} editor</strong>
+      <strong>{fresh?"FreshMart":atelier?"Atelier":"PC Mart"} editor</strong>
       <button type="button" className="studio-toggle" onClick={()=>setViewing(!viewing)}>{viewing?"Edit":"Preview"}</button>
       <button className="studio-publish" type="submit" form="store-design" disabled={loading}>{loading?"Saving…":saved?"Saved":form.storefront_enabled?"Save & publish":"Save design"}</button>
     </div>}
@@ -632,14 +635,14 @@ function StorefrontTab({ categories, shop,onSaved }) {
             <button
               key={theme.id}
               type="button"
-              onClick={()=>{setForm(f=>switchDesign(f,theme.id));setSaved(false);setStudio(true);setViewing(false)}} aria-pressed={(atelier?"atelier":form.storefront_theme)===theme.id}
+              onClick={()=>{setForm(f=>switchDesign(f,theme.id));setSaved(false);setStudio(true);setViewing(false)}} aria-pressed={(fresh?"freshmart":atelier?"atelier":form.storefront_theme)===theme.id}
               className={`text-left rounded-xl border p-4 transition-all ${
-                (atelier?"atelier":form.storefront_theme) === theme.id
+                (fresh?"freshmart":atelier?"atelier":form.storefront_theme) === theme.id
                   ? "border-violet-500 bg-violet-50 dark:bg-violet-500/10"
                   : "border-gray-200 dark:border-white/10 hover:border-gray-300"
               }`}
             >
-              <img alt="" className="mb-3 aspect-[2/1] object-cover rounded-lg w-full" src={theme.id==="atelier"?"/themes/atelier/cover.webp":"/themes/newline/hero.webp"}/>
+              <img alt="" className="mb-3 aspect-[2/1] object-cover rounded-lg w-full" src={theme.id==="freshmart"?"/themes/freshmart/market.webp":theme.id==="atelier"?"/themes/atelier/cover.webp":"/themes/newline/hero.webp"}/>
               <p className="font-semibold text-sm text-gray-900 dark:text-white">{theme.name}</p>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{theme.desc}</p><span className="block text-violet-600 dark:text-violet-300 text-xs mt-3">{designId(shop.theme_settings)===theme.id?(shop.storefront_enabled?"Live · ":"Saved · "):""}Customize →</span>
             </button>
@@ -647,7 +650,7 @@ function StorefrontTab({ categories, shop,onSaved }) {
         </div>
       </SettingsCard>
       {form.storefront_theme==="newline"&&<>
-        {atelier?<SettingsCard title="Atelier design" description="Upload campaign images up to 2 MB each. Save changes once uploads finish."><AtelierEditor shopId={shop.id} categories={categories} value={form.theme_settings.atelier} change={(k,v)=>updateTheme("atelier",k,v)}/></SettingsCard>:<Editor categories={categories} value={form.theme_settings.newline} change={(k,v)=>updateTheme("newline",k,v)}/>}
+        {fresh?<SettingsCard title="FreshMart design" description="In-store shopping and optional collection. No shipping."><FreshEditor categories={categories} value={form.theme_settings.freshmart} change={(k,v)=>updateTheme("freshmart",k,v)} shopId={shop.id}/></SettingsCard>:atelier?<SettingsCard title="Atelier design" description="Upload campaign images up to 2 MB each. Save changes once uploads finish."><AtelierEditor shopId={shop.id} categories={categories} value={form.theme_settings.atelier} change={(k,v)=>updateTheme("atelier",k,v)}/></SettingsCard>:<Editor categories={categories} value={form.theme_settings.newline} change={(k,v)=>updateTheme("newline",k,v)}/>}
       </>}
       {/* Enable toggle */}
       <SettingsCard title="Online Storefront" description="Let customers browse and order from your public shop page.">
@@ -665,11 +668,11 @@ function StorefrontTab({ categories, shop,onSaved }) {
 
 
       {form.storefront_theme==="newline" && <>
-        <SettingsCard title={atelier?"Atelier checkout":"PC Mart checkout"} description="Customers sign in and transfer the product total before packing. They pay the courier on arrival. Enter the shop account below to accept orders.">
+        {fresh?<SettingsCard title="Catalogue"><label><input type="checkbox" checked={form.storefront_show_prices} onChange={e=>update("storefront_show_prices",e.target.checked)}/> Show prices (required for pickup)</label></SettingsCard>:<SettingsCard title={atelier?"Atelier checkout":"PC Mart checkout"} description="Customers sign in and transfer the product total before packing. They pay the courier on arrival. Enter the shop account below to accept orders.">
         {["storefront_show_prices","storefront_allow_orders"].map(k=><label key={k} className="flex justify-between py-2">{k==="storefront_show_prices"?"Show prices":"Accept orders"}<input type="checkbox" checked={form[k]} onChange={e=>update(k,e.target.checked)}/></label>)}
         <div className="grid gap-4 sm:grid-cols-2">{Object.entries({bankName:"Bank",branch:"Branch",accountName:"Account holder",accountNumber:"Account number"}).map(([k,label])=><Field key={k} label={label} value={form.theme_settings.newline[k]||""} onChange={v=>updateTheme("newline",k,v)}/>)}</div>
         <Field label="Minimum order" type="number" value={form.storefront_min_order} onChange={v=>update("storefront_min_order",Math.max(0,Number(v)))}/>
-        </SettingsCard>
+        </SettingsCard>}
 
       </>}
       <SettingsCard title="Search & sharing" description="Customize the browser tab, search results and link previews for this shop. Save changes to publish.">
@@ -694,7 +697,7 @@ function StorefrontTab({ categories, shop,onSaved }) {
           <p className="text-xs">Save after uploading. This logo appears on your website, invoices and receipts when Show Logo is enabled for receipts.</p>
           <LogoUpload shopId={shop.id} logoUrl={form.logo_url} onChange={(url) => update("logo_url", url)} />
           <Field label="Tagline" value={form.storefront_tagline} onChange={(v) => update("storefront_tagline", v)} placeholder="Fresh products, delivered fast" />
-          {!atelier&&<><Field label="Hero Heading" value={form.theme_settings.hero.heading} onChange={(v) => updateTheme("hero", "heading", v)} placeholder={shop.name} />
+          {!fresh&&!atelier&&<><Field label="Hero Heading" value={form.theme_settings.hero.heading} onChange={(v) => updateTheme("hero", "heading", v)} placeholder={shop.name} />
           <Field label="Hero Subheading" value={form.theme_settings.hero.subheading} onChange={(v) => updateTheme("hero","subheading",v)} />
           <Field label="Hero Button Label" value={form.theme_settings.hero.cta_label} onChange={(v) => updateTheme("hero", "cta_label", v)} placeholder="Shop All Products" />
           <Field label="Hero Background Image URL" value={form.theme_settings.hero.bg_image_url} onChange={(v) => updateTheme("hero", "bg_image_url", v)} placeholder="https://..." /></>}
@@ -776,7 +779,7 @@ function StorefrontTab({ categories, shop,onSaved }) {
       </SettingsCard>
 
       {/* Theme */}
-      {!atelier&&<SettingsCard title="Theme & Colors" description="Pick a palette or set your own brand colors.">
+      {!fresh&&!atelier&&<SettingsCard title="Theme & Colors" description="Pick a palette or set your own brand colors.">
         <div className="flex flex-col gap-5">
           {/* Presets */}
           <div>

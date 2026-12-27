@@ -73,6 +73,8 @@ export async function newlinePage(params, page) {
   const shop = await storefrontShop(params.slug);
   if (shop?.storefront_theme !== "newline") return null;
   const ts=displaySettings(shop.theme_settings,true);
+  const fresh=ts.template==="freshmart";
+  if(fresh&&(["checkout","delivery","repairs","business"].includes(page)||(page==="account"&&!ts.freshmart.pickup)))notFound();
   ts.social = Object.fromEntries(
     ["facebook", "instagram", "youtube", "tiktok"].map((k) => [
       k,
@@ -104,7 +106,7 @@ export async function newlinePage(params, page) {
       delete ts.newline[k];
   }
   const history =
-    user && page === "account"
+    !fresh && user && page === "account"
       ? (
           await db
             .from("storefront_orders")
@@ -129,7 +131,7 @@ export async function newlinePage(params, page) {
     ts,
     description: shop.description,
     tagline: shop.storefront_tagline,
-    announcement: shop.storefront_announcement || (ts.template==="atelier"?"":shop.storefront_banner_text),
+    announcement: shop.storefront_announcement || (fresh||ts.template==="atelier"?"":shop.storefront_banner_text),
     color: shop.storefront_primary_color,
     accent: shop.storefront_accent_color,
     phone: contact.phone || shop.phone || shop.whatsapp,
@@ -140,12 +142,13 @@ export async function newlinePage(params, page) {
     whatsapp: shop.whatsapp,
     buyer: user?.email ?? null,
     history,
+    pickupEnabled:fresh&&!!ts.freshmart.pickup&&prices&&!expiredTrial&&!subscription.error,
     fee: 0,
     min: Number(shop.storefront_min_order || 0),
     currency: shop.currency || "LKR",
     prices,
     orders:
-      !subscription.error &&
+      !fresh && !subscription.error &&
       !expiredTrial &&
       prices &&
       !!shop.storefront_allow_orders,
@@ -240,7 +243,7 @@ export const publicCatalog = cache(async (shop) => {
         .filter((v) => v.shop_id === shop.id && v.is_active)
         .map(option);
       return {
-        ...option(p),
+        ...option(p),tracked:!!p.track_stock,
         slug: p.slug,
         category: p.category_id,
         brand: p.brand_id,

@@ -26,6 +26,7 @@ export const pages = {
   checkout: ["Checkout"],
 };
 export function visible(shop, k) {
+  if(shop.theme_settings?.template==="freshmart")return !["repairs","business","delivery","checkout","cart"].includes(k)&&shop.theme_settings?.[k]?.enabled!==false;
   if(shop.theme_settings?.template==="atelier")return !["repairs","business","brands"].includes(k)&&shop.theme_settings?.[k]?.enabled!==false;
   return (
     shop.theme_settings?.newline?.[k] !== false &&
@@ -46,6 +47,10 @@ export async function shopMetadata(params, kind) {
   const privatePage = ["account", "cart", "checkout", "wishlist"].includes(key);
   let path = home ? "" : "/" + key;
   let [label, summary] = Object.hasOwn(pages, key) ? pages[key] : [];
+  if(shop.theme_settings?.template==="freshmart"){
+  const info={faq:["Common questions","Plan your supermarket visit"],returns:["In-store returns","Learn about in-store returns"],wishlist:["Shopping list"],account:["Store pickup"]}
+  if(Object.hasOwn(info,key))[label,summary]=info[key]
+  }
   let description = summary ? summary + " at " + shop.name + "." : "";
   let image = shop.og_image_url || shop.logo_url;
   if (key === "category" || key === "product") {

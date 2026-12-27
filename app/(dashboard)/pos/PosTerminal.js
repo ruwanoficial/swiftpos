@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useRef } from "react";
+import {staffPickup} from "@/components/storefront/newline/pickup";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
 import { useCartStore } from "@/lib/store/cart-store";
@@ -26,6 +27,22 @@ const DEFAULT_POS_SETTINGS = {
 
 export default function PosTerminal({ products, linkedInventory, categories, shopId, cashierName, loyaltyProgram, posSettings }) {
   const router=useRouter();
+ const pickup=useCartStore(s=>s.items.find(x=>x.pickupId)?.pickupId)
+ const [pickupError,alertPickup]=useState("")
+ useEffect(()=>{
+ const id=new URLSearchParams(location.search).get("pickup")
+ if(!id)return
+ let live=true
+ staffPickup("load",id).then(r=>{
+ if(!live)return
+ if(r.shopId!==shopId||!r.items?.length)return alertPickup("Pickup unavailable. Check the reservation.")
+ if(useCartStore.getState().items.length)return alertPickup("Finish or hold the current sale, then reopen this pickup.")
+ useCartStore.setState({items:r.items.map(x=>({...x,quantity:x.qty,pickupId:id})),customer:null,discount:null,selectedItemId:r.items[0].id})
+ router.replace("/pos")
+ }).catch(()=>alertPickup("Could not open pickup."))
+ return ()=>{live=false}
+ },[router,shopId])
+
   function refreshStock(){if(linkedInventory&&navigator.onLine)router.refresh()}
   useEffect(()=>{
     if(!linkedInventory)return
@@ -113,6 +130,7 @@ export default function PosTerminal({ products, linkedInventory, categories, sho
 
   return (
     <SessionGate cashierName={cashierName}>
+      {(pickup||pickupError)&&<div className="bg-yellow-100 text-slate-900 px-4 py-2">{pickupError||"Pickup #"+pickup.slice(0,8).toUpperCase()+" · Add fresh items before payment"}</div>}
       <div className="flex h-full bg-gray-100 overflow-hidden">
 
         {/* Left — product grid */}

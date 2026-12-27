@@ -1,12 +1,18 @@
 // Keep one active set of database fields for the public storefront and SEO.
 // Only creative fields are copied. Never duplicate bank, domain or customer data.
 export function designId(settings) {
+  if (settings?.template === "freshmart") return "freshmart";
   return settings?.template === "atelier" ? "atelier" : "newline";
 }
 export function switchDesign(form, next) {
   const ts = form.theme_settings;
   const old = designId(ts);
-  if (old === next) return { ...form, storefront_theme: "newline" };
+  if (old === next)
+    return {
+      ...form,
+      storefront_theme: "newline",
+      ...(next === "freshmart" ? { storefront_allow_orders: false } : {}),
+    };
   const fields = [
     "seo_title",
     "seo_description",
@@ -34,10 +40,18 @@ export function switchDesign(form, next) {
   return {
     ...form,
     ...copy,
+    storefront_allow_orders:
+      next === "freshmart"
+        ? false
+        : old === "freshmart"
+          ? !!ts.previousOrders
+          : form.storefront_allow_orders,
     storefront_theme: "newline",
     theme_settings: {
       ...ts,
       template: next,
+      previousOrders:
+        next === "freshmart" ? !!form.storefront_allow_orders : undefined,
       designs,
       about: saved?.about || {
         enabled: true,
@@ -60,7 +74,14 @@ export function switchDesign(form, next) {
   };
 }
 export function displaySettings(source, bank = false) {
-  const { designs, atelier, newline, ...common } = source || {};
+  const { designs, previousOrders, freshmart, atelier, newline, ...common } =
+    source || {};
+  if (designId(source) === "freshmart")
+    return {
+      ...common,
+      freshmart: freshmart || {},
+      newline: { business: false, repairs: false },
+    };
   if (designId(source) === "atelier") {
     const { bankName, accountName, accountNumber, branch } = newline || {};
     return {
