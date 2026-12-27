@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PLATFORM_HOST } from "@/lib/utils/domains.mjs";
 import Link from "next/link";
 import {
   ShoppingCart, Package, Globe, BarChart2,
@@ -174,7 +175,7 @@ export default function OnboardingClient({ shop, userName, daysLeft }) {
                 Share this link with your customers:
               </p>
               <code className="text-sm font-mono text-violet-600 dark:text-violet-400 mt-1 block">
-                {process.env.NEXT_PUBLIC_APP_DOMAIN || process.env.NEXT_PUBLIC_APP_URL || "swiftpos.lk"}{storefrontUrl}
+                {PLATFORM_HOST}{storefrontUrl}
               </code>
             </div>
             <Link href={storefrontUrl} target="_blank"

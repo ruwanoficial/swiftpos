@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import { PLATFORM_HOST } from "./lib/utils/domains.mjs";
 
 const RESERVED_SUBDOMAINS = new Set([
   "www",
@@ -31,7 +32,7 @@ function normalizeHost(value) {
 }
 
 function getAppHosts() {
-  const hosts = new Set(["localhost", "127.0.0.1"]);
+  const hosts = new Set(["localhost", "127.0.0.1", PLATFORM_HOST]);
 
   for (const value of [
     process.env.NEXT_PUBLIC_APP_URL,
@@ -124,7 +125,7 @@ export async function proxy(request) {
     request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
   );
   const appHosts = getAppHosts();
-  const matchingAppHost = [...appHosts].find((appHost) =>
+  const matchingAppHost = !appHosts.has(host) && [...appHosts].find((appHost) =>
     host.endsWith(`.${appHost}`),
   );
   const isAppDomain =
