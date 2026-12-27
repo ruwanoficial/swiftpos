@@ -61,3 +61,13 @@ assert.equal(
   slots({ closed: "2026-12-28" }, start)[0],
   "2026-12-29T04:30:00.000Z",
 );
+
+const { atelierSamples } = await import("../components/storefront/newline/atelierSamples.mjs");
+const blank = {ts:{template:"atelier"},orders:true,prices:true};
+const demo = atelierSamples(blank);
+assert.equal(demo.products.length,4);
+assert.equal(demo.shop.orders,false);
+assert.equal(demo.shop.ts.atelier.reviews,undefined);
+assert.equal(atelierSamples(blank,true).shop.ts.atelier.reviews.length,1);
+assert.equal(atelierSamples({...blank,prices:false}).products[0].price,null);
+assert.equal(blank.orders,true);

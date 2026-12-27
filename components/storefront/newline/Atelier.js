@@ -164,9 +164,10 @@ export default function Atelier({
               <div className="at-shot">
                 <a href={path} aria-label={p.name}>
                   {photo(p.images[0], p.name)}
+                  {shop.sample && <span className="at-example">Sample</span>}
                   {p.images[1] && photo(p.images[1], "")}
                 </a>
-                {heart(p)}
+                {!shop.sample && heart(p)}
                 <button
                   className="at-quick"
                   aria-label={"Quick view " + p.name}
@@ -454,7 +455,7 @@ export default function Atelier({
             <div className="at-main">
               {photo(p.images[image] || p.images[0], p.name)}
               <GalleryTools {...{ p, image, view, option }} />
-              {heart(p)}
+              {!shop.sample && heart(p)}
             </div>
             {p.images.length > 1 && (
               <div className="at-thumbs">
@@ -497,7 +498,13 @@ export default function Atelier({
                 </div>
               </>
             )}
-            <p>{v.max ? "In stock" : "Sold out"}</p>
+            <p>
+              {shop.sample
+                ? "Sample piece · Not available for purchase"
+                : v.max
+                  ? "In stock"
+                  : "Sold out"}
+            </p>
             {v.max > 0 && shop.orders && (
               <div className="at-buy">
                 {step(quantity, v.max, setQty)}
@@ -510,7 +517,7 @@ export default function Atelier({
                 </button>
               </div>
             )}
-            {digits && (
+            {!shop.sample && digits && (
               <a
                 className="at-under"
                 target="_blank"
@@ -757,6 +764,11 @@ export default function Atelier({
       <div className="at-ann">
         {shop.announcement || "New arrivals · Explore the collection"}
       </div>
+      {shop.sample && (
+        <div className="at-sample">
+          Sample collection · Preview only · These pieces are not for sale
+        </div>
+      )}
       <header className="at-bar">
         <button
           className="at-hamb"
@@ -810,6 +822,7 @@ export default function Atelier({
             <div>
               <small>{shop.name}</small>
               <h2>{garment.name}</h2>
+              {shop.sample && <p>Sample piece · Preview only</p>}
               {price(chosen)}
               {garment.variants.length > 0 && (
                 <>
@@ -914,9 +927,11 @@ export default function Atelier({
           info()
         )}
 
-        {!preview && ["product", "home", "cart", "wishlist"].includes(page) && (
-          <Recent {...{ shop, selected, products, url }} />
-        )}
+        {!shop.sample &&
+          !preview &&
+          ["product", "home", "cart", "wishlist"].includes(page) && (
+            <Recent {...{ shop, selected, products, url }} />
+          )}
       </main>
       <footer className="at-foot">
         <div>

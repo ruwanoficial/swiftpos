@@ -161,6 +161,21 @@ export default function AtelierEditor({
   }
   return (
     <div className="space-y-6 text-sm">
+      <div className="rounded-xl border p-4 space-y-2">
+        <label className="font-semibold">
+          <input
+            type="checkbox"
+            checked={value.samples !== false}
+            onChange={(e) => change("samples", e.target.checked)}
+          />{" "}
+          Show sample collection when inventory is empty
+        </label>
+        <p>
+          Preview four pieces, categories and labels. Samples disappear when you
+          add a product. They cannot be purchased. The sample review is only
+          shown in the editor.
+        </p>
+      </div>
       <details open>
         <summary className="font-semibold cursor-pointer mb-4">
           Campaign photography

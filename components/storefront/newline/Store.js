@@ -214,7 +214,7 @@ export default function Store({
   const props = { shop, url };
   useEffect(() => {
     try {
-      if(preview){setReady(true);return}
+      if(preview||shop.sample){setReady(true);return}
       const stored = JSON.parse(localStorage.getItem(storage) || "{}");
       update(
         Object.fromEntries(
@@ -246,14 +246,14 @@ export default function Store({
       window.removeEventListener("keydown", focus);
       window.removeEventListener("pageshow", refresh);
     };
-  }, [storage]);
+  }, [storage,shop.sample,preview]);
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => notify(null), 3800);
     return () => clearTimeout(timer);
   }, [notice]);
   function persist(c, s) {
-    if(preview)return;
+    if(preview||shop.sample)return;
     update(c);
     save(s);
     try {

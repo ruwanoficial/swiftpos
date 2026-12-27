@@ -1,3 +1,4 @@
+import {atelierSamples} from "./atelierSamples.mjs";
 import {displaySettings} from "./designs.mjs"
 import { baseUrl } from "./shopUrl";
 import { currentBuyer } from "./buyer";
@@ -88,8 +89,10 @@ export async function newlinePage(params, page) {
   const version = await revision(shop.id);
   const db = createAdminClient();
 
-  const { prices, cats, list, brands, expiredTrial, subscription } =
-    await publicCatalog(shop);
+  const inventory=await publicCatalog(shop)
+ const {prices,expiredTrial,subscription}=inventory
+ const demo=ts.template==="atelier"&&ts.atelier?.samples!==false&&inventory.empty&&["home","products","product","category","deals","brands"].includes(page)?atelierSamples({ts,prices}):null
+ const list=demo?.products??inventory.list,cats=demo?.categories??inventory.cats,brands=demo?.brands??inventory.brands
   const current =
     page === "product"
       ? list.find((p) => p.slug === params.productSlug)
@@ -155,9 +158,9 @@ export async function newlinePage(params, page) {
   };
   return (
     <>
-      <ShopSchema shop={shop} data={data} page={page} item={current} />
+      {!demo&&<ShopSchema shop={shop} data={data} page={page} item={current} />}
       <Store
-        shop={data}
+        shop={demo?{...data,sample:true,orders:false}:data}
         page={page}
         currentId={current?.id}
         products={list}
@@ -264,7 +267,9 @@ export const publicCatalog = cache(async (shop) => {
           .map((i) => i.url),
       };
     });
-  return { prices, cats, list, brands, expiredTrial, subscription };
+  // Hidden inventory still belongs to an established shop.
+ const empty=(shop.theme_settings?.template==="atelier"||shop.checkSamples===true)&&!products.length && (await db.from("products").select("id",{head:true,count:"exact"}).eq("shop_id",shop.id)).count===0
+  return { prices, cats, list, brands, expiredTrial, subscription, empty };
 });
 
 function ShopSchema({ shop, data, page, item }) {

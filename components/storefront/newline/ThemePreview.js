@@ -1,4 +1,5 @@
 "use client";
+import { atelierSamples } from "./atelierSamples.mjs";
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Monitor, Smartphone, RefreshCw } from "lucide-react";
@@ -145,7 +146,11 @@ export default function ThemePreview({ form, shop }) {
               preview
               shop={preview}
               page="home"
-              {...data}
+              {...(ts.template === "atelier" &&
+              ts.atelier?.samples !== false &&
+              data.empty
+                ? atelierSamples(preview, true)
+                : data)}
             />,
             doc.body,
           )}
