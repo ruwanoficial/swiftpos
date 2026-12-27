@@ -3,22 +3,28 @@ import { Play, Pause } from "lucide-react";
 export function Rotate({ items, delay, children, className }) {
   const [index, set] = useState(0),
     [paused, pause] = useState(false),
-    [hover, hold] = useState(false);
+    [hover, hold] = useState(false),
+    [hidden, hide] = useState(false);
   const start = useRef(null);
   useEffect(() => {
+    const visibility = () => hide(document.hidden);
+    document.addEventListener("visibilitychange", visibility);
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches) pause(true);
     const stop = () => pause(motion.matches);
     motion.addEventListener("change", stop);
-    return () => motion.removeEventListener("change", stop);
+    return () => {
+      motion.removeEventListener("change", stop);
+      document.removeEventListener("visibilitychange", visibility);
+    };
   }, []);
   useEffect(() => {
-    if (items.length < 2 || paused || hover) return;
+    if (items.length < 2 || paused || hover || hidden) return;
     const timer = setInterval(() => {
       if (!document.hidden) set((n) => (n + 1) % items.length);
     }, delay);
     return () => clearInterval(timer);
-  }, [paused, hover, items.length, delay]);
+  }, [paused, hover, hidden, items.length, delay, index]);
   function move(n) {
     set((n + items.length) % items.length);
     pause(true);
@@ -26,6 +32,8 @@ export function Rotate({ items, delay, children, className }) {
   return (
     <div
       className={className}
+      data-running={!paused && !hover && !hidden && items.length > 1}
+      style={{ "--interval": delay + "ms" }}
       onMouseEnter={() => hold(true)}
       onMouseLeave={() => hold(false)}
       onFocus={(e) => {
@@ -38,6 +46,13 @@ export function Rotate({ items, delay, children, className }) {
       }}
     >
       {children(items[index % items.length], index % items.length, move)}
+      {items.length > 1 && (
+        <span
+          key={index + "-" + hover + "-" + paused + "-" + hidden}
+          aria-hidden="true"
+          className="cycle-progress"
+        />
+      )}
       <button
         hidden={items.length < 2}
         className="motion"

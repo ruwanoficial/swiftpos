@@ -56,7 +56,7 @@ export default async function OrderDetailsPage({ params }) {
         </div>
 
         {/* Action buttons — client component for print + WA */}
-        <OrderActions order={order} items={items} payments={payments} shop={shop} />
+        {items && payments ? <OrderActions order={order} items={items} payments={payments} shop={shop} /> : <p role="alert">Could not load receipt details. Refresh before printing.</p>}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

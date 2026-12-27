@@ -37,6 +37,7 @@ const STEPS = [
 ];
 
 export default function RegisterPage() {
+  const [confirming,confirm]=useState(false);
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -77,9 +78,11 @@ export default function RegisterPage() {
     const formData = new FormData();
     Object.entries(fields).forEach(([k, v]) => formData.append(k, v));
     const result = await registerShop(formData);
+    if(result?.confirmEmail){confirm(true);setLoading(false);return}
     if (result?.error) { setError(result.error); setLoading(false); }
   }
 
+  if(confirming)return <div className="space-y-4"><h1 className="text-2xl font-bold">Confirm your email</h1><p>Open the link sent to <strong>{fields.email}</strong> in this browser to finish setting up your shop.</p><Link className="text-violet-600" href="/login">Back to sign in</Link></div>;
   return (
     <div>
       {/* Header */}

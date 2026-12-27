@@ -1,6 +1,7 @@
 "use client";
 
-import { printLogo, printWhenReady } from "@/lib/utils/print-logo.mjs";
+import {buildReceiptHtml} from "@/lib/utils/receipt.mjs";
+import { printWhenReady } from "@/lib/utils/print-logo.mjs";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatCurrency } from "@/lib/utils/format";
@@ -98,88 +99,4 @@ export default function OrderActions({ order, items, payments, shop }) {
       )}
     </>
   );
-}
-
-function buildReceiptHtml(order, items, payments, shop) {
-  const fmt = (v) => `Rs. ${Number(v).toLocaleString("en-LK", { minimumFractionDigits: 2 })}`;
-  const taxName = shop?.tax_name ?? "Tax";
-  const showTax = shop?.receipt_show_tax !== false;
-
-  const itemRows = (items ?? []).map(item => `
-    <tr>
-      <td colspan="2" style="padding:4px 0 0">${item.product_name}${item.variant_name ? ` <small style="color:#888">(${item.variant_name})</small>` : ""}</td>
-    </tr>
-    <tr>
-      <td style="color:#666;padding:0 0 4px;font-size:11px">${fmt(item.unit_price)} × ${item.quantity}</td>
-      <td style="text-align:right;padding:0 0 4px">${fmt(item.total)}</td>
-    </tr>
-  `).join("");
-
-  const payRows = (payments ?? []).map(p => `
-    <tr>
-      <td style="color:#444;text-transform:capitalize">${p.method.replace("_"," ")}</td>
-      <td style="text-align:right">${fmt(p.amount)}</td>
-    </tr>
-  `).join("");
-
-  return `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>Receipt ${order.order_number}</title>
-<style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family: 'Courier New', monospace; font-size:13px; width:80mm; padding:8mm; color:#111; }
-  .center { text-align:center; }
-  .bold { font-weight:bold; }
-  .divider { border-top:1px dashed #bbb; margin:8px 0; }
-  table { width:100%; border-collapse:collapse; }
-  .total-row td { font-weight:bold; font-size:15px; padding-top:6px; border-top:1px solid #ccc; }
-  @media print {
-    body { width:80mm; }
-    @page { margin:0; size:80mm auto; }
-  }
-</style>
-</head>
-<body>
-  ${printLogo(shop,true)}
-  <div class="center bold" style="font-size:16px;margin-bottom:4px">${shop?.name ?? "Receipt"}</div>
-  ${shop?.address_line1 ? `<div class="center" style="font-size:11px;color:#666;margin-bottom:2px">${shop.address_line1}${shop.city ? `, ${shop.city}` : ""}</div>` : ""}
-  ${shop?.phone ? `<div class="center" style="font-size:11px;color:#666">${shop.phone}</div>` : ""}
-  ${shop?.receipt_header ? `<div class="center" style="font-size:11px;margin-top:4px;color:#444">${shop.receipt_header}</div>` : ""}
-
-  <div class="divider"></div>
-
-  <table>
-    <tr><td class="bold">Order:</td><td style="text-align:right">${order.order_number}</td></tr>
-    <tr><td style="color:#666;font-size:11px">${new Date(order.completed_at).toLocaleString("en-LK")}</td><td></td></tr>
-    ${order.customers?.name ? `<tr><td style="color:#666;font-size:11px">Customer:</td><td style="text-align:right;font-size:11px;color:#666">${order.customers.name}</td></tr>` : ""}
-  </table>
-
-  <div class="divider"></div>
-
-  <table>
-    ${itemRows}
-  </table>
-
-  <div class="divider"></div>
-
-  <table>
-    <tr><td style="color:#666">Subtotal</td><td style="text-align:right;color:#666">${fmt(order.subtotal)}</td></tr>
-    ${Number(order.discount_amount) > 0 ? `<tr><td style="color:#666">Discount</td><td style="text-align:right;color:green">-${fmt(order.discount_amount)}</td></tr>` : ""}
-    ${showTax && Number(order.tax_amount) > 0 ? `<tr><td style="color:#666">${taxName}</td><td style="text-align:right;color:#666">${fmt(order.tax_amount)}</td></tr>` : ""}
-    <tr class="total-row"><td>TOTAL</td><td style="text-align:right">${fmt(order.total)}</td></tr>
-  </table>
-
-  <div class="divider"></div>
-
-  <table>
-    ${payRows}
-    ${Number(order.change_amount) > 0 ? `<tr><td style="color:#666">Change</td><td style="text-align:right;color:#666">${fmt(order.change_amount)}</td></tr>` : ""}
-  </table>
-
-  ${shop?.receipt_footer ? `<div class="divider"></div><div class="center" style="font-size:11px;color:#666">${shop.receipt_footer}</div>` : ""}
-  <div class="center" style="font-size:10px;color:#aaa;margin-top:12px">Powered by SwiftPOS</div>
-</body>
-</html>`;
 }

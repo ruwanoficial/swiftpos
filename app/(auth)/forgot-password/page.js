@@ -17,8 +17,8 @@ export default function ForgotPasswordPage() {
     setError(null);
     const supabase = createClient();
     const origin = window.location.origin || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${origin}/update-password`,
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+      redirectTo: `${origin}/auth/callback/recovery`,
     });
     if (error) { setError(error.message); }
     else { setSent(true); }
@@ -32,7 +32,7 @@ export default function ForgotPasswordPage() {
           <Mail className="w-8 h-8 text-violet-600 dark:text-violet-400" />
         </div>
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Check your inbox</h2>
-        <p className="text-gray-500 dark:text-gray-400 text-sm mb-2">We sent a password reset link to</p>
+        <p className="text-gray-500 dark:text-gray-400 text-sm mb-2">Open the reset link in this browser. Check the inbox for</p>
         <p className="font-semibold text-gray-900 dark:text-white text-sm mb-6">{email}</p>
         <p className="text-xs text-gray-400 dark:text-gray-500 mb-6">
           Didn&apos;t receive it? Check your spam or{" "}

@@ -3,7 +3,7 @@ import SettingsClient from "./SettingsClient";
 
 export const metadata = { title: "Settings" };
 
-export default async function SettingsPage() {
+export default async function SettingsPage({searchParams}) {
   const supabase = await createClient();
 
   const { data: { user } } = await supabase.auth.getUser();
@@ -15,5 +15,5 @@ export default async function SettingsPage() {
     .eq("shop_id", profile.shop_id)
     .single();
 
-  return <SettingsClient shop={shop} subscription={subscription} />;
+  return <SettingsClient initialTab={(await searchParams)?.tab==="billing"?"billing":"store"} shop={shop} subscription={subscription} />;
 }

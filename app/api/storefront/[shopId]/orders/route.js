@@ -97,7 +97,7 @@ export async function POST(request, { params }) {
 
     // Send confirmation email (fire-and-forget)
     if (customer.email) {
-      sendEmail({
+      await sendEmail({
         to: customer.email,
         subject: `Order #${orderNumber} confirmed — ${shop.name}`,
         html: orderConfirmationEmail({

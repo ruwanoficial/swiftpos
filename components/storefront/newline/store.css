@@ -168,3 +168,34 @@
 .nl .visit>div:only-child {grid-column:1/-1}
 .nl .contacts span {white-space:pre-line}
 @media(max-width:820px){.nl .visit{grid-template-columns:minmax(0,1fr)}}
+
+/* The timer belongs to the active slide and stops when rotation is paused. */
+.nl .utility {
+  background: radial-gradient(ellipse 58% 165% at 50% 0%,color-mix(in srgb,var(--blue) 24%,#071524),transparent),#081522;
+}
+.nl .utility .announcements {position:relative;min-width:0;min-height:40px;padding-block:4px}
+.nl .utility .announcements .bulletin {display:flex;align-items:center;overflow-wrap:anywhere;line-height:1.45;font-weight:600}
+.nl .signal {width:6px;height:6px;flex:none;border-radius:50%;background:var(--blue);box-shadow:0 0 10px var(--blue);position:relative;margin-inline:6px}
+.nl .signal:before {content:"";position:absolute;inset:-1px;border:1px solid var(--blue);border-radius:inherit}
+.nl .cycle-progress {pointer-events:none;display:none;position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--blue));transform-origin:left;z-index:4}
+.nl .slide-count {position:absolute;top:20px;right:22px;z-index:3;padding:6px 12px;font:600 11px/1.3 monospace;letter-spacing:.08em;background:#071323c9;border:1px solid #ffffff30;border-radius:50px;color:#edfbff}
+.nl .showcase {overflow:hidden;border-radius:18px;isolation:isolate}
+.nl .showcase .primary {position:relative;overflow:hidden}
+.nl .showcase .primary:after {content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#ffffff65,transparent 65%);transform:translateX(-115%);pointer-events:none}
+@media(max-width:760px){.nl .slide-count{top:12px;right:12px;font-size:10px}.nl .utility .announcements{width:100%;justify-content:space-between}.nl .utility .announcements .bulletin{margin-inline:auto!important}.nl .announcements .motion{flex-shrink:0}}
+@media(prefers-reduced-motion:no-preference) {
+  .nl [data-running=true]>.cycle-progress {display:block;animation:pcTimer var(--interval) linear forwards}
+  .nl .utility .announcements .bulletin {animation:pcBulletin .55s cubic-bezier(.2,.75,.3,1) both}
+  .nl [data-running=true] .signal:before {animation:pcSignal 2s ease-out infinite}
+  .nl .showcase .copy {animation:none}
+  .nl .showcase .copy>* {animation:nlRise .6s cubic-bezier(.2,.75,.3,1) both}
+  .nl .showcase .copy h1 {animation-delay:.08s}
+  .nl .showcase .copy p {animation-delay:.16s}
+  .nl .showcase .copy .primary {animation-delay:.24s}
+  .nl .showcase .primary:hover:after {transition:transform .65s;transform:translateX(115%)}
+  .nl .grid article .picture img {transition:transform .45s ease}
+  .nl .grid article:hover .picture img {transform:scale(1.05)}
+}
+@keyframes pcTimer {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pcBulletin {from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes pcSignal {0%{transform:scale(.7);opacity:.9}75%,100%{transform:scale(2.5);opacity:0}}

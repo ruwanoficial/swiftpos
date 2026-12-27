@@ -264,6 +264,7 @@ export async function proxy(request) {
 
   if (
     !user &&
+    !pathname.startsWith("/auth/callback/") &&
     !isAuthPage &&
     !isStorefront &&
     !isApi &&

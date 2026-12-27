@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { LayoutDashboard, Store, Users, CreditCard, BarChart2, Paintbrush, LogOut, ShieldAlert } from "lucide-react";
+import { Mail, LayoutDashboard, Store, Users, CreditCard, BarChart2, Paintbrush, LogOut, ShieldAlert } from "lucide-react";
 
 const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL?.trim();
 
@@ -10,6 +10,7 @@ const NAV = [
   { href: "/admin/shops",    label: "Shops",     icon: Store },
   { href: "/admin/users",    label: "Users",     icon: Users },
   { href: "/admin/billing",  label: "Billing",   icon: CreditCard },
+  { href: "/admin/email", label: "Email", icon: Mail },
   { href: "/admin/stats",    label: "Analytics", icon: BarChart2 },
   { href: "/admin/branding", label: "Branding",  icon: Paintbrush },
 ];

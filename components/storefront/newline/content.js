@@ -94,8 +94,9 @@ export function Top({ shop, url, offers, money }) {
         {items.length > 0 && (
           <Rotate items={items} delay={6000} className="announcements">
             {([path, text], i) => (
-              <a key={i} href={url(path)}>
-                {text}
+              <a key={i} href={url(path)} className="bulletin">
+                <span className="signal" aria-hidden="true"/>
+                <span>{text}</span>
                 <ArrowRight />
               </a>
             )}
@@ -179,6 +180,7 @@ export function Hero({ shop, url, categories }) {
           cut = Math.ceil(words.length / 2);
         return (
           <section className="hero" aria-label="Featured collections">
+            {slides.length>1&&<span className="slide-count" aria-hidden="true">{String(i+1).padStart(2,"0")} / {String(slides.length).padStart(2,"0")}</span>}
             <div
               key={image}
               className="scene"

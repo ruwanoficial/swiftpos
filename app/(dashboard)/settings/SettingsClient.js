@@ -49,9 +49,9 @@ const PALETTE_PRESETS = [
   { name: "Slate",   primary: "#334155", accent: "#64748B" },
 ];
 
-export default function SettingsClient({ shop:initialShop, subscription }) {
+export default function SettingsClient({ shop:initialShop, initialTab="store", subscription }) {
   const [shop,setShop]=useState(initialShop);
-  const [tab, setTab] = useState("store");
+  const [tab, setTab] = useState(initialTab);
 
   return (
     <div className="p-6 max-w-5xl mx-auto">

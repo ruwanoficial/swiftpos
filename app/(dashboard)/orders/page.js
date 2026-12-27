@@ -21,7 +21,7 @@ export default async function OrdersPage() {
       orderRows(
         supabase,
         shopId,
-        "order_number,total,subtotal,discount_amount,tax_amount,change_amount,status,payment_method,notes,customers(id,name,phone)",
+        "order_number,total,subtotal,discount_amount,tax_amount,change_amount,status,payment_method,notes,users(full_name),customers(id,name,phone)",
       ),
       receiptShop(supabase, shopId),
     ]);
