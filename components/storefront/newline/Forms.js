@@ -141,8 +141,7 @@ export default function Forms({ shop, url, page, cart, total, clear, money }) {
             <span className="visit-label">{shop.name}</span>
             <h1>Get in touch</h1>
             <p>
-              Need help choosing a product or arranging a repair? Call us, send
-              a message or visit the shop.
+              Need help choosing a product or checking an order? Call us, send a message or visit the shop.
             </p>
             <Details shop={shop} />
             <nav>

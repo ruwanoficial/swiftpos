@@ -72,6 +72,18 @@ export async function newlinePage(params, page) {
   const shop = await storefrontShop(params.slug);
   if (shop?.storefront_theme !== "newline") return null;
   const ts = { ...shop.theme_settings };
+  if (ts.template === "atelier") {
+    const { bankName, accountName, accountNumber, branch } = ts.newline || {};
+    ts.newline = {
+      bankName,
+      accountName,
+      accountNumber,
+      branch,
+      courier: ts.atelier?.courier,
+      repairs: false,
+      business: false,
+    };
+  }
   ts.social = Object.fromEntries(
     ["facebook", "instagram", "youtube", "tiktok"].map((k) => [
       k,

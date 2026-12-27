@@ -283,7 +283,7 @@ export default function ProductForm({ product, categories, brands = [], onSave, 
               <label htmlFor="track_stock" className="text-sm font-medium text-gray-700 dark:text-gray-300">Track stock quantity</label>
             </div>
 
-            {trackStock && (
+            {trackStock && product?.options?.length>0 ? <div><input type="hidden" name="stock_quantity" value={product.stock_quantity??0}/>Update each size or colour in the options panel above.</div> : trackStock && (
               <div className="grid grid-cols-2 gap-4 pl-7">
                 <Input label="Stock quantity" name="stock_quantity" type="number" min="0"
                   defaultValue={product?.stock_quantity ?? 0} />

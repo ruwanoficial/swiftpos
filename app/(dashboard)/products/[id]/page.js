@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import ProductOptions from "@/components/products/ProductOptions";
 import ProductForm from "@/components/products/ProductForm";
 import { updateProduct, deleteProduct } from "../actions";
 
@@ -20,16 +21,17 @@ export default function EditProductPage() {
     async function load() {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
-      const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
+      const { data: profile } = await supabase.from("users").select("shop_id,role,is_active").eq("id", user.id).single();
 
-      const [{ data: prod }, { data: cats }, { data: brnds }, { data: imgs }] = await Promise.all([
+      const [{ data: prod }, { data: cats }, { data: brnds }, { data: imgs },variants] = await Promise.all([
         supabase.from("products").select("*").eq("shop_id",profile.shop_id).eq("id", id).single(),
         supabase.from("categories").select("id, name").eq("shop_id", profile.shop_id).eq("is_active", true).order("name"),
         supabase.from("brands").select("id, name").eq("shop_id", profile.shop_id).order("name"),
         supabase.from("product_images").select("*").eq("product_id", id).order("sort_order"),
+        supabase.from("product_variants").select("*").eq("shop_id",profile.shop_id).eq("product_id",id).eq("is_active",true).order("name"),
       ]);
 
-      setProduct(prod?{ ...prod, product_images: imgs ?? [] }:null);
+      setProduct(prod?{ ...prod, options:variants.data, manageOptions:profile.is_active&&["owner","manager"].includes(profile.role), product_images: imgs ?? [] }:null);
       setCategories(cats ?? []);
       setBrands(brnds ?? []);
       setLoading(false);
@@ -43,7 +45,7 @@ export default function EditProductPage() {
     formData.set("original_stock",String(product.stock_quantity));
     const result = await updateProduct(id, formData);
     setSaving(false);
-    if (!result?.error) {setSaved(true);setProduct(prev=>({...prev,stock_quantity:Number(formData.get("stock_quantity"))}));}
+    if (!result?.error) {setSaved(true);setProduct(prev=>({...prev,track_stock:formData.get("track_stock")==="on",stock_quantity:Number(formData.get("stock_quantity"))}));}
     return result;
   }
 
@@ -81,6 +83,7 @@ export default function EditProductPage() {
           {saved && <p className="text-sm text-green-600 mt-0.5">Saved successfully</p>}
         </div>
       </div>
+      {product.manageOptions&&product.options&&<ProductOptions key={product.id} product={product} options={product.options} onChange={options=>setProduct(prev=>({...prev,options}))}/>}
       <ProductForm
         product={product}
         categories={categories}

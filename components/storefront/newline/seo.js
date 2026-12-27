@@ -26,6 +26,7 @@ export const pages = {
   checkout: ["Checkout"],
 };
 export function visible(shop, k) {
+  if(shop.theme_settings?.template==="atelier")return !["repairs","business","brands"].includes(k)&&shop.theme_settings?.[k]?.enabled!==false;
   return (
     shop.theme_settings?.newline?.[k] !== false &&
     (!["about", "contact"].includes(k) ||

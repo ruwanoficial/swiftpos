@@ -102,7 +102,7 @@ export function infoPages(shop) {
       ],
       [
         "How do I check my order?",
-        "Use the contact form with the reference shown after checkout. We can check your order and call you back during shop hours.",
+        "Sign in to My account to see the latest status and tracking number. Contact us with your order reference for help.",
       ],
       ["When are you open?", hours],
     ],

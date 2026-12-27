@@ -278,7 +278,7 @@ export function BuyerHelp({ shop, reference }) {
         <p>
           {reference
             ? "Ask about payment, delivery or a change to your order."
-            : "Ask us about stock, compatibility or how to pay."}
+            : "Ask us about stock, product details or how to pay."}
         </p>
       </div>
       <div className="buyer-actions">

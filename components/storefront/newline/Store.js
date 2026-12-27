@@ -42,6 +42,7 @@ import Forms from "./Forms";
 import Account, { BuyerHelp } from "./Account";
 import "./theme.css";
 import "./store.css";
+import Atelier from "./Atelier";
 import {
   blockOrder,
   defaultMenu,
@@ -223,11 +224,13 @@ export default function Store({
     const params = new URLSearchParams(location.search);
     setQuery(params.get("q") || params.get("search") || "");
     setBrand(params.get("brand") || "");
+    if (params.has("option")) pick(params.get("option"));
     setReady(true);
     const focus = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "k") {
         e.preventDefault();
-        search.current.focus();
+        search.current?.closest("dialog")?.showModal();
+        search.current?.focus();
       }
     };
     const refresh = (e) => {
@@ -468,7 +471,12 @@ export default function Store({
         (!category || category.id === p.category) &&
         (!brand || brand === p.brand) &&
         (page !== "wishlist" || saved.includes(p.id)) &&
-        (page !== "deals" || choice(p).old > choice(p).price) &&
+        (page !== "deals" ||
+          (ts.template === "atelier"
+            ? (p.variants.length ? p.variants : [p]).some(
+                (v) => v.old > v.price,
+              )
+            : choice(p).old > choice(p).price)) &&
         query
           .trim()
           .toLowerCase()
@@ -478,6 +486,7 @@ export default function Store({
               p.name,
               p.description,
               p.sku,
+              ...p.variants.map((v) => v.name),
               brands.find((b) => b.id === p.brand)?.name,
               categories.find((c) => c.id === p.category)?.name,
             ]
@@ -497,6 +506,47 @@ export default function Store({
   const digits = shop.whatsapp
     ?.replace(/\D/g, "")
     .replace(/^0(?=\d{9}$)/, "94");
+  if (ts.template === "atelier")
+    return (
+      <Atelier
+        {...{
+          shop,
+          url,
+          products,
+          categories,
+          selected,
+          category,
+          choice,
+          entries,
+          change,
+          add,
+          option,
+          pick,
+          quantity,
+          setQty,
+          image,
+          view,
+          results,
+          query,
+          setQuery,
+          sort,
+          setSort,
+          ready,
+          total,
+          heart,
+          step,
+          money,
+          page,
+          notice,
+          notify,
+          search,
+          limit,
+          more,
+          digits,
+        }}
+        clear={() => persist({}, saved)}
+      />
+    );
   const blue = shop.color || "#63ceff";
   const homeBlocks =
     page === "home"

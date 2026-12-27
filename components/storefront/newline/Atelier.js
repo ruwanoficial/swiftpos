@@ -1,0 +1,735 @@
+import { useRef, useState } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Heart,
+  Menu,
+  Search,
+  ShoppingBag,
+  UserRound,
+  X,
+  MessageCircle,
+  Shirt,
+  ChevronDown,
+  Trash2,
+} from "lucide-react";
+import { resolveTarget } from "./catalog.mjs";
+import Account, { BuyerHelp } from "./Account";
+import Forms from "./Forms";
+import { infoPages } from "./pages";
+import "./atelier.css";
+
+const labels = {
+  products: "Shop all",
+  deals: "Sale",
+  wishlist: "Saved pieces",
+  cart: "Shopping bag",
+  returns: "Returns & exchanges",
+  delivery: "Delivery",
+  privacy: "Privacy",
+  terms: "Terms",
+  faq: "FAQs",
+  about: "Our story",
+  contact: "Contact",
+  account: "My account",
+};
+function photo(src, alt) {
+  return src ? (
+    <img loading="lazy" src={src} alt={alt} />
+  ) : (
+    <Shirt aria-hidden="true" size={48} />
+  );
+}
+export default function Atelier({
+  shop,
+  url,
+  products,
+  categories,
+  selected,
+  category,
+  choice,
+  entries,
+  change,
+  add,
+  option,
+  pick,
+  quantity,
+  setQty,
+  image,
+  view,
+  results,
+  query,
+  setQuery,
+  sort,
+  setSort,
+  ready,
+  total,
+  clear,
+  heart,
+  step,
+  money,
+  page,
+  notice,
+  notify,
+  search,
+  limit,
+  more,
+  digits,
+}) {
+  const a = shop.ts.atelier || {},
+    sections = shop.ts.sections || {};
+  const drawer = useRef(),
+    finder = useRef();
+  const [fit, setFit] = useState(""),
+    [inStock, stock] = useState(false),
+    [featured, feature] = useState(false);
+  const cover = a.cover || "/themes/atelier/cover.webp",
+    story = a.story || "/themes/atelier/story.webp";
+  const route = (k) => resolveTarget(k, categories);
+  const allowed = (k) =>
+    shop.ts[k]?.enabled !== false && (k !== "deals" || shop.prices);
+  const count = entries.reduce((s, r) => s + r.qty, 0);
+  const catalog = shop.prices;
+  const items = (p) => (p.variants.length ? p.variants : [p]);
+  const picks = products.filter((p) => p.featured && choice(p).max);
+  const latest = products.slice(0, 8);
+  const nav = (
+    a.menu || [
+      { target: "products" },
+      { target: "deals" },
+      { target: "about" },
+      { target: "contact" },
+    ]
+  ).filter((m) => allowed(m.target) && route(m.target) !== null);
+  const links = nav.map((m, i) => (
+    <a key={i} href={url(route(m.target))}>
+      {m.label ||
+        labels[m.target] ||
+        categories.find((c) => "category:" + c.id === m.target)?.name}
+    </a>
+  ));
+  const name = shop.logo ? <img src={shop.logo} alt={shop.name} /> : shop.name;
+  const wa = (text) =>
+    "https://wa.me/" + digits + "?text=" + encodeURIComponent(text);
+  function price(v) {
+    return (
+      catalog && (
+        <span className="at-price">
+          {money(v.price)} {v.old > v.price && <s>{money(v.old)}</s>}
+        </span>
+      )
+    );
+  }
+  function grid(list) {
+    return (
+      <div className="at-grid">
+        {list.map((p) => {
+          const v =
+              items(p).find(
+                (v) =>
+                  v.max > 0 &&
+                  (!fit || v.name === fit) &&
+                  (page !== "deals" || v.old > v.price),
+              ) || choice(p),
+            path = url(
+              "products/" +
+                encodeURIComponent(p.slug) +
+                (p !== v ? "?option=" + encodeURIComponent(v.id) : ""),
+            );
+          return (
+            <article key={p.id}>
+              <div className="at-shot">
+                <a href={path} aria-label={p.name}>
+                  {photo(p.images[0], p.name)}
+                  {p.images[1] && photo(p.images[1], "")}
+                </a>
+                {heart(p)}
+                {(!v.max || (catalog && v.old > v.price)) && (
+                  <small>{!v.max ? "Sold out" : "Sale"}</small>
+                )}
+              </div>
+              <a className="at-caption" href={path}>
+                <strong>{p.name}</strong>
+                {price(v)}
+              </a>
+              {p.variants.length > 0 && (
+                <small>
+                  {p.variants.length} option{p.variants.length > 1 ? "s" : ""}
+                </small>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    );
+  }
+  function collectionLinks() {
+    return (
+      <div className="at-collections">
+        {categories.map((c) => {
+          const img =
+            c.image_url ||
+            products.find((p) => p.category === c.id && p.images.length)
+              ?.images[0];
+          return (
+            <a key={c.id} href={url(route("category:" + c.id))}>
+              {img && photo(img, "")}
+              <span>{c.name}</span>
+              <ArrowUpRight />
+            </a>
+          );
+        })}
+      </div>
+    );
+  }
+  function home() {
+    return (
+      <>
+        <section className="at-cover">
+          <img src={cover} fetchPriority="high" alt="" />
+          <div>
+            <small>{a.eyebrow || "The new collection"}</small>
+            <h1>{a.heading || "Ease in motion."}</h1>
+            <p>
+              {a.copy ||
+                "Relaxed silhouettes. Natural textures. Made for the everyday."}
+            </p>
+            <a
+              className="at-cta"
+              href={url(route(a.target || "products") || "products")}
+            >
+              {a.button || "Shop the collection"}
+              <ArrowRight />
+            </a>
+          </div>
+        </section>
+        {sections.show_categories !== false && categories.length > 0 && (
+          <section className="at-wrap at-cats">
+            <small>Shop by category</small>
+            {collectionLinks()}
+          </section>
+        )}
+        {products.length > 0 &&
+          (sections.show_new_arrivals !== false ||
+            (sections.show_featured !== false && picks.length > 0)) && (
+            <section className="at-wrap at-band">
+              <div className="at-row">
+                <h2>
+                  {featured || sections.show_new_arrivals === false
+                    ? a.picks || "The edit"
+                    : a.latest || "New arrivals"}
+                </h2>
+                {sections.show_new_arrivals !== false &&
+                  sections.show_featured !== false &&
+                  picks.length > 0 && (
+                    <button
+                      className="at-under"
+                      onClick={() => feature(!featured)}
+                    >
+                      {featured
+                        ? a.latest || "New arrivals"
+                        : a.picks || "The edit"}
+                    </button>
+                  )}
+                <a className="at-under" href={url("products")}>
+                  View all <ArrowUpRight />
+                </a>
+              </div>
+              {grid(
+                featured || sections.show_new_arrivals === false
+                  ? picks.slice(0, 8)
+                  : latest,
+              )}
+            </section>
+          )}
+        <section className="at-story">
+          {photo(story, "")}
+          <div>
+            <small>{shop.name} / Journal</small>
+            <h2>{a.storyTitle || "In the details."}</h2>
+            <p>
+              {a.storyCopy ||
+                "A well-cut collar, a soft drape, the finishing touch. Discover the pieces that bring a wardrobe together."}
+            </p>
+            <a
+              className="at-under"
+              href={url(allowed("about") ? "about" : "products")}
+            >
+              {allowed("about") ? "Our story" : "Shop all"} <ArrowRight />
+            </a>
+          </div>
+        </section>
+      </>
+    );
+  }
+  function listing() {
+    const sizes = [
+      ...new Set(results.flatMap((p) => p.variants.map((v) => v.name))),
+    ];
+    const filtered = results.filter((p) =>
+      items(p).some(
+        (v) =>
+          (!fit || v.name === fit) &&
+          (!inStock || v.max > 0) &&
+          (page !== "deals" || v.old > v.price),
+      ),
+    );
+    return (
+      <section className="at-wrap at-band">
+        <small>{shop.name} / Collection</small>
+        <h1>{category?.name || labels[page] || "Collection"}</h1>
+        {category?.description && <p>{category.description}</p>}
+        <div className="at-filters">
+          <input
+            aria-label="Search collection"
+            placeholder="Search pieces"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setFit("");
+            }}
+          />
+          <select
+            aria-label="Category"
+            value={category?.id || ""}
+            onChange={(e) =>
+              location.assign(
+                url(
+                  e.target.value
+                    ? route("category:" + e.target.value)
+                    : "products",
+                ),
+              )
+            }
+          >
+            <option value="">All categories</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          {!!sizes.length && (
+            <select
+              aria-label="Size or colour"
+              value={fit}
+              onChange={(e) => setFit(e.target.value)}
+            >
+              <option value="">All options</option>
+              {sizes.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          )}
+          <label>
+            <input
+              type="checkbox"
+              checked={inStock}
+              onChange={(e) => stock(e.target.checked)}
+            />{" "}
+            In stock
+          </label>
+          {catalog && (
+            <select
+              aria-label="Sort"
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+            >
+              {["Featured", "Low to high", "High to low"].map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          )}
+          <span>{filtered.length} pieces</span>
+        </div>
+        {filtered.length ? (
+          grid(filtered.slice(0, limit))
+        ) : (
+          <div className="at-empty">
+            <Shirt />
+            <h2>
+              {page === "wishlist" ? "No saved pieces yet" : "No pieces found"}
+            </h2>
+            <a href={url("products")}>Browse all pieces →</a>
+          </div>
+        )}
+        {filtered.length > limit && (
+          <button className="at-cta" onClick={() => more(limit + 24)}>
+            Show more
+          </button>
+        )}
+      </section>
+    );
+  }
+  function detail() {
+    const p = selected,
+      v = option;
+    const related = products
+      .filter((i) => i.id !== p.id && p.category === i.category)
+      .slice(0, 4);
+    return (
+      <div className="at-wrap at-band">
+        <a href={url("products")}>Shop all / {p.name}</a>
+        <section className="at-detail">
+          <div>
+            <div className="at-main">
+              {photo(p.images[image] || p.images[0], p.name)}
+              {heart(p)}
+            </div>
+            {p.images.length > 1 && (
+              <div className="at-thumbs">
+                {p.images.map((src, i) => (
+                  <button
+                    key={src}
+                    aria-label={"Image " + (i + 1)}
+                    aria-pressed={i === image}
+                    onClick={() => view(i)}
+                  >
+                    {photo(src, "")}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div>
+            <small>
+              {categories.find((c) => c.id === p.category)?.name || shop.name}
+            </small>
+            <h1>{p.name}</h1>
+            {price(v)}
+            {p.variants.length > 0 && (
+              <>
+                <h3>Select option · {v.name}</h3>
+                <div className="at-options">
+                  {p.variants.map((o) => (
+                    <button
+                      key={o.id}
+                      disabled={!o.max}
+                      aria-pressed={v.id === o.id}
+                      onClick={() => {
+                        pick(o.id);
+                        setQty(1);
+                      }}
+                    >
+                      {o.name}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            <p>{v.max ? "In stock" : "Sold out"}</p>
+            {v.max > 0 && shop.orders && (
+              <div className="at-buy">
+                {step(quantity, v.max, setQty)}
+                <button
+                  className="at-cta"
+                  disabled={!ready || quantity > v.max}
+                  onClick={() => add(v, quantity)}
+                >
+                  Add to bag <ShoppingBag />
+                </button>
+              </div>
+            )}
+            {digits && (
+              <a
+                className="at-under"
+                target="_blank"
+                rel="noreferrer"
+                href={wa(
+                  "Hi, could you help me with " +
+                    p.name +
+                    (p.variants.length ? " (" + v.name + ")" : "") +
+                    "?",
+                )}
+              >
+                <MessageCircle />
+                Ask about fit & availability
+              </a>
+            )}
+            {p.description && (
+              <details open>
+                <summary>
+                  Product details <ChevronDown />
+                </summary>
+                <p>{p.description}</p>
+              </details>
+            )}
+            <details>
+              <summary>
+                Size & fit <ChevronDown />
+              </summary>
+              <p>
+                {a.fit ||
+                  "If you’re between sizes, contact us for garment measurements before ordering."}
+              </p>
+            </details>
+            <details>
+              <summary>
+                Delivery & returns <ChevronDown />
+              </summary>
+              <p>
+                Pay for your pieces by bank transfer. Pay the courier separately
+                on arrival.
+              </p>
+              <a className="at-under" href={url("returns")}>
+                Read our returns policy
+              </a>
+            </details>
+          </div>
+        </section>
+        {!!related.length && (
+          <>
+            <h2>Wear it with</h2>
+            {grid(related)}
+          </>
+        )}
+      </div>
+    );
+  }
+  function bag() {
+    return (
+      <section className="at-wrap at-band">
+        <h1>Shopping bag ({count})</h1>
+        {entries.map(({ product: p, option: v, qty }) => (
+          <div key={v.id} className="at-bagline">
+            <a href={url("products/" + encodeURIComponent(p.slug))}>
+              {photo(p.images[0], p.name)}
+            </a>
+            <div>
+              {p.name}
+              {p !== v && <p>{v.name}</p>}
+              {qty > v.max && <p>Only {v.max} left</p>}
+              {step(qty, v.max, (n) => change(v.id, n))}
+            </div>
+            {catalog && money(v.price * qty)}
+            <button
+              aria-label={"Remove " + p.name}
+              onClick={() => change(v.id, 0)}
+            >
+              <Trash2 />
+            </button>
+          </div>
+        ))}
+        {entries.length ? (
+          <div className="at-row">
+            {catalog && <h2>Subtotal · {money(total)}</h2>}
+            {shop.orders && entries.every((r) => r.qty <= r.option.max) && (
+              <a className="at-cta" href={url("checkout")}>
+                Checkout <ArrowRight />
+              </a>
+            )}
+          </div>
+        ) : (
+          <p>Your bag is empty.</p>
+        )}
+        <a className="at-under" href={url("products")}>
+          Continue shopping
+        </a>
+        <BuyerHelp shop={shop} />
+      </section>
+    );
+  }
+  function info() {
+    const [heading, ...parts] = infoPages(shop)[page] || [];
+    const custom =
+      page === "about"
+        ? shop.ts.about?.body || shop.description
+        : a[page + "Text"];
+    const text = custom
+      ? custom.split(/\n\s*\n/).map((t) => ["", t])
+      : page === "about"
+        ? [
+            [
+              "",
+              a.storyCopy ||
+                "Explore our collection of everyday favourites. Contact us for help choosing a piece or finding your size.",
+            ],
+          ]
+        : page === "returns"
+          ? [
+              [
+                "Before ordering",
+                "Ask us for measurements and confirm exchange eligibility before placing your order.",
+              ],
+              [
+                "Need an exchange?",
+                "Contact us with the order number, item and reason. Keep tags and original packaging until you receive instructions.",
+              ],
+            ]
+          : parts;
+    return (
+      <section className="at-wrap at-band at-info">
+        <div>
+          <small>{shop.name}</small>
+          <h1>
+            {page === "about"
+              ? shop.ts.about?.title || labels.about
+              : labels[page] || heading}
+          </h1>
+          {text.map(([h, p], i) => (
+            <article key={i}>
+              {h && <h3>{h.replace(/^0\d +/, "")}</h3>}
+              <p>{p}</p>
+            </article>
+          ))}
+          <BuyerHelp shop={shop} />
+        </div>
+        {photo((page === "about" && shop.ts.about?.image_url) || story, "")}
+      </section>
+    );
+  }
+  return (
+    <div
+      className="atelier"
+      style={{ "--ink": /^#[0-9a-f]{6}$/i.test(a.ink) ? a.ink : "#28261f" }}
+    >
+      <div className="at-ann">
+        {shop.announcement || "New arrivals · Explore the collection"}
+      </div>
+      <header className="at-bar">
+        <button
+          className="at-hamb"
+          aria-label="Menu"
+          onClick={() => drawer.current.showModal()}
+        >
+          <Menu />
+        </button>
+        <nav>{links}</nav>
+        <a className="at-word" href={url("")}>
+          {name}
+        </a>
+        <div>
+          <button
+            aria-label="Search shop"
+            onClick={() => finder.current.showModal()}
+          >
+            <Search />
+          </button>
+          <a href={url("wishlist")} aria-label="Saved pieces">
+            <Heart />
+          </a>
+          <a href={url("account")} aria-label="My account">
+            <UserRound />
+          </a>
+          <a href={url("cart")} aria-label={"Bag " + count}>
+            <ShoppingBag />
+            <span>{count}</span>
+          </a>
+        </div>
+      </header>
+      <dialog ref={drawer}>
+        <button aria-label="Close" onClick={() => drawer.current.close()}>
+          <X />
+        </button>
+        {links}
+        <a href={url("account")}>My account</a>
+        <a href={url("wishlist")}>Saved pieces</a>
+        {collectionLinks()}
+      </dialog>
+      <dialog ref={finder}>
+        <button aria-label="Close" onClick={() => finder.current.close()}>
+          <X />
+        </button>
+        <form className="at-filters" action={url("products")}>
+          <input
+            autoFocus
+            ref={search}
+            name="q"
+            placeholder="Search the collection"
+            aria-label="Search pieces"
+          />
+          <button aria-label="Submit search">
+            <ArrowRight />
+          </button>
+        </form>
+        {collectionLinks()}
+      </dialog>
+      <main>
+        {page === "home" ? (
+          home()
+        ) : page === "product" ? (
+          detail()
+        ) : page === "cart" ? (
+          ready && bag()
+        ) : page === "account" ? (
+          <div className="nl at-shared">
+            <Account shop={shop} url={url} products={products} money={money} />
+          </div>
+        ) : ["checkout", "contact"].includes(page) ? (
+          ready && (
+            <div className="nl at-shared">
+              <Forms
+                {...{ shop, url, page, total, money, clear }}
+                cart={entries}
+              />
+            </div>
+          )
+        ) : ["products", "deals", "category", "wishlist", "brands"].includes(
+            page,
+          ) ? (
+          listing()
+        ) : (
+          info()
+        )}
+      </main>
+      <footer className="at-foot">
+        <div>
+          <div className="at-word">{name}</div>
+          <p>{a.footer || shop.tagline || shop.description}</p>
+        </div>
+        <div>
+          <small>Customer care</small>
+          {["delivery", "returns", "faq", "contact", "account"]
+            .filter(allowed)
+            .map((k) => (
+              <a key={k} href={url(k)}>
+                {labels[k]}
+              </a>
+            ))}
+        </div>
+        <div>
+          <small>Visit & connect</small>
+          {shop.phone && <a href={"tel:" + shop.phone}>{shop.phone}</a>}
+          {shop.email && <a href={"mailto:" + shop.email}>{shop.email}</a>}
+          {digits && (
+            <a href={wa("Hi " + shop.name + ", I have a question.")}>
+              WhatsApp ↗
+            </a>
+          )}
+          <p>{shop.address}</p>
+          <p>{shop.ts.contact?.hours}</p>
+          {Object.entries(shop.ts.social).map(
+            ([k, v]) =>
+              v && (
+                <a key={k} href={v}>
+                  {k} ↗
+                </a>
+              ),
+          )}
+        </div>
+        <div className="at-end">
+          <span>
+            © {new Date().getFullYear()} {shop.name}
+          </span>
+          {["privacy", "terms"].map((k) => (
+            <a key={k} href={url(k)}>
+              {labels[k]}
+            </a>
+          ))}
+          <a href="https://ceylonra.eu.cc/">
+            POS with a Built-in Website by Ceylonra
+          </a>
+        </div>
+      </footer>
+      {notice && (
+        <div className="at-toast" role="status">
+          {notice.message === "Added to cart" ? "Added to bag" : notice.message}
+          <a href={url("cart")}>View bag →</a>
+          <button aria-label="Dismiss" onClick={() => notify(null)}>
+            <X />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

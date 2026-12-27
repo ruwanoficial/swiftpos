@@ -16,7 +16,7 @@ export default async function ProductsPage({ searchParams }) {
 
   let query = supabase
     .from("products")
-    .select("id, name, sku, selling_price, stock_quantity, is_active, track_stock, categories(name), product_images(url, is_primary)")
+    .select("id, name, sku, selling_price, stock_quantity, is_active, track_stock, product_variants(shop_id,is_active,stock_quantity,selling_price), categories(name), product_images(url, is_primary)")
     .eq("shop_id", profile.shop_id)
     .order("created_at", { ascending: false });
 
@@ -110,7 +110,9 @@ export default async function ProductsPage({ searchParams }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {products.map((product) => {
+              {products.map((item) => {
+                const options=item.product_variants?.filter(v=>v.shop_id===profile.shop_id&&v.is_active)??[];
+                const product=options.length?{...item,stock_quantity:options.reduce((sum,v)=>sum+v.stock_quantity,0),selling_price:Math.min(...options.map(v=>v.selling_price))}:item;
                 const image = product.product_images?.find((i) => i.is_primary) ?? product.product_images?.[0];
                 return (
                   <tr key={product.id} className="hover:bg-gray-50 transition-colors">
@@ -137,7 +139,7 @@ export default async function ProductsPage({ searchParams }) {
                       {product.categories?.name ?? <span className="text-gray-300">—</span>}
                     </td>
                     <td className="px-4 py-3 text-right font-medium text-gray-900">
-                      {formatCurrency(product.selling_price)}
+                      {options.length>1?"From ":""}{formatCurrency(product.selling_price)}
                     </td>
                     <td className="px-4 py-3 text-right hidden sm:table-cell">
                       {product.track_stock ? (
