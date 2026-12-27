@@ -2,7 +2,7 @@
 
 [Live editor](editor.jpg) · [Desktop preview](desktop.jpg) · [Mobile preview](mobile.jpg)
 
-The previews use a fictional shop. No sample products are inserted. The four original campaign images are included in the theme. Replace them with images of your actual merchandise before advertising specific pieces.
+The previews use a fictional shop, sample promotions and illustrative testimonials. No sample products are inserted. The four original campaign images are included in the theme. Replace them with images of your actual merchandise before advertising specific pieces.
 
 ## Opening a boutique
 
@@ -12,6 +12,14 @@ The previews use a fictional shop. No sample products are inserted. The four ori
 4. To sell options, save the product with zero base stock, then open Products → Edit → Sizes, colours & options. Save each combination separately, for example Sand / M and Sand / L. Enter a price and available quantity for each. Enable stock tracking to enforce limits. Existing base stock is never automatically divided between sizes. A single product without variants uses its own stock.
 5. Add bank details and enable prices and ordering. Use a test shop to check the buyer sign-in, transfer receipt and order workflow. Cancel an unpaid test reservation to release the stock.
 6. Check your public URL, enable the storefront and save. Verify the logo, mobile menu, sizing, prices and delivery details on the shop domain.
+
+## Boutique sections
+
+Open Settings → Storefront → Atelier → Atelier design.
+
+- **Promotions & sale pieces** lets you publish two campaign banners with images, terms and destinations. Clear the heading to remove a banner. Set actual sale prices in Products. In-stock markdowns appear automatically when prices and automatic sale pieces are enabled.
+- **Testimonials & reviews** accepts customer quotes, names, items purchased and optional ratings. Only add quotes with permission. Add an HTTPS review link to invite feedback even before the first testimonial.
+- **Personal styling & designer labels** controls the WhatsApp introduction, group outfit enquiries, exchange guidance and brand strip. Brand links use your catalog and only appear for labels attached to visible pieces.
 
 ## Compatibility
 

@@ -513,7 +513,7 @@ export default function Store({
   if (ts.template === "atelier")
     return (
       <Atelier
-        {...{
+        brands={brands} {...{
           shop,
           url,
           products,

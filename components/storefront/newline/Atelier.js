@@ -18,6 +18,7 @@ import { resolveTarget } from "./catalog.mjs";
 import Account, { BuyerHelp } from "./Account";
 import Forms from "./Forms";
 import { infoPages } from "./pages";
+import { Offers, Voices, StyleDesk } from "./AtelierFeatures";
 import "./atelier.css";
 
 const labels = {
@@ -45,6 +46,7 @@ export default function Atelier({
   shop,
   url,
   products,
+  brands = [],
   categories,
   selected,
   category,
@@ -214,6 +216,7 @@ export default function Atelier({
     return (
       <>
         <CampaignRail {...{ a, shop, href }} />
+        <Offers {...{ a, products, href, url, money, catalog }} />
         <Lookbook {...{ a, href }} />
         {sections.show_categories !== false && categories.length > 0 && (
           <section className="at-wrap at-cats">
@@ -254,6 +257,7 @@ export default function Atelier({
               )}
             </section>
           )}
+        <Voices {...{ a, href }} />
         {a.showStory !== false && (
           <section className="at-story">
             {photo(story, "")}
@@ -273,6 +277,7 @@ export default function Atelier({
             </div>
           </section>
         )}
+        <StyleDesk {...{ a, href, wa, digits, brands, products, url }} />
         <Services {...{ shop, url, wa, digits }} />
       </>
     );

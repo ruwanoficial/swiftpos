@@ -45,14 +45,18 @@ function Campaign({ shopId, name, value, change }) {
   }
   return (
     <div className="space-y-2 min-w-0">
-      <img
-        className="aspect-[2/1] w-full object-cover rounded-xl"
-        src={value || "/themes/atelier/" + name + ".webp"}
-        alt={name + " preview"}
-      />
+      {(value || !name.startsWith("offer")) && (
+        <img
+          className="aspect-[2/1] w-full object-cover rounded-xl"
+          src={value || "/themes/atelier/" + name + ".webp"}
+          alt={name + " preview"}
+        />
+      )}
       <label className="block">
         {
           {
+            offer1: "First offer image",
+            offer2: "Second offer image",
             cover: "Main campaign · 2:1",
             evening: "Second campaign · 2:1",
             linen: "Portrait · 4:5",
@@ -114,6 +118,40 @@ export default function AtelierEditor({
           </option>
         ))}
       </select>
+    );
+  }
+
+  const reviews = value.reviews || [];
+  function fields(map) {
+    return Object.entries(map).map(([k, title]) => (
+      <label key={k} className="block my-3">
+        {title}
+        <input
+          type={k === "reviewLink" ? "url" : "text"}
+          placeholder={k === "reviewLink" ? "https://…" : ""}
+          className={field}
+          value={value[k] || ""}
+          onChange={(e) => change(k, e.target.value)}
+        />
+      </label>
+    ));
+  }
+  function toggle(k, label) {
+    return (
+      <label className="block my-3">
+        <input
+          type="checkbox"
+          checked={value[k] !== false}
+          onChange={(e) => change(k, e.target.checked)}
+        />{" "}
+        {label}
+      </label>
+    );
+  }
+  function updateReview(i, k, v) {
+    change(
+      "reviews",
+      reviews.map((r, j) => (j === i ? { ...r, [k]: v } : r)),
     );
   }
   function move(i, offset) {
@@ -254,6 +292,121 @@ export default function AtelierEditor({
             )}
           </div>
         ))}
+      </details>
+
+      <details>
+        <summary className="font-semibold cursor-pointer">
+          Promotions & sale pieces
+        </summary>
+        {toggle("promos", "Show promotions")}
+        {toggle("autoSale", "Include discounted pieces in stock")}
+        {fields({ offersHeading: "Section heading" })}
+        <p>
+          Give an offer a title to publish it. Clear the title to hide it.
+          Banners describe offers only. Set sale prices in Products.
+        </p>
+        {["offer1", "offer2"].map((k, i) => (
+          <fieldset className="my-5" key={k}>
+            <legend>Offer {i + 1}</legend>
+            {fields({
+              [k + "Title"]: "Headline",
+              [k + "Label"]: "Eyebrow label",
+              [k + "Text"]: "Details & terms",
+              [k + "Button"]: "Button text",
+            })}
+            {select(
+              value[k + "Link"] || "products",
+              (v) => change(k + "Link", v),
+              "Offer " + (i + 1) + " destination",
+            )}
+            <Campaign {...{ shopId, change }} name={k} value={value[k]} />
+          </fieldset>
+        ))}
+      </details>
+      <details>
+        <summary className="font-semibold cursor-pointer">
+          Testimonials & reviews
+        </summary>
+        {toggle("testimonials", "Show customer feedback")}
+        {fields({
+          reviewHeading: "Section heading",
+          reviewLink: "Review link (HTTPS)",
+          reviewButton: "Review button",
+          reviewPrompt: "Invitation before the first review",
+        })}
+        <p>
+          Only publish feedback with permission. A name and quote are required
+          for each visible review.
+        </p>
+        {reviews.map((r, i) => (
+          <fieldset key={i} className="my-4">
+            <legend>Review {i + 1}</legend>
+            {Object.entries({
+              name: "Display name",
+              piece: "Piece purchased (optional)",
+              quote: "Customer quote",
+            }).map(([k, title]) => (
+              <label key={k} className="block my-2">
+                {title}
+                <textarea
+                  rows={k === "quote" ? 3 : 1}
+                  className={field}
+                  value={r[k] || ""}
+                  onChange={(e) => updateReview(i, k, e.target.value)}
+                />
+              </label>
+            ))}
+            <select
+              aria-label="Star rating"
+              className={field + " dark:bg-slate-900"}
+              value={r.rating || ""}
+              onChange={(e) => updateReview(i, "rating", e.target.value)}
+            >
+              <option value="">No rating</option>
+              {[5, 4, 3, 2, 1].map((n) => (
+                <option key={n} value={n}>
+                  {n} / 5
+                </option>
+              ))}
+            </select>
+            <button
+              className="underline my-2"
+              type="button"
+              onClick={() =>
+                change(
+                  "reviews",
+                  reviews.filter((_, j) => j !== i),
+                )
+              }
+            >
+              Remove review
+            </button>
+          </fieldset>
+        ))}
+        <button
+          className="underline my-2"
+          type="button"
+          onClick={() => change("reviews", [...reviews, {}])}
+        >
+          Add review
+        </button>
+      </details>
+      <details>
+        <summary className="font-semibold cursor-pointer">
+          Personal styling & designer labels
+        </summary>
+        {toggle("styling", "Show styling and shopping advice")}
+        {fields({
+          styleLabel: "Section label",
+          styleTitle: "Headline",
+          styleCopy: "Styling introduction",
+          styleButton: "Enquiry button",
+          styleMessage: "WhatsApp opening message",
+          groupCopy: "Group & occasion wear",
+          exchangeCopy: "Exchange summary",
+        })}
+        {toggle("brandStrip", "Show brands linked to visible products")}
+        {fields({ brandsTitle: "Brand heading" })}
       </details>
       <div>
         <h3 className="font-semibold">Main menu</h3>
