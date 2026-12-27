@@ -475,15 +475,70 @@ export default function AtelierEditor({
           Add menu link
         </button>
       </div>
+
+      <details>
+        <summary className="font-semibold cursor-pointer">
+          Body measurement chart
+        </summary>
+        <p className="my-3">
+          Enter your own size chart in centimetres. Leave unused measurements
+          empty. This guide appears across the collection.
+        </p>
+        {(value.chart || []).map((row, i) => (
+          <fieldset className="grid grid-cols-2 gap-2 my-4" key={i}>
+            {["size", "Chest", "Waist", "Hips"].map((k) => (
+              <label key={k}>
+                {k === "size" ? "Size label" : k + " (cm)"}
+                <input
+                  className={field}
+                  type={k === "size" ? "text" : "number"}
+                  min="0"
+                  step="any"
+                  value={row[k] || ""}
+                  onChange={(e) =>
+                    change(
+                      "chart",
+                      value.chart.map((r, j) =>
+                        i === j ? { ...r, [k]: e.target.value } : r,
+                      ),
+                    )
+                  }
+                />
+              </label>
+            ))}
+            <button
+              type="button"
+              className="underline"
+              onClick={() =>
+                change(
+                  "chart",
+                  value.chart.filter((_, j) => i !== j),
+                )
+              }
+            >
+              Remove size
+            </button>
+          </fieldset>
+        ))}
+        <button
+          type="button"
+          className="underline"
+          onClick={() => change("chart", [...(value.chart || []), {}])}
+        >
+          Add size
+        </button>
+      </details>
       <details>
         <summary className="cursor-pointer font-semibold">
           Size guide, delivery and policies
         </summary>
         {Object.entries({
+          care: "Fabric and care advice",
           fit: "Size and fit on product pages",
           deliveryText: "Delivery information",
           returnsText: "Returns & exchanges",
-          faqText: "FAQs",
+          faqText:
+            "FAQs · question first, answer on the next line, blank line between questions",
           termsText: "Terms",
           privacyText: "Privacy",
         }).map(([key, label]) => (

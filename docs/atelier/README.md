@@ -21,6 +21,14 @@ Open Settings → Storefront → Atelier → Atelier design.
 - **Testimonials & reviews** accepts customer quotes, names, items purchased and optional ratings. Only add quotes with permission. Add an HTTPS review link to invite feedback even before the first testimonial.
 - **Personal styling & designer labels** controls the WhatsApp introduction, group outfit enquiries, exchange guidance and brand strip. Brand links use your catalog and only appear for labels attached to visible pieces.
 
+## Sizing and garment care
+
+In Atelier design, open Body measurement chart. Add a size label and fill in the body measurements you use in centimetres. Shoppers can switch to inches. Empty rows and unused columns stay hidden. One chart applies to the whole boutique, so leave it blank if your labels have incompatible sizing and describe individual measurements in each product description.
+
+Use Size guide, delivery and policies to set general care advice and fit instructions. For FAQs, put each question on its own line followed by the answer, with a blank line between entries.
+
+Product sharing preserves the selected option. Recent browsing history is scoped to this shop and browser tab. Shoppers can clear it from Recently viewed.
+
 ## Compatibility
 
 Atelier uses the existing storefront engine and phase 20 bank-transfer checkout. The selected design is stored in theme_settings.template and campaign settings in theme_settings.atelier. The underlying storefront_theme remains newline for compatibility with existing checkout, account and inventory checks. PC Mart remains the default. Switching designs preserves both sets of design settings and shares inventory, contact details, banking and orders.

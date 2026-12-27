@@ -19,6 +19,7 @@ import Account, { BuyerHelp } from "./Account";
 import Forms from "./Forms";
 import { infoPages } from "./pages";
 import { Offers, Voices, StyleDesk } from "./AtelierFeatures";
+import { GalleryTools, FitGuide, Recent } from "./AtelierShopping";
 import "./atelier.css";
 
 const labels = {
@@ -47,6 +48,9 @@ export default function Atelier({
   url,
   products,
   brands = [],
+  brand,
+  setBrand,
+  preview,
   categories,
   selected,
   category,
@@ -138,17 +142,18 @@ export default function Atelier({
       )
     );
   }
+
+  function displayed(p) {
+    const matching = items(p).filter(
+      (v) => (!fit || v.name === fit) && (page !== "deals" || v.old > v.price),
+    );
+    return matching.find((v) => v.max > 0) || matching[0] || choice(p);
+  }
   function grid(list) {
     return (
       <div className="at-grid">
         {list.map((p) => {
-          const v =
-              items(p).find(
-                (v) =>
-                  v.max > 0 &&
-                  (!fit || v.name === fit) &&
-                  (page !== "deals" || v.old > v.price),
-              ) || choice(p),
+          const v = displayed(p),
             path = url(
               "products/" +
                 encodeURIComponent(p.slug) +
@@ -294,6 +299,21 @@ export default function Atelier({
           (page !== "deals" || v.old > v.price),
       ),
     );
+
+    if (catalog && sort !== "Featured")
+      filtered.sort(
+        (l, r) =>
+          (displayed(l).price - displayed(r).price) *
+          (sort === "Low to high" ? 1 : -1),
+      );
+    function chooseBrand(id) {
+      setBrand(id);
+      setFit("");
+      const link = new URL(window.location.href);
+      if (id) link.searchParams.set("brand", id);
+      else link.searchParams.delete("brand");
+      window.history.replaceState(window.history.state, "", link);
+    }
     return (
       <section className="at-wrap at-band">
         <small>{shop.name} / Collection</small>
@@ -329,6 +349,21 @@ export default function Atelier({
               </option>
             ))}
           </select>
+
+          {(brand || brands.length > 1) && (
+            <select
+              aria-label="Fashion label"
+              value={brand}
+              onChange={(e) => chooseBrand(e.target.value)}
+            >
+              <option value="">All labels</option>
+              {brands.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          )}
           {!!sizes.length && (
             <select
               aria-label="Size or colour"
@@ -360,7 +395,27 @@ export default function Atelier({
               ))}
             </select>
           )}
-          <span>{filtered.length} pieces</span>
+
+          {(query || fit || brand || inStock || sort !== "Featured") && (
+            <button
+              className="at-under"
+              onClick={() => {
+                chooseBrand("");
+                setQuery("");
+                stock(false);
+                setSort("Featured");
+                const link = new URL(window.location.href);
+                link.searchParams.delete("q");
+                link.searchParams.delete("search");
+                window.history.replaceState(window.history.state, "", link);
+              }}
+            >
+              Clear filters
+            </button>
+          )}
+          <span aria-live="polite">
+            {filtered.length} {filtered.length === 1 ? "piece" : "pieces"}
+          </span>
         </div>
         {filtered.length ? (
           grid(filtered.slice(0, limit))
@@ -385,7 +440,11 @@ export default function Atelier({
     const p = selected,
       v = option;
     const related = products
-      .filter((i) => i.id !== p.id && p.category === i.category)
+      .filter((i) => i.id !== p.id && choice(i).max > 0)
+      .sort(
+        (l, r) =>
+          Number(l.category === p.category) - Number(r.category === p.category),
+      )
       .slice(0, 4);
     return (
       <div className="at-wrap at-band">
@@ -394,6 +453,7 @@ export default function Atelier({
           <div>
             <div className="at-main">
               {photo(p.images[image] || p.images[0], p.name)}
+              <GalleryTools {...{ p, image, view, option }} />
               {heart(p)}
             </div>
             {p.images.length > 1 && (
@@ -478,9 +538,15 @@ export default function Atelier({
               <summary>
                 Size & fit <ChevronDown />
               </summary>
+              <FitGuide a={a} />
+            </details>
+            <details>
+              <summary>
+                Fabric & care <ChevronDown />
+              </summary>
               <p>
-                {a.fit ||
-                  "If you’re between sizes, contact us for garment measurements before ordering."}
+                {a.care ||
+                  "Check the sewn-in label before washing, drying or ironing. Ask us about fabric composition and care instructions before ordering."}
               </p>
             </details>
             <details>
@@ -512,7 +578,13 @@ export default function Atelier({
         <h1>Shopping bag ({count})</h1>
         {entries.map(({ product: p, option: v, qty }) => (
           <div key={v.id} className="at-bagline">
-            <a href={url("products/" + encodeURIComponent(p.slug))}>
+            <a
+              href={url(
+                "products/" +
+                  encodeURIComponent(p.slug) +
+                  (p !== v ? "?option=" + encodeURIComponent(v.id) : ""),
+              )}
+            >
               {photo(p.images[0], p.name)}
             </a>
             <div>
@@ -542,6 +614,20 @@ export default function Atelier({
         ) : (
           <p>Your bag is empty.</p>
         )}
+
+        {entries.length > 0 && shop.orders && (
+          <div className="at-paynote">
+            <small>Before you check out</small>
+            <p>
+              Confirm your sizes and colours. Sign in and transfer the item
+              subtotal using your order reference. Upload the receipt for
+              verification. Pay delivery separately to the courier on arrival.
+            </p>
+            <a href={url("delivery")} className="at-under">
+              Delivery information <ArrowUpRight />
+            </a>
+          </div>
+        )}
         <a className="at-under" href={url("products")}>
           Continue shopping
         </a>
@@ -551,12 +637,46 @@ export default function Atelier({
   }
   function info() {
     const [heading, ...parts] = infoPages(shop)[page] || [];
+
+    if (page === "terms")
+      parts[3] = [
+        "Size, colour & care",
+        "Check the selected size, colour and measurements before placing your order. Screen settings can affect how colours appear. Follow the garment care label and see Returns & exchanges for help with a purchase.",
+      ];
+    if (page === "privacy") {
+      parts[0] = [
+        "Information you provide",
+        "Your order includes contact and delivery details, selected pieces, notes and a bank transfer receipt. Shop staff review the receipt to verify your payment. Hide unrelated financial information before uploading.",
+      ];
+      parts[2] = [
+        "Storage",
+        "Staff can access order records in the shop database. This browser stores your bag and saved pieces. Recently viewed pieces stay in this tab until cleared or the session ends.",
+      ];
+    }
+    if (page === "faq")
+      parts.unshift(
+        [
+          "How do I choose a size?",
+          a.fit ||
+            "Open Size & fit on a piece to check measurement guidance. Ask us for the exact measurements if you are between sizes.",
+        ],
+        [
+          "Can I exchange a piece?",
+          a.exchangeCopy ||
+            "Check our exchange terms before ordering. For an existing order, contact the boutique with the order number and the size you need.",
+        ],
+      );
     const custom =
       page === "about"
         ? shop.ts.about?.body || shop.description
         : a[page + "Text"];
     const text = custom
-      ? custom.split(/\n\s*\n/).map((t) => ["", t])
+      ? custom.split(/\n\s*\n/).map((t) => {
+          const [q, ...lines] = t.split("\n");
+          return page === "faq" && lines.length
+            ? [q, lines.join("\n")]
+            : ["", t];
+        })
       : page === "about"
         ? [
             [
@@ -586,15 +706,46 @@ export default function Atelier({
               ? shop.ts.about?.title || labels.about
               : labels[page] || heading}
           </h1>
-          {text.map(([h, p], i) => (
-            <article key={i}>
-              {h && <h3>{h.replace(/^0\d +/, "")}</h3>}
-              <p>{p}</p>
-            </article>
-          ))}
+          {text.map(([h, p], i) =>
+            page === "faq" && h ? (
+              <details className="at-question" key={i}>
+                <summary>
+                  {h}
+                  <ChevronDown />
+                </summary>
+                <p>{p}</p>
+              </details>
+            ) : (
+              <article
+                key={i}
+                className={page === "delivery" && !custom ? "at-stage" : ""}
+              >
+                {page === "delivery" && !custom && <small>Step 0{i + 1}</small>}
+                {h && <h3>{h.replace(/^0\d +/, "")}</h3>}
+                <p>{p}</p>
+              </article>
+            ),
+          )}
+
+          <nav className="at-help-nav" aria-label="Explore the boutique">
+            {["products", "account", "delivery", "returns", "faq", "contact"]
+              .filter((k) => k !== page && allowed(k))
+              .map((k) => (
+                <a className="at-under" key={k} href={url(k)}>
+                  {k === "account" ? "Track my order" : labels[k]}{" "}
+                  <ArrowUpRight />
+                </a>
+              ))}
+          </nav>
           <BuyerHelp shop={shop} />
         </div>
-        {photo((page === "about" && shop.ts.about?.image_url) || story, "")}
+        {photo(
+          (page === "about" && shop.ts.about?.image_url) ||
+            (["faq", "returns"].includes(page)
+              ? a.linen || "/themes/atelier/linen.webp"
+              : story),
+          "",
+        )}
       </section>
     );
   }
@@ -761,6 +912,10 @@ export default function Atelier({
           listing()
         ) : (
           info()
+        )}
+
+        {!preview && ["product", "home", "cart", "wishlist"].includes(page) && (
+          <Recent {...{ shop, selected, products, url }} />
         )}
       </main>
       <footer className="at-foot">
