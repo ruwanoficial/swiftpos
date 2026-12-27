@@ -1,4 +1,5 @@
 "use client";
+import { carePreview } from "./carepoint.mjs";
 import { atelierSamples } from "./atelierSamples.mjs";
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
@@ -13,9 +14,17 @@ export default function ThemePreview({ form, shop }) {
     [size, setSize] = useState(0),
     [version, reload] = useState(0);
   const frame = useRef();
+  const departments =
+    form.theme_settings.template === "carepoint"
+      ? JSON.stringify(
+          Object.keys(form.theme_settings.carepoint?.departments || {}).filter(
+            (id) => form.theme_settings.carepoint.departments[id],
+          ),
+        )
+      : null;
   useEffect(() => {
     let active = true;
-    loadPreview()
+    loadPreview(false, departments ? JSON.parse(departments) : null)
       .then((v) => {
         if (active) setData(v);
       })
@@ -25,7 +34,7 @@ export default function ThemePreview({ form, shop }) {
     return () => {
       active = false;
     };
-  }, [version]);
+  }, [version, departments]);
   useEffect(() => {
     const el = frame.current;
     const observer = new ResizeObserver(() => setSize(el.clientWidth));
@@ -146,11 +155,13 @@ export default function ThemePreview({ form, shop }) {
               preview
               shop={preview}
               page="home"
-              {...(ts.template === "atelier" &&
-              ts.atelier?.samples !== false &&
-              data.empty
-                ? atelierSamples(preview, true)
-                : data)}
+              {...(ts.template === "carepoint"
+                ? carePreview(preview, data)
+                : ts.template === "atelier" &&
+                    ts.atelier?.samples !== false &&
+                    data.empty
+                  ? atelierSamples(preview, true)
+                  : data)}
             />,
             doc.body,
           )}

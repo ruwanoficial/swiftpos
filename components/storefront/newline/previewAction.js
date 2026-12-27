@@ -1,7 +1,7 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
 import { publicCatalog } from "./server";
-export async function loadPreview(all = false) {
+export async function loadPreview(all = false, departments = null) {
   const db = await createClient();
   const {
     data: { user },
@@ -19,12 +19,16 @@ export async function loadPreview(all = false) {
     storefront_show_prices: true,
     checkSamples: !all,
   });
+  const selected = Array.isArray(departments) ? new Set(departments) : null;
+  const visible = selected
+    ? list.filter((p) => selected.has(p.category))
+    : list;
   return {
     empty,
     categories: cats,
     products: all
       ? list.map(({ id, name, category }) => ({ id, name, category }))
-      : list.slice(0, 80),
+      : visible.slice(0, 80),
     brands,
   };
 }

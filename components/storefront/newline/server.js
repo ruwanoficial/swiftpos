@@ -1,3 +1,4 @@
+import {careSamples,careRange} from "./carepoint.mjs"
 import {atelierSamples} from "./atelierSamples.mjs";
 import {displaySettings} from "./designs.mjs"
 import { baseUrl } from "./shopUrl";
@@ -74,6 +75,9 @@ export async function newlinePage(params, page) {
   const shop = await storefrontShop(params.slug);
   if (shop?.storefront_theme !== "newline") return null;
   const ts=displaySettings(shop.theme_settings,true);
+  const care=ts.template==="carepoint";
+  if(care&&page==="deals"&&(ts.carepoint.offers===false||shop.storefront_show_prices===false))notFound();
+  if(care&&["account","checkout","delivery","repairs","business","cart"].includes(page))notFound();
   const fresh=ts.template==="freshmart";
   if(fresh&&(["checkout","delivery","repairs","business"].includes(page)||(page==="account"&&!ts.freshmart.pickup)))notFound();
   ts.social = Object.fromEntries(
@@ -91,7 +95,7 @@ export async function newlinePage(params, page) {
 
   const inventory=await publicCatalog(shop)
  const {prices,expiredTrial,subscription}=inventory
- const demo=ts.template==="atelier"&&ts.atelier?.samples!==false&&inventory.empty&&["home","products","product","category","deals","brands"].includes(page)?atelierSamples({ts,prices}):null
+ const demo=care&&inventory.empty&&ts.carepoint.samples!==false&&["home","products","category","product","deals","brands"].includes(page)?careSamples({ts,prices}):ts.template==="atelier"&&ts.atelier?.samples!==false&&inventory.empty&&["home","products","product","category","deals","brands"].includes(page)?atelierSamples({ts,prices}):null
  const list=demo?.products??inventory.list,cats=demo?.categories??inventory.cats,brands=demo?.brands??inventory.brands
   const current =
     page === "product"
@@ -134,7 +138,7 @@ export async function newlinePage(params, page) {
     ts,
     description: shop.description,
     tagline: shop.storefront_tagline,
-    announcement: shop.storefront_announcement || (fresh||ts.template==="atelier"?"":shop.storefront_banner_text),
+    announcement: shop.storefront_announcement || (care||fresh||ts.template==="atelier"?"":shop.storefront_banner_text),
     color: shop.storefront_primary_color,
     accent: shop.storefront_accent_color,
     phone: contact.phone || shop.phone || shop.whatsapp,
@@ -151,7 +155,7 @@ export async function newlinePage(params, page) {
     currency: shop.currency || "LKR",
     prices,
     orders:
-      !fresh && !subscription.error &&
+      !care && !fresh && !subscription.error &&
       !expiredTrial &&
       prices &&
       !!shop.storefront_allow_orders,
@@ -268,7 +272,8 @@ export const publicCatalog = cache(async (shop) => {
       };
     });
   // Hidden inventory still belongs to an established shop.
- const empty=(shop.theme_settings?.template==="atelier"||shop.checkSamples===true)&&!products.length && (await db.from("products").select("id",{head:true,count:"exact"}).eq("shop_id",shop.id)).count===0
+ const empty=(["atelier","carepoint"].includes(shop.theme_settings?.template)||shop.checkSamples===true)&&!products.length && (await db.from("products").select("id",{head:true,count:"exact"}).eq("shop_id",shop.id)).count===0
+  if(shop.theme_settings?.template==="carepoint"){const range=careRange(shop.theme_settings.carepoint,cats,list,brands);return {prices,cats:range.categories,list:range.products,brands:range.brands,expiredTrial,subscription,empty}}
   return { prices, cats, list, brands, expiredTrial, subscription, empty };
 });
 

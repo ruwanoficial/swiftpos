@@ -1,6 +1,21 @@
 "use client";
 import { useState } from "react";
+const pharmacy = [
+  ["Droplets", "Skin care", "skin|face|moisturi"],
+  ["Smile", "Oral care", "dental|oral|tooth"],
+  ["BriefcaseMedical", "First aid", "first aid|dressings"],
+  ["Glasses", "Eye care", "vision|glasses|eye"],
+  ["Bubbles", "Hair care", "shampoo|hair"],
+  ["Thermometer", "Devices", "device|thermometer"],
+  ["HeartPulse", "Wellness", "wellness|health"],
+  ["HandHeart", "Family care", "family"],
+  ["Flower2", "Beauty care", "cosmetics"],
+  ["Bandage", "Bandages", "bandage"],
+  ["Accessibility", "Mobility", "mobility"],
+  ["Stethoscope", "Equipment", "equipment"],
+];
 const choices = [
+  ...pharmacy,
   ["Apple", "Fruit", "fruit|apple|banana|mango"],
   ["Carrot", "Vegetables", "veg|carrot|produce"],
   ["Milk", "Dairy", "dairy|milk|cheese|yog"],
@@ -36,10 +51,19 @@ const choices = [
 ].map(([key, label, pattern]) => ({
   label,
   match: new RegExp(pattern, "i"),
-  src: "/themes/freshmart/departments/" + key + ".svg",
+  src:
+    (pharmacy.some(([name]) => key === name)
+      ? "/themes/carepoint/"
+      : "/themes/freshmart/departments/") +
+    key +
+    ".svg",
 }));
-export function departmentIcon(name) {
-  return (choices.find((x) => x.match.test(name)) || choices.at(-1)).src;
+export function departmentIcon(name, fallback) {
+  return (
+    choices.find((x) => x.match.test(name))?.src ||
+    fallback ||
+    choices.at(-1).src
+  );
 }
 export default function DepartmentIcon({ name, value, onChange }) {
   const [q, search] = useState("");
@@ -61,8 +85,8 @@ export default function DepartmentIcon({ name, value, onChange }) {
         {selected?.label || (value ? "Custom image" : "Automatic")}
       </summary>
       <p className="my-2 text-xs">
-        FreshMart suggests icons by name. Selecting an icon replaces the
-        category image when saved.
+        FreshMart and CarePoint suggest icons by name. Selecting an icon
+        replaces the category image when saved.
       </p>
       <input
         type="search"

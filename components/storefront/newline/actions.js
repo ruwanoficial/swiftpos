@@ -60,6 +60,7 @@ export async function submit(shopId, kind, body) {
       .select("theme_settings")
       .eq("id", shopId)
       .single();
+    if (["freshmart","carepoint"].includes(config?.theme_settings?.template)) return {error:"Online checkout is unavailable for this store."};
     const bank = config?.theme_settings?.newline;
     if (
       ![bank?.bankName, bank?.accountName, bank?.accountNumber].every((v) =>

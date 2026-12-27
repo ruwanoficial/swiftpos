@@ -120,7 +120,7 @@ function rewriteToStorefront(request, shopSlug, host) {
 export async function proxy(request) {
   const { nextUrl } = request;
   const pathname = nextUrl.pathname;
-  if (pathname.startsWith("/themes/newline/") || pathname.startsWith("/themes/atelier/") || pathname.startsWith("/themes/freshmart/")) return NextResponse.next();
+  if (pathname.startsWith("/themes/carepoint/") || pathname.startsWith("/themes/newline/") || pathname.startsWith("/themes/atelier/") || pathname.startsWith("/themes/freshmart/")) return NextResponse.next();
   const host = normalizeHost(
     request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
   );

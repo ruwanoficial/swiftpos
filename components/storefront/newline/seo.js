@@ -26,6 +26,7 @@ export const pages = {
   checkout: ["Checkout"],
 };
 export function visible(shop, k) {
+  if(shop.theme_settings?.template==="carepoint")return (k!=="deals"||shop.theme_settings.carepoint?.offers!==false&&shop.storefront_show_prices!==false)&&!["account","repairs","business","delivery","checkout","cart"].includes(k)&&shop.theme_settings?.[k]?.enabled!==false;
   if(shop.theme_settings?.template==="freshmart")return !["repairs","business","delivery","checkout","cart"].includes(k)&&shop.theme_settings?.[k]?.enabled!==false;
   if(shop.theme_settings?.template==="atelier")return !["repairs","business","brands"].includes(k)&&shop.theme_settings?.[k]?.enabled!==false;
   return (
@@ -51,6 +52,7 @@ export async function shopMetadata(params, kind) {
   const info={faq:["Common questions","Plan your supermarket visit"],returns:["In-store returns","Learn about in-store returns"],wishlist:["Shopping list"],account:["Store pickup"]}
   if(Object.hasOwn(info,key))[label,summary]=info[key]
   }
+  if(shop.theme_settings?.template==="carepoint"){const labels={products:["Pharmacy catalogue","Browse personal care products"],returns:["Returns","Read the in-store returns policy"],faq:["FAQs","Plan your pharmacy visit"],wishlist:["My list"]};if(Object.hasOwn(labels,key))[label,summary]=labels[key]}
   let description = summary ? summary + " at " + shop.name + "." : "";
   let image = shop.og_image_url || shop.logo_url;
   if (key === "category" || key === "product") {

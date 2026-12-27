@@ -42,6 +42,7 @@ import Forms from "./Forms";
 import Account, { BuyerHelp } from "./Account";
 import "./theme.css";
 import "./store.css";
+import CarePoint from "./CarePoint";
 import FreshMart from "./FreshMart";
 import Atelier from "./Atelier";
 import {
@@ -511,6 +512,7 @@ export default function Store({
   const digits = shop.whatsapp
     ?.replace(/\D/g, "")
     .replace(/^0(?=\d{9}$)/, "94");
+  if(ts.template==="carepoint")return <CarePoint SocialIcon={SocialIcon} {...{shop,url,page,products,categories,brands,currentId,money,preview}}/>;
   if(ts.template==="freshmart")return <FreshMart SocialIcon={SocialIcon} {...{shop,url,page,products,categories,brands,currentId,money,preview}}/>;
   if (ts.template === "atelier")
     return (

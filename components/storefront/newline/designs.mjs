@@ -1,6 +1,8 @@
 // Keep one active set of database fields for the public storefront and SEO.
 // Only creative fields are copied. Never duplicate bank, domain or customer data.
+const inStore = (id) => ["freshmart", "carepoint"].includes(id);
 export function designId(settings) {
+  if (settings?.template === "carepoint") return "carepoint";
   if (settings?.template === "freshmart") return "freshmart";
   return settings?.template === "atelier" ? "atelier" : "newline";
 }
@@ -11,7 +13,7 @@ export function switchDesign(form, next) {
     return {
       ...form,
       storefront_theme: "newline",
-      ...(next === "freshmart" ? { storefront_allow_orders: false } : {}),
+      ...(inStore(next) ? { storefront_allow_orders: false } : {}),
     };
   const fields = [
     "seo_title",
@@ -40,18 +42,20 @@ export function switchDesign(form, next) {
   return {
     ...form,
     ...copy,
-    storefront_allow_orders:
-      next === "freshmart"
-        ? false
-        : old === "freshmart"
-          ? !!ts.previousOrders
-          : form.storefront_allow_orders,
+    storefront_allow_orders: inStore(next)
+      ? false
+      : inStore(old)
+        ? !!ts.previousOrders
+        : form.storefront_allow_orders,
     storefront_theme: "newline",
     theme_settings: {
       ...ts,
       template: next,
-      previousOrders:
-        next === "freshmart" ? !!form.storefront_allow_orders : undefined,
+      previousOrders: inStore(next)
+        ? inStore(old)
+          ? ts.previousOrders
+          : !!form.storefront_allow_orders
+        : undefined,
       designs,
       about: saved?.about || {
         enabled: true,
@@ -74,8 +78,21 @@ export function switchDesign(form, next) {
   };
 }
 export function displaySettings(source, bank = false) {
-  const { designs, previousOrders, freshmart, atelier, newline, ...common } =
-    source || {};
+  const {
+    designs,
+    previousOrders,
+    carepoint,
+    freshmart,
+    atelier,
+    newline,
+    ...common
+  } = source || {};
+  if (designId(source) === "carepoint")
+    return {
+      ...common,
+      carepoint: carepoint || {},
+      newline: { business: false, repairs: false },
+    };
   if (designId(source) === "freshmart")
     return {
       ...common,
