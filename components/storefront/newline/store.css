@@ -169,6 +169,14 @@
 .nl .contacts span {white-space:pre-line}
 @media(max-width:820px){.nl .visit{grid-template-columns:minmax(0,1fr)}}
 
+.nl footer .legal { flex-wrap: wrap; padding-right: 66px; }
+.nl .legal .creator-credit { color: #b6c6d9; line-height: 1.7; }
+.nl .legal .creator-credit a { color: var(--blue); white-space: nowrap; }
+.nl .creator-credit a:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 850px) {
+  .nl .legal .creator-credit { width: 100%; font-size: 12px; }
+}
+
 /* The timer belongs to the active slide and stops when rotation is paused. */
 .nl .utility {
   background: radial-gradient(ellipse 58% 165% at 50% 0%,color-mix(in srgb,var(--blue) 24%,#071524),transparent),#081522;

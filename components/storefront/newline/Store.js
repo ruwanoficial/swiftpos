@@ -908,6 +908,10 @@ export default function Store({
             © {new Date().getFullYear()} {shop.name}
           </span>
           {links(["terms", "privacy"])}
+          <b className="creator-credit">
+            POS with a Built-in Website by{" "}
+            <a href="https://ceylonra.eu.cc/" target="_blank" rel="noopener noreferrer">Ceylonra</a>
+          </b>
         </div>
       </footer>
       {digits && page !== "checkout" && (
