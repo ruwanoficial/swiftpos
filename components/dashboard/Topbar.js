@@ -1,5 +1,5 @@
 "use client";
-import { TriangleAlert as UiTriangleAlert, ShoppingBag as UiShoppingBag, CreditCard as UiCreditCard, Info as UiInfo, Bell as UiBell } from "lucide-react";
+import { Menu, TriangleAlert as UiTriangleAlert, ShoppingBag as UiShoppingBag, CreditCard as UiCreditCard, Info as UiInfo, Bell as UiBell } from "lucide-react";
 
 
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -78,7 +78,7 @@ function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-12 z-30 w-80 bg-white dark:bg-[#1C1C1E] rounded-2xl shadow-2xl border border-gray-200 dark:border-white/10 overflow-hidden">
+        <div className="fixed top-16 right-2 sm:absolute sm:right-0 sm:top-12 z-30 w-80 max-w-[95vw] bg-white dark:bg-[#1C1C1E] rounded-2xl shadow-2xl border border-gray-200 dark:border-white/10 overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-white/10">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-sm text-gray-900 dark:text-white">Notifications</span>
@@ -188,18 +188,18 @@ export default function Topbar({ user, subscription }) {
         </div>
       )}
 
-      <div className="h-14 flex items-center justify-between px-6">
-        {/* Left: quick action */}
+      <div className="h-14 flex items-center justify-between px-2 sm:px-6">
+        <div className="flex items-center gap-2"><button className="lg:hidden p-2" aria-label="Open navigation" onClick={()=>document.getElementById("dashboard-menu")?.showModal()}><Menu size={20}/></button>
         <Link href="/pos"
           className="flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
           </svg>
           Open POS
-        </Link>
+        </Link></div>
 
         {/* Right */}
-        <div className="flex items-center gap-3 relative">
+        <div className="flex items-center gap-1 sm:gap-3 relative">
           {/* Notification Bell */}
           <NotificationBell />
 

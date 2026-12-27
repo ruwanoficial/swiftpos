@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, ShoppingCart, Package, Tag, Warehouse,
+  X, LayoutDashboard, ShoppingCart, Package, Tag, Warehouse,
   Receipt, FileText, FileBadge, Users, BarChart2,
   Globe, UserCheck, Settings, CreditCard, Clock, Store, Truck,
   Award, ScanLine, ClipboardList, Percent, Ticket, Star,
@@ -79,7 +79,7 @@ export default function Sidebar({ shop, subscription, isSuperAdmin = false }) {
   const daysLeft = trialEnds ? Math.max(0, Math.ceil((trialEnds - new Date()) / (1000 * 60 * 60 * 24))) : 0;
   const isExpired = isOnTrial && daysLeft === 0;
 
-  return (
+  const navigation = (
     <aside className="flex flex-col h-full w-60 shrink-0 bg-white dark:bg-[#111113] border-r border-gray-200 dark:border-white/8">
       {/* Shop name */}
       <div className="h-14 flex items-center px-4 border-b border-gray-100 dark:border-white/8 shrink-0 gap-3">
@@ -157,4 +157,12 @@ export default function Sidebar({ shop, subscription, isSuperAdmin = false }) {
       </div>
     </aside>
   );
+  return <>
+    <div className="hidden lg:block h-full shrink-0">{navigation}</div>
+    <dialog id="dashboard-menu" aria-label="Dashboard navigation" className="m-0 h-dvh max-h-dvh p-0 backdrop:bg-black/50"
+      onClick={e=>{if(e.target===e.currentTarget||e.target.closest("a"))e.currentTarget.close()}}>
+      <button aria-label="Close navigation" className="absolute top-2 right-2 bg-white dark:bg-zinc-900 dark:text-white rounded-lg p-2" onClick={e=>e.currentTarget.closest("dialog").close()}><X size={18}/></button>
+      {navigation}
+    </dialog>
+  </>
 }

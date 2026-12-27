@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
-import { OnlineInbox } from "@/components/storefront/newline/Editor";
-import Link from "next/link";
+import { OnlineInbox } from "./Inbox";
+
 export const metadata = { title: "Online Orders" };
 export default async function OnlineOrders({ searchParams }) {
   const db = await createClient();
@@ -24,50 +24,74 @@ export default async function OnlineOrders({ searchParams }) {
   const params = await searchParams;
   const page = Math.max(1, parseInt(params.page, 10) || 1);
   const start = (page - 1) * 30;
-  const [orders, enquiries] = await Promise.all(
-    ["storefront_orders", "storefront_enquiries"].map((table) =>
+  const filters = {
+    all: (q) => q,
+    review: (q) =>
+      q.eq("status", "pending").not("slip_received_at", "is", null),
+    unpaid: (q) => q.eq("status", "pending").is("slip_received_at", null),
+    confirmed: (q) => q.eq("status", "confirmed"),
+    preparing: (q) => q.eq("status", "preparing"),
+    packing: (q) => q.in("status", ["confirmed", "preparing"]),
+    ready: (q) => q.eq("status", "ready"),
+    shipped: (q) => q.eq("status", "shipped"),
+    delivered: (q) => q.eq("status", "delivered"),
+    cancelled: (q) => q.eq("status", "cancelled"),
+    enquiries: (q) => q,
+  };
+  const tab = Object.hasOwn(filters, params.tab) ? String(params.tab) : "all";
+  const questions = tab === "enquiries";
+  const term = String(params.q || "")
+    .trim()
+    .slice(0, 80);
+  const query = term.replace(/[^\p{L}\p{N} +@.-]/gu, "").trim();
+  const base = (key, head = false) =>
+    filters[key](
       db
-        .from(table)
-        .select("*", { count: "exact" })
-        .eq("shop_id", id)
-        .order("created_at", { ascending: false })
-        .order("id")
-        .range(start, start + 29),
-    ),
-  );
-  if (orders.error || enquiries.error)
+        .from(
+          key === "enquiries" ? "storefront_enquiries" : "storefront_orders",
+        )
+        .select(head ? "id" : "*", { count: "exact", head })
+        .eq("shop_id", id),
+    );
+  let rows = base(tab);
+  if (query) {
+    const fields = questions
+      ? ["name", "phone", "company"]
+      : [
+          "order_number",
+          "customer_name",
+          "customer_phone",
+          "customer_email",
+          "tracking_number",
+        ];
+    rows = rows.or(
+      fields.map((field) => field + '.ilike."*' + query + '*"').join(","),
+    );
+  } else if (term) rows = rows.limit(0).is("id", null);
+  const [result, ...metrics] = await Promise.all([
+    rows
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(start, start + 29),
+    ...["review", "packing", "ready", "shipped"].map((k) => base(k, true)),
+  ]);
+  if (result.error)
     return (
       <p role="alert" className="p-6">
-        Could not load online orders. Check storefront setup and refresh.
+        Unable to load this list. Check storefront setup and refresh.
       </p>
     );
   return (
-    <main className="mx-auto max-w-5xl p-4 md:p-8 space-y-5">
-      <header className="flex flex-wrap justify-between gap-3 items-center">
-        <h1 className="text-2xl font-bold">Online Orders</h1>
-        <Link
-          className="text-violet-600 dark:text-violet-300"
-          href="/settings?tab=storefront"
-        >
-          Storefront settings
-        </Link>
-      </header>
-      <p className="text-sm">
-        Check the transfer in your bank before confirming. Collect only the
-        product total. The buyer pays the courier separately.
-      </p>
-      <OnlineInbox
-        key={page}
-        orders={orders.data}
-        enquiries={enquiries.data}
-        shop={{ id, currency: profile.shops?.currency || "LKR" }}
-      />
-      <nav className="flex gap-6">
-        {page > 1 && <Link href={"?page=" + (page - 1)}>Previous</Link>}
-        {Math.max(orders.count, enquiries.count) > start + 30 && (
-          <Link href={"?page=" + (page + 1)}>Next</Link>
-        )}
-      </nav>
-    </main>
+    <OnlineInbox
+      key={JSON.stringify([page, tab, term])}
+      orders={questions ? [] : result.data}
+      enquiries={questions ? result.data : []}
+      shop={{ id, currency: profile.shops?.currency || "LKR" }}
+      tab={tab}
+      term={term}
+      page={page}
+      count={result.count ?? result.data.length}
+      metrics={metrics.map((m) => m.count)}
+    />
   );
 }

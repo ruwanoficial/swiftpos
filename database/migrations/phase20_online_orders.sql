@@ -1,5 +1,8 @@
 -- Apply after phases 9, 14 and 15. Only new PC Mart purchases change.
 begin;
+-- Repair legacy tables before rewriting notification links or reviewing receipts.
+alter table public.notifications add column if not exists updated_at timestamptz default now();
+alter table public.storefront_orders add column if not exists updated_at timestamptz default now();
 alter table public.storefront_orders add column if not exists slip_received_at timestamptz;
 create table if not exists public.storefront_payment_slips(
  order_id uuid primary key references public.storefront_orders(id) on delete cascade,

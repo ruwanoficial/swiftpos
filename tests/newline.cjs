@@ -175,9 +175,18 @@ async function test() {
     `update shops set storefront_allow_orders=true,theme_settings='{"newline":{"prepay":true}}'`,
   );
   await db.exec("alter table users add column is_active boolean default true, add column role text;create table notifications(shop_id uuid,type text,title text,body text,link text);update shops set theme_settings='{}'")
+  await db.exec(`
+    create function update_updated_at_column() returns trigger language plpgsql as $$
+    begin new.updated_at=now(); return new; end $$;
+    create trigger legacy_timestamp before update on notifications
+      for each row execute function update_updated_at_column();
+    insert into notifications(type,link) values('storefront_order','/dashboard/storefront-admin');
+  `)
   const online=read("migrations/phase20_online_orders.sql")
   await db.exec(online)
   await db.exec(online)
+  assert.equal(await value("select count(*)::int from notifications where updated_at is not null and link='/online-orders'"),1)
+  await db.exec("delete from notifications where shop_id is null")
   const transferId = id(),
     buyer = id();
   const orderItems = [{ ...line, variant, price: 125, qty: 1 }];

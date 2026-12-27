@@ -181,7 +181,7 @@ export async function newlinePage(params, page) {
           await db
             .from("storefront_orders")
             .select(
-              "order_number,customer_address,slip_received_at,status,items,subtotal,total,payment_status,tracking_number",
+              "order_number,created_at,customer_name,customer_phone,customer_address,slip_received_at,status,items,subtotal,total,payment_status,tracking_number",
             )
             .eq("shop_id", shop.id)
             .eq("buyer_id", user.id)

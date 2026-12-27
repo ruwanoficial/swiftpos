@@ -223,3 +223,48 @@
 .nl .order-progress .reached{border-color:currentColor;color:#69d2ff}
 .nl .order-progress [aria-current]{font-weight:700}
 @media(max-width:630px){.nl .order-progress{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px;font-size:11px}}
+
+.nl .buyer-area,.nl .buyer-login{width:min(100%,1040px);margin:32px auto 64px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.nl .buyer-login{max-width:520px}
+.nl .buyer-order{scroll-margin-top:120px;background:linear-gradient(145deg,#121e2e,#0c121e 58%);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,36px);box-shadow:0 14px 42px #0002}
+.nl .buyer-heading,.nl .buyer-help,.nl .buyer-actions,.nl .buyer-total,.nl .buyer-badge,.nl .buyer-order h3,.nl .buyer-tracking{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.nl .buyer-heading,.nl .buyer-help,.nl .buyer-total{justify-content:space-between}
+.nl .buyer-heading :is(h1,h2),.nl .buyer-order h3,.nl .buyer-login h1{margin:0;letter-spacing:-.025em}
+.nl .buyer-heading h2{font-size:22px}
+.nl .buyer-area p,.nl .buyer-help p,.nl .buyer-login p,.nl .buyer-order small{color:var(--dim);font-weight:400;line-height:1.6;margin:6px 0 0}
+.nl .buyer-order small{display:block;font-size:13px}
+.nl .buyer-badge,.nl .buyer-actions>*{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#60caff13;color:var(--blue);padding:9px 14px;border-radius:12px;font-size:14px}
+.nl .buyer-badge{border-radius:30px}
+.nl .buyer-badge:is(.review,.pending){background:#ffb94315;color:#ffce78}
+.nl .buyer-badge:is(.confirmed,.delivered),.nl .buyer-actions a[target]{color:#70edbc;background:#38da9814}
+.nl .buyer-actions>*{min-height:44px;border:1px solid currentColor;cursor:pointer;text-decoration:none}
+.nl .buyer-actions>*:hover{background:#ffffff19}
+.nl .buyer-actions svg,.nl .buyer-badge svg,.nl .buyer-order h3 svg,.nl .buyer-tracking svg{width:18px;height:18px}
+.nl .buyer-order h3{font-size:17px;margin-bottom:14px}
+.nl .buyer-order h3 svg,.nl .buyer-login form>svg,.nl .buyer-total b{color:var(--blue)}
+.nl .buyer-grid,.nl .buyer-order .transfer{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;border-top:1px solid var(--line);padding:24px 0}
+.nl .buyer-line{display:grid;align-items:center;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;margin:12px 0}
+.nl .buyer-line img,.nl .buyer-line>svg{width:48px;height:48px;object-fit:contain;background:#ffffff0a;border-radius:10px;padding:4px}
+.nl .buyer-line>svg{padding:12px;color:var(--dim)}
+.nl .buyer-total{border-top:1px solid var(--line);padding-top:14px;font-size:17px}
+.nl .buyer-tracking{margin-top:16px;color:var(--blue);user-select:all}
+.nl .buyer-order .transfer{padding:20px;background:#060e19;border:1px solid var(--line);border-radius:16px}
+.nl .buyer-order .transfer>*{min-width:0;margin:0;align-content:start}
+.nl .buyer-order .transfer dl{grid-template-columns:auto minmax(0,1fr);margin:16px 0}
+.nl .buyer-order dd{margin:0}
+.nl .buyer-order .transfer h3{margin:0}
+.nl .buyer-order input[type=file]{min-width:0;width:100%;padding:14px 8px;border:1px dashed #54718c;cursor:pointer;font-size:13px}
+.nl .buyer-order [role=alert]{color:#ff998e}
+.nl .buyer-help{padding:20px 0 0;margin-top:24px;border-top:1px solid var(--line);font-size:14px}
+.nl .buyer-help strong{font-size:16px}
+.nl .buyer-login .buyer-help{margin-top:0;padding:0;border:0}
+.nl .buyer-login form{display:grid;gap:18px}
+.nl .buyer-help .buyer-actions{gap:10px}
+@media(max-width:760px){
+.nl .buyer-grid,.nl .buyer-order .transfer{grid-template-columns:minmax(0,1fr);gap:24px}
+.nl .buyer-order .transfer{padding:14px}
+.nl .buyer-help .buyer-actions,.nl .buyer-help .buyer-actions a{width:100%}
+.nl .buyer-line{font-size:14px;gap:8px}
+.nl .buyer-order .transfer dl{font-size:13px;gap:8px}
+.nl .buyer-line b{grid-column:2/-1}
+}

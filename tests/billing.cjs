@@ -34,7 +34,17 @@ async function run() {
     "insert into subscriptions(shop_id,trial_ends_at,created_at) values($1,now()-interval '12 days',now()-interval '15 days')",
     [legacy],
   );
+  await db.exec(`
+    alter table subscriptions drop column updated_at;
+    create function update_updated_at_column() returns trigger language plpgsql as $$
+    begin new.updated_at=now(); return new; end $$;
+    create trigger legacy_timestamp before update on subscriptions
+      for each row execute function update_updated_at_column();
+    with merchant as (insert into shops values(gen_random_uuid()) returning id)
+    insert into subscriptions(shop_id,plan,monthly_price) select id,'starter',1000 from merchant;
+  `);
   await db.exec(lifecycle);
+  assert.equal((await db.query("select monthly_price=1490 and updated_at is not null as repaired from subscriptions where plan='starter'")).rows[0].repaired,true);
   await db.exec(lifecycle);
   const cleanup = async () =>
     (await db.query("select cleanup_expired_trials() n")).rows[0].n;

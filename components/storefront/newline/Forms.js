@@ -1,4 +1,4 @@
-import Account, { Transfer } from "./Account";
+import Account, { BuyerOrder, BuyerHelp } from "./Account";
 import { useRef, useState } from "react";
 import { Banknote, ArrowRight, CheckCircle2 } from "lucide-react";
 import { submit } from "./actions";
@@ -33,7 +33,7 @@ export default function Forms({ shop, url, page, cart, total, clear, money }) {
     try {
       const result = await submit(shop.id, page, body);
       if (result.error) return warn(result.error);
-      done({ number: result.number, total });
+      done({ number: result.number, total, cart, body });
       if (checkout) clear();
     } catch {
       warn(
@@ -43,26 +43,57 @@ export default function Forms({ shop, url, page, cart, total, clear, money }) {
       wait(false);
     }
   }
+  if (receipt && checkout) {
+    const { number, total, cart, body } = receipt;
+    const order = {
+      order_number: number,
+      total,
+      status: "pending",
+      payment_status: "pending",
+      customer_name: body.name,
+      customer_phone: body.phone,
+      customer_address: [body.address, body.city, body.postal]
+        .filter(Boolean)
+        .join(", "),
+      items: cart.map(({ product, option, qty }) => ({
+        product_id: product.id,
+        product_name: product.name,
+        variant_name: option === product ? null : option.name,
+        quantity: qty,
+        unit_price: option.price,
+        total: qty * option.price,
+      })),
+    };
+    return (
+      <section className="buyer-area">
+        <div className="buyer-heading">
+          <h1>Order received</h1>
+          <a
+            className="link"
+            href={url("account") + "#order-" + encodeURIComponent(number)}
+          >
+            Track my order <ArrowRight />
+          </a>
+        </div>
+        <BuyerOrder
+          shop={shop}
+          order={order}
+          products={cart.map((i) => i.product)}
+          money={money}
+        />
+        <a className="link" href={url("")}>
+          Back to store <ArrowRight />
+        </a>
+      </section>
+    );
+  }
   if (receipt)
     return (
       <section className="panel summary" role="status">
         <CheckCircle2 />
         <h1>{checkout ? "Order received" : "Message received"}</h1>
         <strong>Reference #{receipt.number}</strong>
-        {checkout ? (
-          <>
-            <Transfer
-              shop={shop}
-              reference={receipt.number}
-              amount={money(receipt.total)}
-            />
-            <a className="link" href={url("account")}>
-              Track my order
-            </a>
-          </>
-        ) : (
-          <p>We’ll contact you during shop hours.</p>
-        )}
+        <p>We’ll contact you during shop hours.</p>
         <a href={url("")} className="link">
           Back to store <ArrowRight />
         </a>
@@ -258,7 +289,7 @@ export default function Forms({ shop, url, page, cart, total, clear, money }) {
                 order number, then upload the receipt. Pay delivery charges
                 directly to the courier on arrival.
               </p>
-              <Details shop={shop} compact />
+              <BuyerHelp shop={shop} />
               <label className="agree">
                 <input type="checkbox" required name="agreed" />
                 <span>

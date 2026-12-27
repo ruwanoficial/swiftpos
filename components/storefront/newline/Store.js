@@ -39,7 +39,7 @@ import {
   Info,
 } from "./content";
 import Forms from "./Forms";
-import Account from "./Account";
+import Account, { BuyerHelp } from "./Account";
 import "./theme.css";
 import "./store.css";
 import {
@@ -800,6 +800,7 @@ export default function Store({
                     </a>
                   )}
                   <a href={url("products")}>Continue shopping</a>
+                  <BuyerHelp shop={shop} />
                 </aside>
               </div>
             ) : (
@@ -807,7 +808,7 @@ export default function Store({
             )}
           </>
         ) : page === "account" ? (
-          <Account {...props} money={money} />
+          <Account products={products} {...props} money={money} />
         ) : ["checkout", "contact", "business", "repairs"].includes(page) ? (
           ready && (
             <Forms
@@ -897,14 +898,7 @@ export default function Store({
           </div>
           <div>
             <strong>Customer care</strong>
-            {links([
-              "delivery",
-              "returns",
-              "repairs",
-              "faq",
-              "about",
-              "contact",
-            ])}
+            {links(["delivery", "returns", "faq", "contact"])}
           </div>
           <div>
             <strong>Contact us</strong>

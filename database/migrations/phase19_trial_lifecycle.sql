@@ -2,6 +2,8 @@
 -- Only trial subscriptions created after installation enter automatic cleanup.
 begin;
 alter table public.subscriptions
+  -- Older installations can have the timestamp trigger without its column.
+  add column if not exists updated_at timestamptz default now(),
   alter column trial_ends_at set default now() + interval '72 hours',
   add column if not exists trial_delete_at timestamptz;
 
