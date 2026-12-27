@@ -30,7 +30,7 @@ export default function UpdatePassword() {
   }
   return (
     <form
-      className="space-y-5 text-slate-900 dark:text-white"
+      className="space-y-5 text-slate-900"
       onSubmit={submit}
     >
       <h1 className="text-2xl font-bold">Set a new password</h1>
@@ -55,7 +55,7 @@ export default function UpdatePassword() {
       )}
       <button
         disabled={busy}
-        className="w-full rounded-xl bg-violet-600 p-3 font-semibold text-white"
+        className="w-full rounded-xl bg-blue-600 p-3 font-semibold text-white"
       >
         {busy ? "Saving…" : "Save and continue"}
       </button>

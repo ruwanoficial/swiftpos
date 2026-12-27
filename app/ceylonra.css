@@ -1,0 +1,818 @@
+.ceylonra {
+  --ink: #102246;
+  --blue: #193fb9;
+  --paper: #fbfaf3;
+  --orange: #ee5e22;
+  --rule: #1729562a;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    16px/1.5 var(--font-outfit),
+    sans-serif;
+  min-height: 100vh;
+}
+.ceylonra .cr-wrap {
+  width: min(89%, 1330px);
+  margin: auto;
+}
+.ceylonra :is(button, summary) {
+  cursor: pointer;
+}
+.ceylonra :is(button, a, summary):focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 4px;
+}
+.ceylonra summary {
+  list-style: none;
+}
+.ceylonra summary::-webkit-details-marker {
+  display: none;
+}
+.ceylonra header {
+  border-bottom: 1px solid var(--rule);
+  position: relative;
+  z-index: 5;
+}
+.cr-head,
+.cr-actions,
+.cr-head nav,
+.cr-brand,
+.cr-ctas,
+.cr-btn,
+.cr-pitch small,
+.cr-label,
+.cr-line,
+.cr-step,
+.cr-step button,
+.cr-screenhead,
+.cr-screenhead button,
+.cr-more,
+.cr-sale,
+.cr-plans li,
+.cr-plans a,
+.cr-faq summary,
+.ceylonra footer .cr-wrap,
+.ceylonra footer a {
+  display: flex;
+  align-items: center;
+}
+.cr-head {
+  height: 90px;
+  justify-content: space-between;
+  font-weight: 500;
+  gap: 24px;
+}
+.cr-brand {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1.6px;
+  gap: 10px;
+  line-height: 1;
+}
+.cr-brand img {
+  height: 44px;
+  max-width: 190px;
+  object-fit: contain;
+}
+.cr-brand svg {
+  color: var(--blue);
+  width: 40px;
+}
+.cr-head nav {
+  gap: clamp(20px, 2.5vw, 44px);
+}
+.cr-actions {
+  gap: 28px;
+}
+.cr-head nav a:hover,
+.cr-actions a:first-child:hover,
+.ceylonra footer a:hover {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.cr-btn {
+  width: fit-content;
+  justify-content: center;
+  gap: 16px;
+  border: 1.5px solid var(--blue);
+  background: var(--blue);
+  color: white;
+  padding: 0 25px;
+  min-height: 56px;
+  border-radius: 9px;
+  font-size: 17px;
+  font-weight: 550;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.cr-btn svg {
+  width: 20px;
+}
+.cr-actions .cr-btn {
+  min-height: 45px;
+  font-size: 15px;
+  gap: 12px;
+  padding: 0 19px;
+}
+.cr-ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: #17295675;
+  gap: 11px;
+}
+.cr-btn:hover:not(:disabled) {
+  background: #102f93;
+  color: white;
+  transform: translateY(-2px);
+}
+.cr-menu {
+  display: none;
+}
+.cr-hero {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  align-items: center;
+  padding-block: clamp(54px, 5.3vw, 82px) clamp(54px, 5vw, 80px);
+}
+.cr-art {
+  display: block;
+  width: 100%;
+  mix-blend-mode: multiply;
+  filter: brightness(1.065);
+}
+.cr-label {
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--blue);
+  gap: 10px;
+}
+.cr-label svg {
+  color: var(--orange);
+  width: 22px;
+  stroke-width: 2.5px;
+}
+.ceylonra :is(h1, h2) {
+  font-family: var(--display), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.ceylonra h1 {
+  font-size: clamp(60px, 6.82vw, 102px);
+  margin: 23px 0 34px;
+  white-space: nowrap;
+}
+.ceylonra em {
+  font-style: italic;
+  color: var(--blue);
+}
+.cr-pitch h1 span {
+  position: relative;
+}
+.cr-pitch h1 svg {
+  position: absolute;
+  width: 101%;
+  height: 0.18em;
+  left: 0;
+  bottom: 0.006em;
+  color: var(--orange);
+  overflow: visible;
+}
+.ceylonra p {
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.55;
+  color: #41506a;
+}
+.cr-pitch p {
+  max-width: 23em;
+  margin-right: 10%;
+}
+.cr-ctas {
+  margin: 30px 0 16px;
+  gap: 14px;
+}
+.cr-pitch small {
+  font-size: 14px;
+  gap: 10px;
+  color: #536178;
+}
+.cr-pitch small i {
+  background: #67748a;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+.cr-band {
+  background: #163ba8;
+  color: white;
+}
+.cr-band .cr-wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.cr-band button {
+  font-size: clamp(15px, 1.36vw, 21px);
+  font-weight: 500;
+  min-height: 106px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  padding: 0 9px;
+}
+.cr-band button svg {
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.6;
+}
+.cr-band button:after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  content: "";
+  height: 4px;
+  background: #ff8542;
+  transform: scaleX(0);
+  transition: transform 0.2s;
+}
+.cr-band button:is(:hover, [aria-pressed="true"]):after {
+  transform: scaleX(1);
+}
+.cr-band button:hover svg {
+  transform: translateY(-2px);
+}
+.cr-tour {
+  scroll-margin-top: 108px;
+}
+.cr-tour,
+.cr-faq {
+  display: grid;
+  grid-template-columns: 39% 1fr;
+  align-items: center;
+  gap: 10%;
+  padding-block: clamp(70px, 8vw, 125px);
+}
+.ceylonra h2 {
+  font-size: clamp(44px, 4.35vw, 70px);
+  margin: 18px 0 22px;
+}
+.cr-more,
+.cr-plans a {
+  font-weight: 600;
+  color: var(--blue);
+  margin-top: 22px;
+  gap: 10px;
+}
+.cr-more:hover,
+.cr-plans a:hover {
+  text-decoration: underline;
+}
+.cr-terminal {
+  background: white;
+  border: 1px solid #13244938;
+  border-radius: 18px;
+  box-shadow:
+    0 18px 42px #15295410,
+    0 5px 0 #17274714;
+  overflow: hidden;
+}
+.cr-screenhead {
+  background: var(--ink);
+  color: white;
+  padding: 17px 26px;
+  justify-content: space-between;
+}
+.cr-screenhead button,
+.cr-sale {
+  gap: 7px;
+}
+.cr-screen {
+  padding: 9px 26px 24px;
+  min-height: 320px;
+}
+.cr-screen .cr-btn {
+  width: 100%;
+  margin-top: 18px;
+  font-size: 16px;
+  min-height: 48px;
+}
+.ceylonra button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.cr-line {
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px 0;
+  min-height: 76px;
+  border-bottom: 1px solid var(--rule);
+}
+.cr-line > svg {
+  width: 45px;
+  height: 45px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #e1f2dc;
+  color: #286238;
+}
+.cr-line:nth-child(2) > svg {
+  background: #ede4dc;
+  color: #844a24;
+}
+.cr-line:nth-child(3) > svg {
+  background: #ffebcc;
+  color: #a64a16;
+}
+.cr-line small {
+  display: block;
+  color: #52617a;
+}
+.cr-line > :last-child {
+  margin-left: auto;
+}
+.cr-step {
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.cr-step button,
+.cr-restock {
+  background: #edf2ff;
+  color: var(--blue);
+  padding: 9px;
+  border-radius: 8px;
+}
+.cr-step svg {
+  width: 17px;
+  height: 17px;
+}
+.cr-empty {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  margin-top: 45px;
+  gap: 15px;
+}
+.cr-sale {
+  color: #21602d;
+  padding-top: 16px;
+}
+.cr-prices {
+  background: #f1f0e7;
+  padding-block: clamp(60px, 7vw, 100px);
+}
+.cr-plans {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 46px;
+  border-block: 1px solid var(--rule);
+}
+.cr-plans article {
+  padding: 35px 0;
+}
+.cr-plans article + article {
+  border-left: 1px solid var(--rule);
+  padding-left: 12%;
+}
+.cr-plans h3 {
+  text-transform: capitalize;
+  font-weight: 600;
+  font-size: 21px;
+  margin-bottom: 5px;
+}
+.cr-plans strong {
+  font-family: var(--display), serif;
+  font-weight: 400;
+  font-size: clamp(30px, 2.7vw, 44px);
+  letter-spacing: -0.04em;
+}
+.cr-plans ul {
+  margin: 18px 0;
+}
+.cr-plans li {
+  padding-block: 4px;
+  gap: 8px;
+}
+.cr-plans svg {
+  color: var(--blue);
+}
+.cr-faq {
+  align-items: start;
+}
+.cr-faq details {
+  border-bottom: 1px solid var(--rule);
+}
+.cr-faq summary {
+  font-size: 19px;
+  font-weight: 550;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 21px 0;
+}
+.cr-faq summary svg {
+  flex: none;
+  color: var(--blue);
+  transition: transform 0.25s;
+}
+.cr-faq [open] svg {
+  transform: rotate(45deg);
+}
+.cr-faq p {
+  padding-bottom: 24px;
+  font-size: 17px;
+}
+.ceylonra footer {
+  border-top: 1px solid var(--rule);
+}
+.ceylonra footer .cr-wrap {
+  padding-block: 40px;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.ceylonra footer span {
+  margin-right: auto;
+  color: #596780;
+  font-size: 14px;
+}
+@media (min-width: 981px) {
+  .cr-band button + button:before {
+    content: "";
+    position: absolute;
+    height: 32px;
+    left: clamp(-75px, -4vw, -28px);
+    border-left: 1px solid #ffffff42;
+  }
+}
+@media (max-width: 1100px) {
+  .cr-head {
+    height: 76px;
+    font-size: 14px;
+  }
+  .cr-head nav,
+  .cr-actions {
+    gap: 17px;
+  }
+  .cr-brand {
+    font-size: 27px;
+  }
+  .cr-brand svg {
+    width: 34px;
+  }
+  .cr-ctas .cr-btn {
+    padding: 0 17px;
+    gap: 9px;
+    min-height: 50px;
+    font-size: 16px;
+  }
+  .cr-label {
+    font-size: 11px;
+  }
+  .cr-tour,
+  .cr-faq {
+    gap: 6%;
+  }
+}
+@media (max-width: 980px) {
+  .cr-head > nav {
+    display: none;
+  }
+  .cr-menu {
+    display: block;
+  }
+  .cr-menu summary {
+    display: flex;
+  }
+  .cr-actions {
+    margin-left: auto;
+  }
+  .cr-menu nav {
+    position: absolute;
+    top: 100%;
+    background: var(--paper);
+    left: 0;
+    right: 0;
+    padding: 24px 6%;
+    box-shadow: 0 20px 25px #14203a12;
+    flex-direction: column;
+    align-items: start;
+    font-size: 17px;
+  }
+  .cr-band button {
+    gap: 7px;
+    padding: 0 4px;
+    min-height: 88px;
+  }
+  .cr-band button svg {
+    width: 25px;
+  }
+  .cr-pitch p {
+    margin-right: 3%;
+  }
+  .cr-hero {
+    grid-template-columns: 50% 50%;
+  }
+  .cr-tour {
+    grid-template-columns: 37% 1fr;
+  }
+  .ceylonra footer span {
+    order: 5;
+    width: 100%;
+  }
+}
+@media (max-width: 780px) {
+  .cr-hero,
+  .cr-tour,
+  .cr-faq {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+  .cr-hero {
+    padding: 42px 0 30px;
+    text-align: center;
+    gap: 24px;
+  }
+  .cr-pitch p {
+    margin: auto;
+  }
+  .cr-pitch :is(.cr-label, small),
+  .cr-ctas {
+    justify-content: center;
+  }
+  .ceylonra h1 {
+    font-size: clamp(48px, 12.8vw, 78px);
+    margin: 15px 0 24px;
+  }
+  .cr-pitch p {
+    font-size: 17px;
+    max-width: 25em;
+  }
+  .cr-ctas {
+    margin: 23px 0 12px;
+    gap: 10px;
+  }
+  .cr-pitch small {
+    font-size: 13px;
+  }
+  .cr-art {
+    width: min(100%, 490px);
+    margin: auto;
+  }
+  .cr-band button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    font-size: 12px;
+    flex: 1;
+    line-height: 1.2;
+    min-height: 88px;
+  }
+  .cr-plans {
+    grid-template-columns: 1fr;
+    margin-top: 24px;
+  }
+  .cr-plans article + article {
+    border-left: none;
+    padding-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .cr-plans article {
+    padding-block: 24px;
+  }
+  .ceylonra footer .cr-wrap {
+    gap: 22px;
+  }
+  .ceylonra footer .cr-brand {
+    width: 100%;
+  }
+}
+@media (max-width: 540px) {
+  .cr-head {
+    gap: 19px;
+    height: 68px;
+  }
+  .cr-head .cr-btn {
+    display: none;
+  }
+  .cr-head .cr-brand {
+    font-size: 25px;
+    gap: 7px;
+  }
+  .cr-brand img {
+    max-width: 140px;
+    height: 36px;
+  }
+  .cr-ctas .cr-btn {
+    font-size: 14px;
+    padding-inline: 12px;
+    gap: 7px;
+  }
+  .cr-pitch .cr-label {
+    font-size: 10px;
+    letter-spacing: 0.11em;
+  }
+  .cr-label svg {
+    width: 18px;
+  }
+  .cr-screenhead {
+    padding: 14px;
+    font-size: 13px;
+  }
+  .cr-screen {
+    padding: 6px 14px 16px;
+    font-size: 14px;
+  }
+  .cr-step {
+    gap: 8px;
+  }
+  .cr-line {
+    gap: 7px;
+  }
+  .cr-line > svg {
+    display: none;
+  }
+  .cr-screen .cr-btn {
+    font-size: 14px;
+    padding-inline: 8px;
+  }
+  .cr-demo .cr-band .cr-wrap {
+    width: 98%;
+  }
+  .cr-band button {
+    font-size: 11px;
+  }
+}
+@media (max-width: 360px) {
+  .cr-ctas .cr-btn {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  .cr-ctas svg {
+    display: none;
+  }
+  .cr-restock {
+    padding: 5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cr-art,
+  .cr-pitch,
+  .cr-screen {
+    animation: crEnter 0.5s ease-out both;
+  }
+  .cr-art {
+    animation-duration: 0.8s;
+  }
+  .cr-pitch h1 svg {
+    animation: crDraw 0.7s 0.35s both;
+  }
+  @keyframes crDraw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes crEnter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+.cr-auth {
+  --blue: #193fb9;
+  --orange: #ee5e22;
+  --ink: #102246;
+  --paper: #fbfaf3;
+  color: var(--ink);
+  background: var(--paper);
+  min-height: 100svh;
+  color-scheme: light;
+}
+.cr-auth-top,
+.cr-auth main {
+  margin: auto;
+  width: min(89%, 1260px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cr-auth-top {
+  height: 86px;
+  border-bottom: 1px solid #17295626;
+}
+.cr-auth-top > a:last-child {
+  font-weight: 500;
+  color: var(--blue);
+}
+.cr-auth main {
+  padding: 48px 0 72px;
+  min-height: calc(100svh - 86px);
+  gap: 7%;
+}
+.cr-auth aside {
+  width: 49%;
+  text-align: center;
+}
+.cr-auth aside img {
+  max-height: 53vh;
+  object-fit: contain;
+}
+.cr-auth aside p,
+.cr-account h1,
+.cr-account h2.text-2xl {
+  font:
+    400 clamp(34px, 3.2vw, 50px)/1.08 var(--display),
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.cr-auth aside p {
+  margin-top: 26px;
+}
+.cr-auth em,
+.cr-account .text-blue-600 {
+  color: var(--blue);
+}
+.cr-account {
+  width: min(44%, 440px);
+  margin: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cr-account h1 {
+  margin-bottom: 10px;
+}
+.cr-account input {
+  background: white;
+  font-size: 16px;
+  border-color: #10224638;
+}
+.cr-account .bg-blue-600 {
+  background: var(--blue);
+}
+.cr-account .bg-blue-600:hover {
+  background: #102f93;
+}
+.cr-account button,
+.cr-auth a {
+  cursor: pointer;
+}
+.cr-account button[type="submit"] {
+  min-height: 48px;
+  border-radius: 9px;
+}
+.cr-account .bg-gray-100 {
+  background: #ebeae3;
+}
+.cr-account .text-gray-500 {
+  color: #495775;
+}
+.cr-account a:hover,
+.cr-auth-top > a:last-child:hover {
+  text-decoration: underline;
+}
+.cr-auth :focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+@media (max-width: 850px) {
+  .cr-auth aside {
+    display: none;
+  }
+  .cr-account {
+    width: min(100%, 460px);
+  }
+  .cr-auth main {
+    min-height: 0;
+    padding: clamp(34px, 8vh, 78px) 0;
+  }
+  .cr-auth-top {
+    height: 72px;
+    font-size: 14px;
+  }
+  .cr-auth-top .cr-brand {
+    font-size: 24px;
+    gap: 6px;
+  }
+  .cr-auth-top .cr-brand img {
+    max-width: 145px;
+    height: 34px;
+  }
+  .cr-account h1 {
+    font-size: 39px;
+  }
+}

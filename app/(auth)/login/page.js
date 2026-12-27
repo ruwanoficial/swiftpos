@@ -43,18 +43,18 @@ export default function LoginPage() {
   if (magicSent) {
     return (
       <div className="text-center">
-        <div className="w-16 h-16 bg-violet-100 dark:bg-violet-500/20 rounded-2xl flex items-center justify-center mx-auto mb-5">
-          <Mail className="w-8 h-8 text-violet-600 dark:text-violet-400" />
+        <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
+          <Mail className="w-8 h-8 text-blue-600" />
         </div>
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">
           Check your inbox
         </h2>
-        <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">
+        <p className="text-gray-500 text-sm mb-6">
           Open the link in your email in this browser to continue.
         </p>
         <button
           onClick={() => setMagicSent(false)}
-          className="text-sm text-violet-600 dark:text-violet-400 hover:underline font-medium"
+          className="text-sm text-blue-600 hover:underline font-medium"
         >
           ← Back to login
         </button>
@@ -66,22 +66,22 @@ export default function LoginPage() {
     <div>
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+        <h1 className="text-2xl font-bold text-gray-900">
           Welcome back
         </h1>
-        <p className="text-gray-500 dark:text-gray-400 mt-1.5 text-sm">
-          Sign in to your SwiftPOS account
+        <p className="text-gray-500 mt-1.5 text-sm">
+          Sign in to manage your shop.
         </p>
       </div>
 
       {/* Mode tabs */}
-      <div className="flex p-1 bg-gray-100 dark:bg-white/5 rounded-xl mb-6">
+      <div className="flex p-1 bg-gray-100 rounded-xl mb-6">
         <button
           onClick={() => {
             setMode("password");
             setError(null);
           }}
-          className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all ${mode === "password" ? "bg-white dark:bg-white/10 text-gray-900 dark:text-white shadow-sm" : "text-gray-500 dark:text-gray-400"}`}
+          className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all ${mode === "password" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500"}`}
         >
           Password
         </button>
@@ -90,7 +90,7 @@ export default function LoginPage() {
             setMode("magic");
             setError(null);
           }}
-          className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${mode === "magic" ? "bg-white dark:bg-white/10 text-gray-900 dark:text-white shadow-sm" : "text-gray-500 dark:text-gray-400"}`}
+          className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${mode === "magic" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500"}`}
         >
           <Zap className="w-3.5 h-3.5" /> Magic link
         </button>
@@ -99,7 +99,7 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Email */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+          <label className="block text-sm font-medium text-gray-700 mb-1.5">
             Email address
           </label>
           <div className="relative">
@@ -110,7 +110,7 @@ export default function LoginPage() {
               required
               autoComplete="email"
               placeholder="you@example.com"
-              className="w-full h-11 pl-10 pr-4 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 text-gray-900 dark:text-white text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-500 transition-shadow"
+              className="w-full h-11 pl-10 pr-4 rounded-xl border border-gray-200 bg-white text-gray-900 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow"
             />
           </div>
         </div>
@@ -119,12 +119,12 @@ export default function LoginPage() {
         {mode === "password" && (
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label className="block text-sm font-medium text-gray-700">
                 Password
               </label>
               <Link
                 href="/forgot-password"
-                className="text-xs text-violet-600 dark:text-violet-400 hover:underline font-medium"
+                className="text-xs text-blue-600 hover:underline font-medium"
               >
                 Forgot password?
               </Link>
@@ -137,12 +137,12 @@ export default function LoginPage() {
                 required
                 autoComplete="current-password"
                 placeholder="••••••••"
-                className="w-full h-11 pl-10 pr-10 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 text-gray-900 dark:text-white text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-500 transition-shadow"
+                className="w-full h-11 pl-10 pr-10 rounded-xl border border-gray-200 bg-white text-gray-900 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((s) => !s)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
               >
                 {showPassword ? (
                   <EyeOff className="w-4 h-4" />
@@ -156,7 +156,7 @@ export default function LoginPage() {
 
         {/* Error */}
         {error && (
-          <div className="flex items-center gap-2.5 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-700 dark:text-red-400 text-sm px-4 py-3 rounded-xl">
+          <div className="flex items-center gap-2.5 bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl">
             <span className="w-4 h-4 shrink-0 text-red-500">✕</span>
             {error}
           </div>
@@ -166,7 +166,7 @@ export default function LoginPage() {
           <button
             type="button"
             disabled={loading}
-            className="text-sm font-semibold text-violet-600"
+            className="text-sm font-semibold text-blue-600"
             onClick={async (e) => {
               const form = new FormData(e.currentTarget.form);
               setLoading(true);
@@ -186,7 +186,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full h-11 bg-violet-600 hover:bg-violet-700 text-white font-semibold text-sm rounded-xl transition-colors disabled:opacity-60 flex items-center justify-center gap-2 mt-2"
+          className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition-colors disabled:opacity-60 flex items-center justify-center gap-2 mt-2"
         >
           {loading ? (
             <svg
@@ -217,11 +217,11 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
+      <p className="mt-6 text-center text-sm text-gray-500">
         Don&apos;t have an account?{" "}
         <Link
           href="/register"
-          className="text-violet-600 dark:text-violet-400 font-semibold hover:underline"
+          className="text-blue-600 font-semibold hover:underline"
         >
           Start free trial
         </Link>
