@@ -1,4 +1,5 @@
 "use client"
+import DepartmentIcon from "@/components/DepartmentIcon"
 import {Folder as UiFolder, Lightbulb as UiLightbulb, Tag as UiTag,Loader2,Image,Save,Check} from "lucide-react"
 import {useState,useEffect} from "react"
 import {createClient} from "@/lib/supabase/client"
@@ -113,7 +114,7 @@ export function CategoriesTab({ shop }) {
             </div>
           </div>
 
-          {/* Editable fields */}
+          <DepartmentIcon name={cat.name} value={cat.image_url} onChange={value=>updateLocal(cat.id,"image_url",value)}/>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Image URL" hint="Shown in storefront category grid.">
               <div className="flex gap-2">

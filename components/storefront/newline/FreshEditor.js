@@ -1,4 +1,5 @@
 "use client";
+import { campaigns, kitchen, spotlight } from "./marketCampaigns";
 import { useEffect, useState } from "react";
 import { loadPreview } from "./previewAction";
 import { createClient } from "@/lib/supabase/client";
@@ -17,13 +18,14 @@ export default function FreshEditor({
       .catch(() => warn("Could not load products"));
   }, []);
   const style = "block w-full my-2 rounded-lg p-2 border bg-transparent";
-  function fields(labels) {
+  function fields(labels, defaults = {}) {
     return Object.entries(labels).map(([k, label]) => (
       <label className="block my-4" key={k}>
         {label}
         <textarea
           className={style}
           rows={2}
+          placeholder={defaults[k]}
           value={f[k] || ""}
           onChange={(e) => set(k, e.target.value)}
         />
@@ -122,11 +124,87 @@ export default function FreshEditor({
         {toggle("hideSold", "Hide unavailable products")}
       </details>
       <details>
+        <summary>Promotional banners</summary>
+        <p className="my-3">
+          Replace the starter campaigns below. Prices come from Products. Banner
+          text does not change prices.
+        </p>
+        {campaigns.map(({ key, label, title, copy, button, target }, i) => (
+          <fieldset className="my-5" key={key}>
+            <legend>Promotion {i + 1}</legend>
+            {toggle(key + "Hidden", "Hide this promotion")}
+            <img
+              className="w-full rounded-xl"
+              src={f[key + "Photo"] || "/themes/freshmart/" + key + ".webp"}
+              alt={"Promotion " + (i + 1)}
+            />
+            {upload(key + "Photo", "Replace image · 2:1")}
+            {fields(
+              {
+                [key + "Label"]: "Short label",
+                [key + "Title"]: "Headline",
+                [key + "Copy"]: "Description",
+                [key + "Button"]: "Button text",
+              },
+              {
+                [key + "Label"]: label,
+                [key + "Title"]: title,
+                [key + "Copy"]: copy,
+                [key + "Button"]: button,
+              },
+            )}
+            <label>
+              Destination
+              <select
+                className={style}
+                value={f[key + "Target"] || target}
+                onChange={(e) => set(key + "Target", e.target.value)}
+              >
+                <option value="products">All groceries</option>
+                <option value="wishlist">Shopping list</option>
+                <option value="deals">Offers</option>
+                <option value="brands">Brands</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Last day to display (optional)
+              <input
+                className={style}
+                type="date"
+                value={f[key + "Until"] || ""}
+                onChange={(e) => set(key + "Until", e.target.value)}
+              />
+            </label>
+          </fieldset>
+        ))}
+        {toggle("hideSpotlight", "Hide shopping list banner")}
+        {fields(
+          {
+            listTitle: "List banner headline",
+            listCopy: "List banner description",
+          },
+          { listTitle: spotlight.title, listCopy: spotlight.copy },
+        )}
+      </details>
+      <details>
         <summary>Recipe & shopping inspiration</summary>
-        {fields({
-          recipe: "Recipe title",
-          method: "Preparation and cooking instructions",
-        })}
+        {toggle("hideRecipe", "Hide recipe")}
+        <p>
+          The starter salad appears when no recipe is set. Enter a title for
+          your own recipe.
+        </p>
+        {fields(
+          {
+            recipe: "Recipe title",
+            method: "Preparation and cooking instructions",
+          },
+          kitchen,
+        )}
         {upload("dish", "Recipe photo")}
         <p>
           Select ingredients. Customers can adjust quantities in their list.

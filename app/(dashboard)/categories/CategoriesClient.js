@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import DepartmentIcon from "@/components/DepartmentIcon";
 import slugify from "slugify";
 import { nanoid } from "nanoid";
 
@@ -20,7 +21,7 @@ export default function CategoriesClient({ initialCategories, shopId }) {
 
   function openEdit(cat) {
     setEditing(cat);
-    setForm({ name: cat.name, description: cat.description ?? "", show_on_storefront: cat.show_on_storefront });
+    setForm({ image_url:cat.image_url, name: cat.name, description: cat.description ?? "", show_on_storefront: cat.show_on_storefront });
     setShowModal(true);
   }
 
@@ -32,7 +33,7 @@ export default function CategoriesClient({ initialCategories, shopId }) {
     if (editing) {
       const { data,error } = await supabase
         .from("categories")
-        .update({ name: form.name.trim(), description: form.description || null, show_on_storefront: form.show_on_storefront })
+        .update({ image_url:form.image_url||null, name: form.name.trim(), description: form.description || null, show_on_storefront: form.show_on_storefront })
         .eq("id", editing.id).eq("shop_id",shopId)
         .select()
         .single();
@@ -42,7 +43,7 @@ export default function CategoriesClient({ initialCategories, shopId }) {
       const slug = `${slugify(form.name, { lower: true, strict: true })}-${nanoid(4)}`;
       const { data,error } = await supabase
         .from("categories")
-        .insert({ shop_id: shopId, name: form.name.trim(), slug, description: form.description || null, show_on_storefront: form.show_on_storefront })
+        .insert({ shop_id: shopId, image_url:form.image_url||null, name: form.name.trim(), slug, description: form.description || null, show_on_storefront: form.show_on_storefront })
         .select()
         .single();
       if(error){setSaving(false);alert(error.message);return;}
@@ -105,7 +106,7 @@ export default function CategoriesClient({ initialCategories, shopId }) {
               ) : (
                 categories.map((cat) => (
                   <tr key={cat.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
-                    <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{cat.name}</td>
+                    <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{cat.image_url&&<img alt="" src={cat.image_url} className="inline-block size-9 rounded-full object-cover mr-2"/>}{cat.name}</td>
                     <td className="px-6 py-4 truncate max-w-[200px]">{cat.description || "—"}</td>
                     <td className="px-6 py-4">
                       {cat.is_active
@@ -138,7 +139,7 @@ export default function CategoriesClient({ initialCategories, shopId }) {
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowModal(false)} />
-          <div className="relative bg-white dark:bg-[#1C1C1E] rounded-2xl shadow-xl w-full max-w-md p-6">
+          <div className="relative bg-white dark:bg-[#1C1C1E] rounded-2xl shadow-xl w-full max-w-md max-h-[92dvh] overflow-y-auto p-6">
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-5">
               {editing ? "Edit category" : "Add category"}
             </h2>
@@ -164,6 +165,7 @@ export default function CategoriesClient({ initialCategories, shopId }) {
                   className="w-full h-10 px-3 rounded-lg border border-gray-300 dark:border-white/10 bg-white dark:bg-white/5 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white/30"
                 />
               </div>
+              <DepartmentIcon name={form.name} value={form.image_url} onChange={image_url=>setForm(f=>({...f,image_url}))}/>
               <label className="flex items-center gap-3 cursor-pointer">
                 <input
                   type="checkbox"

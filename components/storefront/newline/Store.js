@@ -511,7 +511,7 @@ export default function Store({
   const digits = shop.whatsapp
     ?.replace(/\D/g, "")
     .replace(/^0(?=\d{9}$)/, "94");
-  if(ts.template==="freshmart")return <FreshMart {...{shop,url,page,products,categories,brands,currentId,money,preview}}/>;
+  if(ts.template==="freshmart")return <FreshMart SocialIcon={SocialIcon} {...{shop,url,page,products,categories,brands,currentId,money,preview}}/>;
   if (ts.template === "atelier")
     return (
       <Atelier

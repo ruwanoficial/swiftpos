@@ -151,7 +151,14 @@
 .fm nav {
   justify-content: flex-start;
   gap: 40px;
-  padding: 18px 0;
+  padding: 8px 0;
+}
+.fm nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
 }
 .fm nav a:hover,
 .fm-row a:hover {
@@ -355,8 +362,7 @@
   background: #e1f3cd;
   justify-content: space-around;
 }
-.fm-visit a,
-.fm footer a {
+.fm-visit a {
   display: block;
   margin: 10px 0;
 }
@@ -396,15 +402,113 @@
   max-height: 620px;
   margin: 20px auto;
 }
+
 .fm footer {
-  background: var(--pine);
-  color: white;
-  padding: 58px 0;
+  background: #073f32;
+  color: #e4eee8;
+  padding: 52px 0 24px;
+  font-size: 15px;
 }
-.fm footer > div {
+.fm-foot-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
-  gap: 30px;
+  grid-template-columns: 1.45fr 0.85fr 0.8fr 1.2fr;
+  gap: 4vw;
+}
+.fm footer h3 {
+  color: #fff;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  margin: 4px 0 16px;
+}
+.fm footer a,
+.fm-contact span {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-weight: 400;
+  padding: 5px 0;
+}
+.fm footer a:hover,
+.fm footer b,
+.fm footer svg {
+  color: var(--sun);
+}
+.fm-contact svg {
+  height: 17px;
+  transform: translateY(3px);
+}
+.fm-contact span {
+  white-space: pre-line;
+}
+.fm footer .fm-identity > a {
+  align-items: center;
+  font-weight: 750;
+  font-size: 26px;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  color: white;
+}
+.fm-identity img {
+  max-width: min(100%, 190px);
+  max-height: 70px;
+  background: white;
+  padding: 8px;
+  border-radius: 12px;
+}
+.fm-identity p {
+  max-width: 32ch;
+  color: #bdd5ca;
+}
+.fm-social,
+.fm-legal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.fm .fm-social a {
+  border: 1px solid #ffffff42;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+  align-items: center;
+}
+.fm .fm-social a:hover {
+  background: #ffffff20;
+}
+.fm-social a svg {
+  color: white;
+}
+.fm-legal {
+  margin-top: 38px;
+  border-top: 1px solid #ffffff30;
+  padding-top: 18px;
+  gap: 8px 24px;
+  font-size: 13px;
+  color: #c6dfd4;
+}
+.fm .fm-legal a:last-child {
+  margin-left: auto;
+  display: block;
+}
+@media (max-width: 950px) {
+  .fm-foot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+  }
+  .fm-identity,
+  .fm-contact {
+    grid-column: 1/-1;
+  }
+  .fm-identity p {
+    max-width: 55ch;
+  }
+  .fm .fm-legal a:last-child,
+  .fm-legal span {
+    margin: 0;
+    width: 100%;
+  }
 }
 @media (max-width: 1000px) {
   .fm-grid {
@@ -445,9 +549,11 @@
     font-size: 12px;
     padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
   }
-  .fm nav svg {
-    display: block;
-    margin: auto;
+  .fm nav a {
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    line-height: 1.2;
   }
   .fm-hero {
     background-position: 62% center;
@@ -489,8 +595,7 @@
     padding: 5px;
     margin-right: 4px;
   }
-  .fm-grid,
-  .fm footer > div {
+  .fm-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
@@ -534,7 +639,7 @@
     display: block;
   }
   .fm footer {
-    padding-bottom: 114px;
+    padding-bottom: calc(105px + env(safe-area-inset-bottom));
   }
 }
 @media print {
@@ -572,5 +677,165 @@
 @media (prefers-reduced-motion: reduce) {
   .fm .fm-pause {
     display: none;
+  }
+}
+
+.fm-departments img[src^="/themes/freshmart/departments/"] {
+  padding: 0;
+  background: transparent;
+}
+.fm-departments a {
+  line-height: 1.3;
+}
+.fm-departments a:hover img,
+.fm-departments a:focus-visible img {
+  outline: 2px solid var(--pine);
+  outline-offset: 4px;
+}
+
+.fm-campaigns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 445px), 1fr));
+  gap: 22px;
+  margin: 28px 0;
+}
+.fm-ad {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  min-height: 286px;
+  --tint: #ffdc88;
+}
+.fm-tea {
+  --tint: #ffb693;
+}
+.fm-ad img,
+.fm-ad:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% center;
+  z-index: -2;
+  transition: transform 0.5s;
+}
+.fm-ad:after {
+  content: "";
+  background: linear-gradient(
+    90deg,
+    var(--tint) 1%,
+    color-mix(in srgb, var(--tint) 93%, transparent) 41%,
+    transparent 74%
+  );
+  z-index: -1;
+}
+.fm-ad:hover img {
+  transform: scale(1.04);
+}
+.fm-ad > div {
+  width: 60%;
+  padding: clamp(22px, 3vw, 46px) 0 clamp(22px, 3vw, 46px) 6%;
+}
+.fm-ad small,
+.fm-kitchen small {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 12px;
+}
+.fm-ad h2 {
+  margin-top: 12px;
+  font-size: clamp(30px, 3vw, 52px);
+  max-width: 13ch;
+}
+.fm-ad p {
+  font-weight: 400;
+  max-width: 30ch;
+  line-height: 1.4;
+}
+.fm-ad span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid;
+  padding-bottom: 3px;
+}
+.fm-spotlight {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  background: var(--pine);
+  color: white;
+  border-radius: 24px;
+  padding: 4%;
+  margin: 32px 0;
+}
+.fm-spotlight > svg {
+  width: 60px;
+  height: 60px;
+  color: var(--sun);
+}
+.fm-spotlight p {
+  margin: 8px 0 0;
+}
+.fm .fm-spotlight .fm-go {
+  background: var(--sun);
+  color: var(--pine);
+  margin-left: auto;
+  flex: none;
+}
+.fm-kitchen {
+  background: #e1f0fa;
+  padding: 0;
+  overflow: hidden;
+  gap: 0;
+  justify-content: start;
+  align-items: stretch;
+}
+.fm-kitchen > div {
+  padding: 5%;
+  align-self: center;
+  max-width: 70ch;
+}
+.fm-kitchen img {
+  border-radius: 0;
+  object-fit: cover;
+  max-height: 420px;
+}
+.fm-kitchen h2 {
+  margin-top: 14px;
+}
+@media (max-width: 720px) {
+  .fm-spotlight {
+    flex-direction: column;
+    align-items: start;
+    padding: 24px;
+    gap: 14px;
+  }
+  .fm .fm-spotlight .fm-go {
+    margin: 0;
+  }
+  .fm-spotlight > svg {
+    width: 36px;
+    height: 36px;
+  }
+  .fm-ad > div {
+    width: 67%;
+  }
+  .fm-ad img {
+    object-position: 59% center;
+  }
+  .fm-ad p {
+    font-size: 14px;
+  }
+  .fm-kitchen img {
+    height: 230px;
+  }
+  .fm-kitchen > div {
+    padding: 25px;
   }
 }

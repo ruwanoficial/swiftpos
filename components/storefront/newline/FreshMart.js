@@ -1,7 +1,12 @@
+import { campaigns, kitchen, spotlight } from "./marketCampaigns";
+import { departmentIcon } from "@/components/DepartmentIcon";
 import { useState, useEffect } from "react";
 import {
   ShoppingBasket,
   Leaf,
+  Phone,
+  Mail,
+  MessageCircle,
   ArrowRight,
   Search,
   ListChecks,
@@ -37,6 +42,7 @@ export default function FreshMart({
   brands,
   currentId,
   money,
+  SocialIcon,
   preview,
 }) {
   const f = shop.ts.freshmart || {},
@@ -291,20 +297,30 @@ export default function FreshMart({
   const reviews = split(f.reviews);
   const labels = brands.filter((b) => all.some((p) => p.brand === b.id));
   const departments = (
-    <div className="fm-cats">
+    <div className="fm-cats fm-departments">
       {categories.map((c) => {
-        const img =
-          c.image_url ||
-          all.find((p) => p.category === c.id && p.images.length)?.images[0];
+        const img = c.image_url || departmentIcon(c.name);
         return (
           <a key={c.id} href={cat(c)}>
-            {img ? <img src={img} alt="" /> : <Leaf />}
+            <img src={img} alt="" loading="lazy" />
             {c.name}
           </a>
         );
       })}
     </div>
   );
+
+  const activePromos = campaigns.filter(
+    ({ key }) =>
+      !f[key + "Hidden"] &&
+      (!f[key + "Until"] ||
+        Date.now() < Date.parse(f[key + "Until"] + "T23:59:59+05:30")),
+  );
+  const starter =
+    !f.recipe &&
+    !f.dish &&
+    !f.method &&
+    !Object.values(f.ingredients || {}).some(Boolean);
   const hero = (
     <>
       <section
@@ -366,6 +382,39 @@ export default function FreshMart({
           {departments}
         </section>
       )}
+
+      {activePromos.length > 0 && (
+        <section className="fm-campaigns" aria-label="Featured promotions">
+          {activePromos.map(({ key, label, title, copy, button, target }) => {
+            const dest = f[key + "Target"] || target;
+            const department = categories.find((c) => c.id === dest);
+            const link = department
+              ? cat(department)
+              : url(
+                  ["products", "wishlist", "deals", "brands"].includes(dest)
+                    ? dest
+                    : "products",
+                );
+            return (
+              <a key={key} className={"fm-ad fm-" + key} href={link}>
+                <img
+                  loading="lazy"
+                  src={f[key + "Photo"] || "/themes/freshmart/" + key + ".webp"}
+                  alt=""
+                />
+                <div>
+                  <small>{f[key + "Label"] || label}</small>
+                  <h2>{f[key + "Title"] || title}</h2>
+                  <p>{f[key + "Copy"] || copy}</p>
+                  <span>
+                    {f[key + "Button"] || button} <ArrowRight />
+                  </span>
+                </div>
+              </a>
+            );
+          })}
+        </section>
+      )}
       {group(f.specials || "Weekly specials", deals, "deals")}
       {pickup && (
         <section className="fm-promo">
@@ -397,15 +446,40 @@ export default function FreshMart({
             ),
         )}
       {flyer}
+      {!f.hideSpotlight && (
+        <section className="fm-spotlight">
+          <ListChecks />
+          <div>
+            <h2>{f.listTitle || spotlight.title}</h2>
+            <p>{f.listCopy || spotlight.copy}</p>
+          </div>
+          <a className="fm-go" href={url("wishlist")}>
+            My shopping list <ArrowRight />
+          </a>
+        </section>
+      )}
       {sections.show_new_arrivals !== false &&
         group(f.latest || "New on our shelves", all)}
-      {f.recipe && (
-        <section className="fm-promo">
-          {f.dish && <img src={f.dish} alt="" />}
+      {!f.hideRecipe && (f.recipe || starter) && (
+        <section className="fm-promo fm-kitchen">
+          {(f.dish || starter) && (
+            <img
+              loading="lazy"
+              src={f.dish || "/themes/freshmart/salad.webp"}
+              alt=""
+            />
+          )}
           <div>
-            <small>From our kitchen</small>
-            <h2>{f.recipe}</h2>
-            <p>{f.method}</p>
+            <small>
+              From our kitchen {starter && " · 10 minutes · Serves 2"}
+            </small>
+            <h2>{f.recipe || kitchen.recipe}</h2>
+            <p>{starter ? kitchen.method : f.method}</p>
+            {starter && (
+              <a className="fm-go" href={url("products")}>
+                Find ingredients <ArrowRight />
+              </a>
+            )}
             <p>{recipe.map((p) => p.name).join(", ")}</p>
             {!!recipe.length && (
               <button
@@ -738,7 +812,12 @@ export default function FreshMart({
             {title}
           </a>
         ))}
-        {pickup && <a href={url("account")}>Pickups</a>}
+        {pickup && (
+          <a href={url("account")}>
+            <PackageCheck />
+            Pickups
+          </a>
+        )}
       </nav>
       <main className="fm-wrap">
         {message && (
@@ -751,50 +830,110 @@ export default function FreshMart({
       </main>
       <footer>
         <div className="fm-wrap">
-          <div>
-            <h2>{shop.name}</h2>
-            <p>{f.footer || shop.tagline}</p>
-          </div>
-          <div>
-            {Object.entries({
-              products: "Groceries",
-              brands: "Brands",
-              deals: "Weekly offers",
-              wishlist: "Shopping list",
-              ...(pickup ? { account: "Pickup requests" } : {}),
-            }).map(([k, v]) => (
-              <a key={k} href={url(k)}>
-                {v}
+          <div className="fm-foot-grid">
+            <div className="fm-identity">
+              <a href={url()}>
+                {shop.logo ? (
+                  <img src={shop.logo} alt={shop.name} />
+                ) : (
+                  <>
+                    <Leaf />
+                    {shop.name}
+                  </>
+                )}
               </a>
-            ))}
-          </div>
-          <div>
-            {Object.entries({
-              about: "About us",
-              contact: "Visit us",
-              faq: "FAQs",
-              returns: "Returns",
-              privacy: "Privacy",
-              terms: "Terms",
-            })
-              .filter(([k]) => shop.ts[k]?.enabled !== false)
-              .map(([k, v]) => (
+              <p>
+                {f.footer ||
+                  shop.tagline ||
+                  shop.description ||
+                  "Browse our shelves, find weekly offers and plan your next visit."}
+              </p>
+              <div className="fm-social">
+                {Object.entries(shop.ts.social || {}).map(
+                  ([k, v]) =>
+                    v && (
+                      <a
+                        key={k}
+                        href={v}
+                        aria-label={k}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <SocialIcon name={k} />
+                      </a>
+                    ),
+                )}
+              </div>
+            </div>
+            <div>
+              <h3>Shop</h3>
+              {Object.entries({
+                products: "Groceries",
+                deals: "Weekly offers",
+                brands: "Brands",
+                wishlist: "Shopping list",
+                ...(pickup ? { account: "Pickup requests" } : {}),
+              }).map(([k, v]) => (
                 <a key={k} href={url(k)}>
                   {v}
                 </a>
               ))}
-          </div>
-          <div>
-            {Object.entries(shop.ts.social || {}).map(
-              ([k, v]) =>
-                v && (
-                  <a href={v} key={k}>
-                    {k}
+            </div>
+            <div>
+              <h3>Help & info</h3>
+              {Object.entries({
+                about: "About us",
+                contact: "Visit us",
+                faq: "FAQs",
+                returns: "Returns",
+              })
+                .filter(([k]) => shop.ts[k]?.enabled !== false)
+                .map(([k, v]) => (
+                  <a key={k} href={url(k)}>
+                    {v}
                   </a>
-                ),
-            )}
+                ))}
+            </div>
+            <div className="fm-contact">
+              <h3>Get in touch</h3>
+              {shop.phone && (
+                <a href={"tel:" + shop.phone}>
+                  <Phone />
+                  {shop.phone}
+                </a>
+              )}
+              {shop.email && (
+                <a href={"mailto:" + shop.email}>
+                  <Mail />
+                  {shop.email}
+                </a>
+              )}
+              {wa && (
+                <a href={wa}>
+                  <MessageCircle />
+                  WhatsApp
+                </a>
+              )}
+              <a href={directions}>
+                <MapPin />
+                {shop.address || "Get directions"}
+              </a>
+              {shop.ts.contact?.hours && (
+                <span>
+                  <Clock />
+                  {shop.ts.contact.hours}
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="fm-legal">
+            <span>
+              © {new Date().getFullYear()} {shop.name}
+            </span>
+            <a href={url("privacy")}>Privacy policy</a>
+            <a href={url("terms")}>Terms</a>
             <a href="https://ceylonra.eu.cc/">
-              POS with a built-in website by Ceylonra
+              POS with a Built-in Website by <b>Ceylonra</b>
             </a>
           </div>
         </div>
