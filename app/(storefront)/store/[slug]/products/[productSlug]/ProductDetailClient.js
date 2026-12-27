@@ -1,4 +1,6 @@
 "use client";
+import { Package as UiPackage, Lock as UiLock, Truck as UiTruck, Undo2 as UiUndo2, MessageCircle as UiMessageCircle } from "lucide-react";
+
 
 import { useState } from "react";
 import Link from "next/link";
@@ -58,7 +60,7 @@ export default function ProductDetailClient({ product, images, primaryImage, slu
                 <img src={activeImage.url} alt={activeImage.alt_text ?? product.name}
                   className="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-7xl opacity-20">📦</div>
+                <div className="w-full h-full flex items-center justify-center text-7xl opacity-20"><UiPackage aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
               )}
 
               {/* Sale badge */}
@@ -232,9 +234,9 @@ export default function ProductDetailClient({ product, images, primaryImage, slu
             {/* Trust badges */}
             <div className="grid grid-cols-3 gap-2 pt-1">
               {[
-                { icon: "🔒", label: "Secure payment" },
-                { icon: "🚚", label: "Fast delivery" },
-                { icon: "↩️", label: "Easy returns" },
+                { icon: <UiLock aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, label: "Secure payment" },
+                { icon: <UiTruck aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, label: "Fast delivery" },
+                { icon: <UiUndo2 aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, label: "Easy returns" },
               ].map(b => (
                 <div key={b.label} className="flex flex-col items-center gap-1 py-3 rounded-2xl text-center"
                   style={{ backgroundColor: "var(--sf-bg-soft)", border: "1px solid var(--sf-border)" }}>
@@ -297,10 +299,10 @@ export default function ProductDetailClient({ product, images, primaryImage, slu
           {activeTab === "shipping" && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {[
-                { icon: "🚚", title: "Delivery", body: "We deliver to your doorstep. Delivery times may vary by location. Contact us for estimated arrival." },
-                { icon: "↩️", title: "Returns", body: "Not satisfied? Contact us within 7 days of receiving your order and we'll make it right." },
-                { icon: "📦", title: "Packaging", body: "Orders are carefully packed to ensure safe delivery of your items." },
-                { icon: "💬", title: "Questions?", body: "Reach us on WhatsApp for the fastest response. We're happy to help before or after purchase." },
+                { icon: <UiTruck aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Delivery", body: "We deliver to your doorstep. Delivery times may vary by location. Contact us for estimated arrival." },
+                { icon: <UiUndo2 aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Returns", body: "Not satisfied? Contact us within 7 days of receiving your order and we'll make it right." },
+                { icon: <UiPackage aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Packaging", body: "Orders are carefully packed to ensure safe delivery of your items." },
+                { icon: <UiMessageCircle aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Questions?", body: "Reach us on WhatsApp for the fastest response. We're happy to help before or after purchase." },
               ].map(item => (
                 <div key={item.title} className="flex gap-4 p-5 rounded-2xl"
                   style={{ backgroundColor: "var(--sf-bg-soft)", border: "1px solid var(--sf-border)" }}>

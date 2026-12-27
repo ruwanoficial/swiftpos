@@ -1,3 +1,5 @@
+
+import { MessageCircle as UiMessageCircle, Clock as UiClock, MapPin as UiMapPin, Phone as UiPhone, Utensils as UiUtensils } from "lucide-react";
 import Link from "next/link";
 import StorefrontProductCard from "@/components/storefront/ProductCard";
 
@@ -33,7 +35,7 @@ function MenuItem({ product, slug, showPrices }) {
 export default function BistroHome({ shop, slug, featured, categories, latest, ts = {} }) {
   const heroHeading    = ts?.hero?.heading    || shop.name;
   const heroSub        = ts?.hero?.subheading || shop.description;
-  const ctaLabel       = ts?.hero?.cta_label  || "📋 View Menu";
+  const ctaLabel       = ts?.hero?.cta_label  || "View Menu";
   const heroBgImg      = ts?.hero?.bg_image_url;
   const showFeatured   = ts?.sections?.show_featured   !== false;
   const showCategories = ts?.sections?.show_categories !== false;
@@ -80,16 +82,16 @@ export default function BistroHome({ shop, slug, featured, categories, latest, t
                   target="_blank" rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-8 py-4 font-medium text-sm border transition-all hover:scale-105"
                   style={{ borderColor: heroBgImg ? "rgba(255,255,255,0.4)" : "var(--sf-primary)", color: heroBgImg ? "#fff" : "var(--sf-primary)", borderRadius: "var(--sf-radius)" }}>
-                  💬 Order via WhatsApp
+                  <UiMessageCircle aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> Order via WhatsApp
                 </a>
               )}
             </div>
 
             <div className="flex flex-wrap gap-3 mt-8">
               {[
-                { icon: "🕐", text: ts?.contact?.hours || shop.opening_hours || "Open Daily" },
-                { icon: "📍", text: ts?.contact?.address || shop.city || "Sri Lanka" },
-                { icon: "📞", text: ts?.contact?.phone || shop.phone || "Call us" },
+                { icon: <UiClock aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, text: ts?.contact?.hours || shop.opening_hours || "Open Daily" },
+                { icon: <UiMapPin aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, text: ts?.contact?.address || shop.city || "Sri Lanka" },
+                { icon: <UiPhone aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, text: ts?.contact?.phone || shop.phone || "Call us" },
               ].map(chip => (
                 <div key={chip.text} className="flex items-center gap-2 px-3 py-2 rounded-full text-xs font-medium"
                   style={{ backgroundColor: "var(--sf-primary-light)", color: "var(--sf-text-muted)", border: "1px solid var(--sf-border)" }}>
@@ -108,7 +110,7 @@ export default function BistroHome({ shop, slug, featured, categories, latest, t
                   style={{ border: "1px solid var(--sf-border)" }}>
                   {p.image_url
                     ? <img src={p.image_url} alt={p.name} className="w-full h-full object-cover" />
-                    : <div className="w-full h-full flex items-center justify-center text-4xl" style={{ backgroundColor: "var(--sf-bg-card)" }}>🍽️</div>
+                    : <div className="w-full h-full flex items-center justify-center text-4xl" style={{ backgroundColor: "var(--sf-bg-card)" }}><UiUtensils aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
                   }
                 </div>
               ))}
@@ -211,14 +213,14 @@ export default function BistroHome({ shop, slug, featured, categories, latest, t
             <a href={`tel:${(ts?.contact?.phone || shop.phone)}`}
               className="inline-flex items-center gap-2 px-8 py-4 font-bold text-sm transition-all hover:scale-105"
               style={{ backgroundColor: "var(--sf-primary)", color: "var(--sf-text-on-primary)", borderRadius: "var(--sf-radius)" }}>
-              📞 Call to Book
+              <UiPhone aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> Call to Book
             </a>
           )}
           {shop.whatsapp && (
             <a href={`https://wa.me/${shop.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-8 py-4 font-medium text-sm border transition-all hover:scale-105"
               style={{ borderColor: "var(--sf-border)", color: "var(--sf-text)", borderRadius: "var(--sf-radius)" }}>
-              💬 WhatsApp
+              <UiMessageCircle aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> WhatsApp
             </a>
           )}
         </div>

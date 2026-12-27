@@ -134,7 +134,7 @@ function NewPlanModal({ customers, onClose, onSave }) {
           {form.total_amount && form.installment_amount && form.total_installments && (
             <div className={`text-xs rounded-lg px-3 py-2 ${Math.abs(covered - left) < 1 ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
               Balance after deposit: {fmt(left)} · Covered by installments: {fmt(covered)}
-              {Math.abs(covered - left) > 1 && " · ⚠ Amounts don't match"}
+              {Math.abs(covered - left) > 1 && "·  Amounts don't match"}
             </div>
           )}
 

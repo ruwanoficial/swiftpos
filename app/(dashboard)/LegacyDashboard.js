@@ -1,3 +1,5 @@
+
+import { Wallet as UiWallet, ShoppingBag as UiShoppingBag, Users as UiUsers, TriangleAlert as UiTriangleAlert, Monitor as UiMonitor, ClipboardList as UiClipboardList, Plus as UiPlus, User as UiUser } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { formatCurrency } from "@/lib/utils/format";
 import Link from "next/link";
@@ -84,25 +86,25 @@ export default async function DashboardPage() {
         <StatCard
           label="Today's Revenue"
           value={formatCurrency(stats.revenueToday)}
-          icon="💰"
+          icon={<UiWallet aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>}
           color="green"
         />
         <StatCard
           label="Orders Today"
           value={stats.ordersToday}
-          icon="🛍️"
+          icon={<UiShoppingBag aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>}
           color="blue"
         />
         <StatCard
           label="Total Customers"
           value={stats.totalCustomers}
-          icon="👥"
+          icon={<UiUsers aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>}
           color="purple"
         />
         <StatCard
           label="Low Stock Items"
           value={stats.lowStock}
-          icon="⚠️"
+          icon={<UiTriangleAlert aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>}
           color={stats.lowStock > 0 ? "red" : "gray"}
           href="/inventory"
         />
@@ -114,10 +116,10 @@ export default async function DashboardPage() {
           Quick actions
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <QuickAction href="/pos" icon="🖥️" label="Open POS" />
-          <QuickAction href="/orders" icon="📋" label="View Orders" />
-          <QuickAction href="/products/new" icon="➕" label="Add Product" />
-          <QuickAction href="/customers" icon="👤" label="Customers" />
+          <QuickAction href="/pos" icon={<UiMonitor aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} label="Open POS" />
+          <QuickAction href="/orders" icon={<UiClipboardList aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} label="View Orders" />
+          <QuickAction href="/products/new" icon={<UiPlus aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} label="Add Product" />
+          <QuickAction href="/customers" icon={<UiUser aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} label="Customers" />
         </div>
       </div>
 

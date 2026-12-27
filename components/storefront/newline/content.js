@@ -8,6 +8,8 @@ import {
   Clock,
   MapPin,
   Phone,
+  Mail,
+  MessageCircle,
   Quote,
   Plus,
   Building2,
@@ -16,7 +18,8 @@ import {
 import { Rotate } from "./motion";
 import { infoPages } from "./pages";
 
-export function Details({ shop }) {
+export function Details({ shop, compact = false }) {
+  const wa = shop.whatsapp?.replace(/\D/g, "").replace(/^0(?=\d{9}$)/, "94");
   const url = shop.ts.contact?.maps_url;
   return (
     <div className="contacts">
@@ -26,8 +29,18 @@ export function Details({ shop }) {
           {shop.phone}
         </a>
       )}
-      {shop.email && <a href={"mailto:" + shop.email}>{shop.email}</a>}
-      {shop.address && (
+      {wa && (
+        <a target="_blank" rel="noreferrer" href={"https://wa.me/" + wa}>
+          <MessageCircle /> WhatsApp
+        </a>
+      )}
+      {!compact && shop.email && (
+        <a href={"mailto:" + shop.email}>
+          <Mail />
+          {shop.email}
+        </a>
+      )}
+      {!compact && shop.address && (
         <a
           href={
             /^https?:\/\//.test(url)
@@ -42,7 +55,7 @@ export function Details({ shop }) {
           {shop.address}
         </a>
       )}
-      {shop.ts.contact?.hours && (
+      {!compact && shop.ts.contact?.hours && (
         <span>
           <Clock />
           {shop.ts.contact.hours}
@@ -61,9 +74,7 @@ export function Top({ shop, url, offers, money }) {
       ? [
           [
             "delivery",
-            shop.prepay
-              ? "Bank transfer for products · Pay the courier on arrival"
-              : nl.cashNotice || "Pay in cash when your order arrives",
+            "Bank transfer for products · Pay the courier on arrival",
           ],
         ]
       : []),
@@ -95,7 +106,7 @@ export function Top({ shop, url, offers, money }) {
           <Rotate items={items} delay={6000} className="announcements">
             {([path, text], i) => (
               <a key={i} href={url(path)} className="bulletin">
-                <span className="signal" aria-hidden="true"/>
+                <span className="signal" aria-hidden="true" />
                 <span>{text}</span>
                 <ArrowRight />
               </a>
@@ -180,7 +191,12 @@ export function Hero({ shop, url, categories }) {
           cut = Math.ceil(words.length / 2);
         return (
           <section className="hero" aria-label="Featured collections">
-            {slides.length>1&&<span className="slide-count" aria-hidden="true">{String(i+1).padStart(2,"0")} / {String(slides.length).padStart(2,"0")}</span>}
+            {slides.length > 1 && (
+              <span className="slide-count" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")} /{" "}
+                {String(slides.length).padStart(2, "0")}
+              </span>
+            )}
             <div
               key={image}
               className="scene"

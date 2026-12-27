@@ -1,3 +1,5 @@
+
+import { MapPin as UiMapPin, Phone as UiPhone, Mail as UiMail, Clock as UiClock, MessageCircle as UiMessageCircle, Map as UiMap, Heart as UiHeart } from "lucide-react";
 // ── Theme-aware Contact Page ──────────────────────────────────────────────────
 // Each theme renders a completely different contact layout.
 
@@ -26,7 +28,7 @@ function BreezeContact({ shop, slug, ts }) {
   return (
     <div>
       <section className="py-20 px-4 sm:px-6 text-center" style={{ background: "var(--sf-hero-bg)" }}>
-        <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: "var(--sf-primary)" }}>📍 Find Us</p>
+        <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: "var(--sf-primary)" }}><UiMapPin aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> Find Us</p>
         <h1 className="text-5xl md:text-6xl font-bold mb-4" style={{ color: "var(--sf-text)" }}>Contact Us</h1>
         <p className="text-lg max-w-xl mx-auto" style={{ color: "var(--sf-text-muted)" }}>
           We'd love to hear from you. Reach out through any of the options below.
@@ -36,10 +38,10 @@ function BreezeContact({ shop, slug, ts }) {
       <section className="py-20 px-4 sm:px-6" style={{ backgroundColor: "var(--sf-bg)" }}>
         <div className="max-w-4xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            <ContactCard icon="📞" label="Phone" value={phone} href={phone ? `tel:${phone}` : null} />
-            <ContactCard icon="✉️" label="Email" value={email} href={email ? `mailto:${email}` : null} />
-            <ContactCard icon="📍" label="Address" value={address} href={contact.maps_url || null} />
-            <ContactCard icon="🕐" label="Hours" value={hours} />
+            <ContactCard icon={<UiPhone aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} label="Phone" value={phone} href={phone ? `tel:${phone}` : null} />
+            <ContactCard icon={<UiMail aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} label="Email" value={email} href={email ? `mailto:${email}` : null} />
+            <ContactCard icon={<UiMapPin aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} label="Address" value={address} href={contact.maps_url || null} />
+            <ContactCard icon={<UiClock aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} label="Hours" value={hours} />
           </div>
 
           {shop.whatsapp && (
@@ -48,7 +50,7 @@ function BreezeContact({ shop, slug, ts }) {
                 target="_blank" rel="noopener noreferrer"
                 className="inline-flex items-center gap-3 px-8 py-4 font-bold text-sm rounded-2xl transition-all hover:scale-105"
                 style={{ backgroundColor: "var(--sf-primary)", color: "var(--sf-text-on-primary)" }}>
-                💬 Chat on WhatsApp
+                <UiMessageCircle aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> Chat on WhatsApp
               </a>
             </div>
           )}
@@ -58,7 +60,7 @@ function BreezeContact({ shop, slug, ts }) {
               <a href={contact.maps_url} target="_blank" rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 w-full py-4 rounded-2xl text-sm font-semibold border transition-all hover:opacity-80"
                 style={{ borderColor: "var(--sf-border)", color: "var(--sf-text-muted)", backgroundColor: "var(--sf-bg-soft)" }}>
-                🗺️ Open in Google Maps
+                <UiMap aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> Open in Google Maps
               </a>
             </div>
           )}
@@ -83,9 +85,9 @@ function LuxeContact({ shop, slug, ts }) {
           <h1 className="text-6xl md:text-8xl font-light mb-16" style={{ color: "var(--sf-text)" }}>Contact</h1>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
             {[
-              { label: "Visit", icon: "📍", val: address },
-              { label: "Call",  icon: "📞", val: phone,  href: phone ? `tel:${phone}` : null },
-              { label: "Write", icon: "✉️", val: email,  href: email ? `mailto:${email}` : null },
+              { label: "Visit", icon: <UiMapPin aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, val: address },
+              { label: "Call",  icon: <UiPhone aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, val: phone,  href: phone ? `tel:${phone}` : null },
+              { label: "Write", icon: <UiMail aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, val: email,  href: email ? `mailto:${email}` : null },
             ].filter(c => c.val).map(c => (
               <div key={c.label}>
                 <p className="text-xs tracking-[0.4em] uppercase mb-3" style={{ color: "var(--sf-primary)" }}>{c.label}</p>
@@ -129,7 +131,7 @@ function FreshContact({ shop, slug, ts }) {
       <section className="py-20 px-6 sm:px-8 text-center" style={{ background: "var(--sf-hero-bg)" }}>
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6"
           style={{ backgroundColor: "var(--sf-primary-light)", color: "var(--sf-primary)" }}>
-          💚 Say Hello
+          <UiHeart aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> Say Hello
         </div>
         <h1 className="text-5xl md:text-6xl font-bold mb-4" style={{ color: "var(--sf-text)" }}>Get in Touch</h1>
         <p className="text-base max-w-md mx-auto" style={{ color: "var(--sf-text-muted)" }}>
@@ -140,9 +142,9 @@ function FreshContact({ shop, slug, ts }) {
       <section className="py-20 px-6 sm:px-8" style={{ backgroundColor: "var(--sf-bg)" }}>
         <div className="max-w-3xl mx-auto space-y-4">
           {[
-            { icon: "📞", label: "Give us a call",   val: phone,   href: phone  ? `tel:${phone}`   : null },
-            { icon: "✉️", label: "Drop us an email", val: email,   href: email  ? `mailto:${email}` : null },
-            { icon: "📍", label: "Come visit us",    val: address, href: contact.maps_url || null },
+            { icon: <UiPhone aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, label: "Give us a call",   val: phone,   href: phone  ? `tel:${phone}`   : null },
+            { icon: <UiMail aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, label: "Drop us an email", val: email,   href: email  ? `mailto:${email}` : null },
+            { icon: <UiMapPin aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, label: "Come visit us",    val: address, href: contact.maps_url || null },
           ].filter(c => c.val).map(c => (
             <a key={c.label} href={c.href || "#"}
               className="flex items-center gap-5 p-5 border-2 transition-all hover:scale-[1.02]"
@@ -161,7 +163,7 @@ function FreshContact({ shop, slug, ts }) {
 
           {contact.hours && (
             <div className="p-5 border-2" style={{ borderRadius: "var(--sf-radius)", backgroundColor: "var(--sf-bg-soft)", borderColor: "var(--sf-border)" }}>
-              <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "var(--sf-primary)" }}>🕐 Opening Hours</p>
+              <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "var(--sf-primary)" }}><UiClock aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> Opening Hours</p>
               <p className="text-sm whitespace-pre-line" style={{ color: "var(--sf-text)" }}>{contact.hours}</p>
             </div>
           )}
@@ -171,7 +173,7 @@ function FreshContact({ shop, slug, ts }) {
               target="_blank" rel="noopener noreferrer"
               className="flex items-center justify-center gap-3 w-full py-4 font-bold text-sm transition-all hover:scale-[1.02]"
               style={{ backgroundColor: "var(--sf-primary)", color: "var(--sf-text-on-primary)", borderRadius: "var(--sf-radius)" }}>
-              💬 Chat on WhatsApp
+              <UiMessageCircle aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> Chat on WhatsApp
             </a>
           )}
         </div>
@@ -229,7 +231,7 @@ function BoldContact({ shop, slug, ts }) {
             <a href={`https://wa.me/${shop.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer"
               className="inline-flex items-center gap-3 px-10 py-5 font-black text-sm uppercase tracking-widest transition-all hover:scale-105"
               style={{ backgroundColor: "var(--sf-primary)", color: "var(--sf-text-on-primary)", borderRadius: "var(--sf-radius)", boxShadow: "0 0 30px color-mix(in srgb, var(--sf-primary) 40%, transparent)" }}>
-              💬 CHAT ON WHATSAPP →
+              <UiMessageCircle aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> CHAT ON WHATSAPP →
             </a>
           </div>
         )}
@@ -267,7 +269,7 @@ function BistroContact({ shop, slug, ts }) {
             <div className="space-y-5">
               {address && (
                 <div className="flex items-start gap-3">
-                  <span className="text-lg mt-0.5">📍</span>
+                  <span className="text-lg mt-0.5"><UiMapPin aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span>
                   <div>
                     <p className="text-xs uppercase tracking-wider mb-0.5" style={{ color: "var(--sf-text-muted)" }}>Address</p>
                     <p className="font-medium" style={{ color: "var(--sf-text)" }}>{address}</p>
@@ -282,7 +284,7 @@ function BistroContact({ shop, slug, ts }) {
               )}
               {phone && (
                 <div className="flex items-center gap-3">
-                  <span className="text-lg">📞</span>
+                  <span className="text-lg"><UiPhone aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span>
                   <div>
                     <p className="text-xs uppercase tracking-wider mb-0.5" style={{ color: "var(--sf-text-muted)" }}>Phone</p>
                     <a href={`tel:${phone}`} className="font-medium hover:opacity-70" style={{ color: "var(--sf-text)" }}>{phone}</a>
@@ -291,7 +293,7 @@ function BistroContact({ shop, slug, ts }) {
               )}
               {email && (
                 <div className="flex items-center gap-3">
-                  <span className="text-lg">✉️</span>
+                  <span className="text-lg"><UiMail aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span>
                   <div>
                     <p className="text-xs uppercase tracking-wider mb-0.5" style={{ color: "var(--sf-text-muted)" }}>Email</p>
                     <a href={`mailto:${email}`} className="font-medium hover:opacity-70" style={{ color: "var(--sf-text)" }}>{email}</a>
@@ -315,7 +317,7 @@ function BistroContact({ shop, slug, ts }) {
                   target="_blank" rel="noopener noreferrer"
                   className="flex items-center justify-center gap-2 mt-8 py-4 font-bold text-sm transition-all hover:scale-105"
                   style={{ backgroundColor: "var(--sf-primary)", color: "var(--sf-text-on-primary)", borderRadius: "var(--sf-radius)" }}>
-                  💬 WhatsApp Reservation
+                  <UiMessageCircle aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> WhatsApp Reservation
                 </a>
               )}
             </div>

@@ -15,7 +15,7 @@ export default function OrderActions({ order, items, payments, shop }) {
   const [refundDone, setRefundDone] = useState(null);
   function buildReceiptText() {
     const lines = [];
-    lines.push(`🧾 *${shop?.name ?? "Receipt"}*`);
+    lines.push(`*${shop?.name ?? "Receipt"}*`);
     if (shop?.address_line1) lines.push(shop.address_line1 + (shop.city ? `, ${shop.city}` : ""));
     lines.push(`Order: *${order.order_number}*`);
     lines.push(`Date: ${format(new Date(order.completed_at), "MMM d, yyyy HH:mm")}`);

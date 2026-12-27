@@ -1,3 +1,5 @@
+
+import { Heart as UiHeart } from "lucide-react";
 import Link from "next/link";
 
 const WA = "94773705634";
@@ -93,7 +95,7 @@ export default function MarketingFooter({ logoUrl = null }) {
 
         {/* Bottom bar */}
         <div className="border-t border-white/5 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-white/25">© {new Date().getFullYear()} SwiftPOS · Built with ♥ for Sri Lanka</p>
+          <p className="text-xs text-white/25">© {new Date().getFullYear()} SwiftPOS · Built with <UiHeart aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> for Sri Lanka</p>
           <div className="flex items-center gap-5 text-xs text-white/25">
             <span>Colombo, Sri Lanka</span>
             <span>·</span>

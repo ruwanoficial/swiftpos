@@ -1,4 +1,6 @@
 "use client";
+import { Banknote as UiBanknote, CreditCard as UiCreditCard, Landmark as UiLandmark, Smartphone as UiSmartphone, Wallet as UiWallet } from "lucide-react";
+
 
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { formatCurrency } from "@/lib/utils/format";
@@ -35,7 +37,7 @@ const SF_STATUS_FLOW = {
 };
 
 const PAYMENT_ICONS = {
-  cash: "💵", card: "💳", bank_transfer: "🏦", payhere: "📱", cod: "💵",
+  cash: <UiBanknote aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, card: <UiCreditCard aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, bank_transfer: <UiLandmark aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, payhere: <UiSmartphone aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, cod: <UiBanknote aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>,
 };
 
 function statusLabel(s) {
@@ -246,7 +248,7 @@ function PosOrderSheet({ order, shop, onClose }) {
             {payments.map(p => (
               <div key={p.id} className="flex justify-between items-center px-4 py-3">
                 <span className="text-sm text-gray-300 capitalize">
-                  {PAYMENT_ICONS[p.method] ?? "💰"} {p.method.replace(/_/g, " ")}
+                  {PAYMENT_ICONS[p.method] ?? <UiWallet aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} {p.method.replace(/_/g, " ")}
                 </span>
                 <span className="text-sm font-semibold text-white">{formatCurrency(p.amount)}</span>
               </div>
@@ -371,7 +373,7 @@ function StorefrontOrderSheet({ order, onClose, onStatusUpdate }) {
       >
         <div className="flex items-center gap-2">
           <p className="text-sm text-white capitalize">
-            {PAYMENT_ICONS[order.payment_method] ?? "💵"} {(order.payment_method ?? "cod").replace(/_/g, " ")}
+            {PAYMENT_ICONS[order.payment_method] ?? <UiBanknote aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} {(order.payment_method ?? "cod").replace(/_/g, " ")}
           </p>
           <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
             order.payment_status === "paid"   ? "bg-green-500/15 text-green-400" :

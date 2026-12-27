@@ -1,3 +1,5 @@
+
+import { Lock as UiLock, Zap as UiZap, Undo2 as UiUndo2, Star as UiStar, Truck as UiTruck, RefreshCw as UiRefreshCw, Tag as UiTag, Trophy as UiTrophy, MessageCircle as UiMessageCircle, Mailbox as UiMailbox, ShoppingBag as UiShoppingBag } from "lucide-react";
 import Link from "next/link";
 import StorefrontProductCard from "@/components/storefront/ProductCard";
 
@@ -73,10 +75,10 @@ export default function BreezeHome({ shop, slug, featured, categories, latest, t
             {/* Hero trust row */}
             <div className="flex flex-wrap items-center gap-5">
               {[
-                { icon: "🔒", text: "Secure Checkout" },
-                { icon: "⚡", text: "Fast Delivery" },
-                { icon: "↩️", text: "Easy Returns" },
-                { icon: "⭐", text: "Top Rated" },
+                { icon: <UiLock aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, text: "Secure Checkout" },
+                { icon: <UiZap aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, text: "Fast Delivery" },
+                { icon: <UiUndo2 aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, text: "Easy Returns" },
+                { icon: <UiStar aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, text: "Top Rated" },
               ].map(b => (
                 <div key={b.text} className="flex items-center gap-1.5">
                   <span className="text-sm">{b.icon}</span>
@@ -93,10 +95,10 @@ export default function BreezeHome({ shop, slug, featured, categories, latest, t
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0" style={{ divideColor: "var(--sf-border)" }}>
             {[
-              { icon: "🚚", title: "Free Delivery", sub: "On all orders" },
-              { icon: "🔐", title: "Secure Payment", sub: "100% protected" },
-              { icon: "🔄", title: "Easy Returns", sub: "Hassle-free" },
-              { icon: "🌟", title: "Quality Guaranteed", sub: "Or your money back" },
+              { icon: <UiTruck aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Free Delivery", sub: "On all orders" },
+              { icon: <UiLock aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Secure Payment", sub: "100% protected" },
+              { icon: <UiRefreshCw aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Easy Returns", sub: "Hassle-free" },
+              { icon: <UiStar aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Quality Guaranteed", sub: "Or your money back" },
             ].map(b => (
               <div key={b.title} className="flex items-center gap-3 py-5 px-6">
                 <span className="text-2xl shrink-0">{b.icon}</span>
@@ -131,7 +133,7 @@ export default function BreezeHome({ shop, slug, featured, categories, latest, t
                     style={{ backgroundColor: "var(--sf-primary-light)" }}>
                     {cat.image_url
                       ? <img src={cat.image_url} alt={cat.name} className="w-full h-full object-cover" />
-                      : "🏷️"}
+                      : <UiTag aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>}
                   </div>
                   <span className="text-xs font-semibold leading-tight" style={{ color: "var(--sf-text)" }}>{cat.name}</span>
                 </Link>
@@ -211,19 +213,19 @@ export default function BreezeHome({ shop, slug, featured, categories, latest, t
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               {
-                icon: "🏆", title: "Premium Quality",
+                icon: <UiTrophy aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Premium Quality",
                 body: "Every product is carefully selected and quality-checked before it reaches you.",
               },
               {
-                icon: "⚡", title: "Fast Shipping",
+                icon: <UiZap aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Fast Shipping",
                 body: "We process orders quickly so your purchases arrive when you need them.",
               },
               {
-                icon: "💬", title: "Friendly Support",
+                icon: <UiMessageCircle aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Friendly Support",
                 body: "Got a question? We're always available on WhatsApp to help you out.",
               },
               {
-                icon: "🔐", title: "Safe & Secure",
+                icon: <UiLock aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Safe & Secure",
                 body: "Your payments and personal data are always protected with us.",
               },
             ].map(f => (
@@ -269,7 +271,7 @@ export default function BreezeHome({ shop, slug, featured, categories, latest, t
       {/* ── Newsletter CTA ── */}
       <section className="py-20 px-4 sm:px-6" style={{ background: "linear-gradient(135deg, var(--sf-primary) 0%, color-mix(in srgb, var(--sf-primary) 70%, var(--sf-accent)) 100%)" }}>
         <div className="max-w-2xl mx-auto text-center">
-          <p className="text-4xl mb-4">📬</p>
+          <p className="text-4xl mb-4"><UiMailbox aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></p>
           <h2 className="text-3xl font-bold text-white mb-3">Stay in the loop</h2>
           <p className="text-white/80 mb-8">Get notified about new arrivals, exclusive deals, and more. Message us on WhatsApp to stay connected!</p>
           <div className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
@@ -296,7 +298,7 @@ export default function BreezeHome({ shop, slug, featured, categories, latest, t
 
       {!featured?.length && !latest?.length && (
         <section className="py-32 text-center" style={{ backgroundColor: "var(--sf-bg)" }}>
-          <div className="text-5xl mb-4">🛍️</div>
+          <div className="text-5xl mb-4"><UiShoppingBag aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
           <h2 className="text-2xl font-bold mb-2" style={{ color: "var(--sf-text)" }}>Coming soon</h2>
           <p style={{ color: "var(--sf-text-muted)" }}>Products are being added. Check back soon!</p>
         </section>

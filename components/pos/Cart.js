@@ -1,4 +1,6 @@
 "use client";
+import { User as UiUser } from "lucide-react";
+
 
 import { useEffect, useState } from "react";
 import { useCartStore } from "@/lib/store/cart-store";
@@ -87,7 +89,7 @@ export default function Cart({ shopId, onOrderComplete, isOnline = true, queueCh
   // Online success screen
   if (lastOrder) {
     const waText = encodeURIComponent(
-      `🧾 Receipt — ${lastOrder.order_number}\nTotal: ${formatCurrency(lastOrder.total)}\nThank you for your purchase!`
+      `Receipt — ${lastOrder.order_number}\nTotal: ${formatCurrency(lastOrder.total)}\nThank you for your purchase!`
     );
     const customerPhone = lastOrder.customer_phone?.replace(/[^0-9]/g, "");
     const waUrl = customerPhone
@@ -149,7 +151,7 @@ export default function Cart({ shopId, onOrderComplete, isOnline = true, queueCh
         {/* Customer badge */}
         {customer && (
           <div className="px-3 py-2 bg-blue-50 border-b border-blue-100 flex items-center justify-between text-xs">
-            <span className="text-blue-700 font-medium">👤 {customer.name}</span>
+            <span className="text-blue-700 font-medium"><UiUser aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> {customer.name}</span>
           </div>
         )}
 

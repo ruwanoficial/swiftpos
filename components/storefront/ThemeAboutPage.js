@@ -1,3 +1,5 @@
+
+import { Phone as UiPhone, Mail as UiMail, MapPin as UiMapPin, Clock as UiClock, Leaf as UiLeaf, Heart as UiHeart, Handshake as UiHandshake, Sparkles as UiSparkles } from "lucide-react";
 import Link from "next/link";
 
 // ── Breeze About — clean 2-col, light, professional ─────────────────────────
@@ -44,9 +46,9 @@ function BreezeAbout({ shop, slug, ts }) {
             <h2 className="text-2xl font-bold mb-8 text-center" style={{ color: "var(--sf-text)" }}>Get in Touch</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
-                { icon: "📞", label: "Phone", val: contact.phone || shop.phone },
-                { icon: "✉️", label: "Email", val: contact.email || shop.email },
-                { icon: "📍", label: "Address", val: contact.address || shop.city },
+                { icon: <UiPhone aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, label: "Phone", val: contact.phone || shop.phone },
+                { icon: <UiMail aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, label: "Email", val: contact.email || shop.email },
+                { icon: <UiMapPin aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, label: "Address", val: contact.address || shop.city },
               ].filter(c => c.val).map(c => (
                 <div key={c.label} className="p-6 rounded-2xl text-center"
                   style={{ backgroundColor: "var(--sf-bg-card)", border: "1px solid var(--sf-border)" }}>
@@ -59,7 +61,7 @@ function BreezeAbout({ shop, slug, ts }) {
             {contact.hours && (
               <div className="mt-4 p-5 rounded-2xl text-center"
                 style={{ backgroundColor: "var(--sf-bg-card)", border: "1px solid var(--sf-border)" }}>
-                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: "var(--sf-primary)" }}>🕐 Hours</p>
+                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: "var(--sf-primary)" }}><UiClock aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> Hours</p>
                 <p className="text-sm whitespace-pre-line" style={{ color: "var(--sf-text)" }}>{contact.hours}</p>
               </div>
             )}
@@ -139,7 +141,7 @@ function FreshAbout({ shop, slug, ts }) {
       <section className="py-20 px-6 sm:px-8 text-center" style={{ background: "var(--sf-hero-bg)" }}>
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6"
           style={{ backgroundColor: "var(--sf-primary-light)", color: "var(--sf-primary)" }}>
-          🌿 Our Story
+          <UiLeaf aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> Our Story
         </div>
         <h1 className="text-5xl md:text-6xl font-bold mb-4" style={{ color: "var(--sf-text)" }}>{title}</h1>
         <p className="text-base max-w-lg mx-auto" style={{ color: "var(--sf-text-muted)" }}>
@@ -171,10 +173,10 @@ function FreshAbout({ shop, slug, ts }) {
         <div className="max-w-4xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
             {[
-              { icon: "🌿", title: "Natural",    desc: "Always fresh" },
-              { icon: "💚", title: "Ethical",    desc: "Sustainably sourced" },
-              { icon: "🤝", title: "Community",  desc: "Local first" },
-              { icon: "✨", title: "Quality",    desc: "No compromises" },
+              { icon: <UiLeaf aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Natural",    desc: "Always fresh" },
+              { icon: <UiHeart aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Ethical",    desc: "Sustainably sourced" },
+              { icon: <UiHandshake aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Community",  desc: "Local first" },
+              { icon: <UiSparkles aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Quality",    desc: "No compromises" },
             ].map(v => (
               <div key={v.title} className="text-center p-5 rounded-2xl"
                 style={{ backgroundColor: "var(--sf-bg-card)", border: "1px solid var(--sf-border)" }}>
@@ -191,12 +193,12 @@ function FreshAbout({ shop, slug, ts }) {
       {(contact.phone || contact.email || contact.address || shop.phone) && (
         <section className="py-16 px-6 sm:px-8" style={{ backgroundColor: "var(--sf-bg)" }}>
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-2xl font-bold mb-8" style={{ color: "var(--sf-text)" }}>🌿 Visit or Contact Us</h2>
+            <h2 className="text-2xl font-bold mb-8" style={{ color: "var(--sf-text)" }}><UiLeaf aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> Visit or Contact Us</h2>
             <div className="flex flex-wrap justify-center gap-4">
               {[
-                { icon: "📞", val: contact.phone || shop.phone, href: `tel:${contact.phone || shop.phone}` },
-                { icon: "✉️", val: contact.email || shop.email, href: `mailto:${contact.email || shop.email}` },
-                { icon: "📍", val: contact.address || shop.city, href: contact.maps_url || null },
+                { icon: <UiPhone aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, val: contact.phone || shop.phone, href: `tel:${contact.phone || shop.phone}` },
+                { icon: <UiMail aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, val: contact.email || shop.email, href: `mailto:${contact.email || shop.email}` },
+                { icon: <UiMapPin aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, val: contact.address || shop.city, href: contact.maps_url || null },
               ].filter(c => c.val).map(c => (
                 <a key={c.icon} href={c.href || "#"}
                   className="flex items-center gap-2 px-5 py-3 rounded-full font-medium text-sm transition-all hover:scale-105"
@@ -206,7 +208,7 @@ function FreshAbout({ shop, slug, ts }) {
               ))}
             </div>
             {contact.hours && (
-              <p className="mt-6 text-sm" style={{ color: "var(--sf-text-muted)" }}>🕐 {contact.hours}</p>
+              <p className="mt-6 text-sm" style={{ color: "var(--sf-text-muted)" }}><UiClock aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> {contact.hours}</p>
             )}
           </div>
         </section>
@@ -356,13 +358,13 @@ function BistroAbout({ shop, slug, ts }) {
               <div className="space-y-4">
                 {(contact.address || shop.city) && (
                   <div className="flex items-start gap-3">
-                    <span className="text-base mt-0.5">📍</span>
+                    <span className="text-base mt-0.5"><UiMapPin aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span>
                     <p className="text-sm" style={{ color: "var(--sf-text-muted)" }}>{contact.address || shop.city}</p>
                   </div>
                 )}
                 {(contact.phone || shop.phone) && (
                   <div className="flex items-center gap-3">
-                    <span className="text-base">📞</span>
+                    <span className="text-base"><UiPhone aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span>
                     <a href={`tel:${contact.phone || shop.phone}`} className="text-sm hover:opacity-70" style={{ color: "var(--sf-text-muted)" }}>
                       {contact.phone || shop.phone}
                     </a>
@@ -370,7 +372,7 @@ function BistroAbout({ shop, slug, ts }) {
                 )}
                 {(contact.email || shop.email) && (
                   <div className="flex items-center gap-3">
-                    <span className="text-base">✉️</span>
+                    <span className="text-base"><UiMail aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span>
                     <a href={`mailto:${contact.email || shop.email}`} className="text-sm hover:opacity-70" style={{ color: "var(--sf-text-muted)" }}>
                       {contact.email || shop.email}
                     </a>

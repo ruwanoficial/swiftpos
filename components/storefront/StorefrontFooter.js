@@ -1,3 +1,5 @@
+
+import { Phone as UiPhone, Mail as UiMail, MapPin as UiMapPin, Clock as UiClock } from "lucide-react";
 import Link from "next/link";
 
 export default function StorefrontFooter({ shop, slug, ts }) {
@@ -87,22 +89,22 @@ export default function StorefrontFooter({ shop, slug, ts }) {
             <div className="flex flex-col gap-2.5 text-sm" style={{ color: "var(--sf-text-muted)" }}>
               {(ts?.contact?.phone || shop.phone) && (
                 <a href={`tel:${ts?.contact?.phone || shop.phone}`} className="flex items-center gap-2 hover:opacity-70 transition-opacity">
-                  <span className="text-base">📞</span> {ts?.contact?.phone || shop.phone}
+                  <span className="text-base"><UiPhone aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span> {ts?.contact?.phone || shop.phone}
                 </a>
               )}
               {(ts?.contact?.email || shop.email) && (
                 <a href={`mailto:${ts?.contact?.email || shop.email}`} className="flex items-center gap-2 hover:opacity-70 transition-opacity">
-                  <span className="text-base">✉️</span> {ts?.contact?.email || shop.email}
+                  <span className="text-base"><UiMail aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span> {ts?.contact?.email || shop.email}
                 </a>
               )}
               {(ts?.contact?.address || shop.city) && (
                 <span className="flex items-center gap-2">
-                  <span className="text-base">📍</span> {ts?.contact?.address || [shop.city, shop.country].filter(Boolean).join(", ")}
+                  <span className="text-base"><UiMapPin aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span> {ts?.contact?.address || [shop.city, shop.country].filter(Boolean).join(", ")}
                 </span>
               )}
               {ts?.contact?.hours && (
                 <span className="flex items-start gap-2">
-                  <span className="text-base mt-0.5">🕐</span>
+                  <span className="text-base mt-0.5"><UiClock aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span>
                   <span className="whitespace-pre-line">{ts.contact.hours}</span>
                 </span>
               )}

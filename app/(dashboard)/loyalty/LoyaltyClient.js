@@ -1,4 +1,6 @@
 "use client";
+import { Medal as UiMedal } from "lucide-react";
+
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -192,13 +194,13 @@ export default function LoyaltyClient({ program: initial, topCustomers, recentTx
               <p className="text-xs text-gray-500 dark:text-gray-400">Tiers are based on total points ever earned, not current balance.</p>
               <div className="grid grid-cols-3 gap-3">
                 <div className="text-center p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20">
-                  <div className="text-lg mb-1">🥉</div>
+                  <div className="text-lg mb-1"><UiMedal aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
                   <p className="text-xs font-bold text-amber-700 dark:text-amber-400">Bronze</p>
                   <p className="text-xs text-amber-600 dark:text-amber-500 mt-1">0 pts</p>
                 </div>
                 <div className="p-3 rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10">
                   <div className="text-center">
-                    <div className="text-lg mb-1">🥈</div>
+                    <div className="text-lg mb-1"><UiMedal aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
                     <p className="text-xs font-bold text-gray-700 dark:text-gray-300">Silver</p>
                     <input type="number" min="1" value={f.tier_silver_threshold}
                       onChange={e => setForm(x => ({ ...x, tier_silver_threshold: e.target.value }))}
@@ -208,7 +210,7 @@ export default function LoyaltyClient({ program: initial, topCustomers, recentTx
                 </div>
                 <div className="p-3 rounded-xl bg-yellow-50 dark:bg-yellow-500/10 border border-yellow-200 dark:border-yellow-500/20">
                   <div className="text-center">
-                    <div className="text-lg mb-1">🥇</div>
+                    <div className="text-lg mb-1"><UiMedal aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
                     <p className="text-xs font-bold text-yellow-700 dark:text-yellow-400">Gold</p>
                     <input type="number" min="1" value={f.tier_gold_threshold}
                       onChange={e => setForm(x => ({ ...x, tier_gold_threshold: e.target.value }))}

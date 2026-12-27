@@ -1,4 +1,6 @@
 "use client";
+import { Package as UiPackage } from "lucide-react";
+
 
 import Link from "next/link";
 import { useStorefrontCart } from "@/lib/store/storefront-cart-store";
@@ -32,7 +34,7 @@ export default function StorefrontProductCard({ product, slug }) {
           <img src={image.url} alt={product.name}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-5xl opacity-30">📦</div>
+          <div className="w-full h-full flex items-center justify-center text-5xl opacity-30"><UiPackage aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
         )}
 
         {/* Hover overlay */}

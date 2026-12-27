@@ -1,4 +1,8 @@
 "use client";
+import { Store as UiStore, Receipt as UiReceipt, ChartColumn as UiChartColumn, Globe as UiGlobe, CreditCard as UiCreditCard, Package as UiPackage, ShoppingCart as UiShoppingCart, CircleCheck as UiCircleCheck, Settings as UiSettings, Info as UiInfo, AlarmClock as UiAlarmClock } from "lucide-react";
+
+import { Keyboard } from "lucide-react";
+import { CategoriesTab } from "../storefront-admin/StorefrontAdminClient";
 import { Editor } from "@/components/storefront/newline/Editor";
 
 import Transfers from "@/components/billing/Transfers";
@@ -8,13 +12,13 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 const TABS = [
-  { id: "pos", label: "POS", icon: "Keys" },
-  { id: "store", label: "Store", icon: "🏪" },
-  { id: "receipt", label: "Receipt", icon: "🧾" },
-  { id: "tax", label: "Tax", icon: "📊" },
-  { id: "storefront", label: "Storefront", icon: "🌐" },
-  { id: "payhere", label: "PayHere", icon: "💳" },
-  { id: "billing", label: "Billing", icon: "📦" },
+  { id: "pos", label: "POS", icon: <Keyboard size="1em"/> },
+  { id: "store", label: "Store", icon: <UiStore aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> },
+  { id: "receipt", label: "Receipt", icon: <UiReceipt aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> },
+  { id: "tax", label: "Tax", icon: <UiChartColumn aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> },
+  { id: "storefront", label: "Storefront", icon: <UiGlobe aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> },
+  { id: "payhere", label: "PayHere", icon: <UiCreditCard aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> },
+  { id: "billing", label: "Billing", icon: <UiPackage aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> },
 ];
 
 const STOREFRONT_THEMES = [
@@ -49,7 +53,7 @@ const PALETTE_PRESETS = [
   { name: "Slate",   primary: "#334155", accent: "#64748B" },
 ];
 
-export default function SettingsClient({ shop:initialShop, initialTab="store", subscription }) {
+export default function SettingsClient({ categories, shop:initialShop, initialTab="store", subscription }) {
   const [shop,setShop]=useState(initialShop);
   const [tab, setTab] = useState(initialTab);
 
@@ -78,7 +82,7 @@ export default function SettingsClient({ shop:initialShop, initialTab="store", s
       {tab === "pos" && <PosTab shop={shop} />}
       {tab === "receipt" && <ReceiptTab shop={shop} onSaved={payload=>setShop(prev=>({...prev,...payload}))} />}
       {tab === "tax" && <TaxTab shop={shop} />}
-      {tab === "storefront" && <StorefrontTab shop={shop} onSaved={payload=>setShop(prev=>({...prev,...payload}))} />}
+      {tab === "storefront" && <><StorefrontTab categories={categories} shop={shop} onSaved={payload=>setShop(prev=>({...prev,...payload}))} /><CategoriesTab shop={shop}/></>}
       {tab === "payhere" && <PayHereTab shop={shop} />}
       {tab === "billing" && <BillingTab subscription={subscription} shop={shop} />}
     </div>
@@ -479,7 +483,7 @@ function TaxTab({ shop }) {
 
 /* ─────────────────────────────────────────────────── STOREFRONT TAB ─── */
 
-function StorefrontTab({ shop,onSaved }) {
+function StorefrontTab({ categories, shop,onSaved }) {
   const currentThemeSettings = shop.theme_settings ?? {};
   const [form, setForm] = useState({
     storefront_allow_orders:shop.storefront_allow_orders??false,
@@ -503,6 +507,7 @@ function StorefrontTab({ shop,onSaved }) {
     pos_custom_domain: shop.pos_custom_domain ?? "",
     theme_settings: {
       ...currentThemeSettings,
+      newline: {...currentThemeSettings.newline,prepay:true},
       hero: {
         heading: currentThemeSettings.hero?.heading ?? shop.name ?? "",
         subheading: currentThemeSettings.hero?.subheading ?? shop.description ?? "",
@@ -584,14 +589,14 @@ function StorefrontTab({ shop,onSaved }) {
           <div>
             <p className="text-sm font-semibold text-gray-900 dark:text-white">Enable storefront</p>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              Your public URL: <span className="font-mono">/store/{shop.slug}</span>
+              Your public URL: <a href={"/store/"+shop.slug} target="_blank" rel="noreferrer" className="font-mono underline">/store/{shop.slug}</a>
             </p>
           </div>
           <Toggle checked={form.storefront_enabled} onChange={(v) => update("storefront_enabled", v)} />
         </div>
       </SettingsCard>
 
-      <SettingsCard title="Website Theme" description="Customize PC Mart in Storefront to edit the menu, banners and homepage.">
+      <SettingsCard title="Website Theme" description="Customize PC Mart below to edit the menu, banners and homepage.">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {STOREFRONT_THEMES.filter(t=>t.id==="newline"||t.id===shop.storefront_theme).map((theme) => (
             <button
@@ -612,12 +617,12 @@ function StorefrontTab({ shop,onSaved }) {
       </SettingsCard>
 
       {form.storefront_theme==="newline" && <>
-        <SettingsCard title="PC Mart checkout" description="Enable prices and ordering. Configure bank transfers in Storefront / Settings.">
+        <SettingsCard title="PC Mart checkout" description="Customers sign in and transfer the product total before packing. They pay the courier on arrival. Enter the shop account below to accept orders.">
         {["storefront_show_prices","storefront_allow_orders"].map(k=><label key={k} className="flex justify-between py-2">{k==="storefront_show_prices"?"Show prices":"Accept orders"}<input type="checkbox" checked={form[k]} onChange={e=>update(k,e.target.checked)}/></label>)}
-        <Field label="Delivery fee (0 to confirm by phone)" type="number" value={form.storefront_delivery_fee} onChange={v=>update("storefront_delivery_fee",Math.max(0,Number(v)))}/>
+        <div className="grid gap-4 sm:grid-cols-2">{Object.entries({bankName:"Bank",branch:"Branch",accountName:"Account holder",accountNumber:"Account number"}).map(([k,label])=><Field key={k} label={label} value={form.theme_settings.newline[k]||""} onChange={v=>updateTheme("newline",k,v)}/>)}</div>
         <Field label="Minimum order" type="number" value={form.storefront_min_order} onChange={v=>update("storefront_min_order",Math.max(0,Number(v)))}/>
         </SettingsCard>
-        <Editor value={form.theme_settings.newline} change={(k,v)=>updateTheme("newline",k,v)}/>
+        <Editor categories={categories} value={form.theme_settings.newline} change={(k,v)=>updateTheme("newline",k,v)}/>
       </>}
       {/* Content */}
       <SettingsCard title="Content" description="What customers see on your storefront.">
@@ -635,7 +640,7 @@ function StorefrontTab({ shop,onSaved }) {
               rows={3} placeholder="Tell customers what makes your shop special..."
               className="w-full rounded-xl px-3 py-2.5 text-sm border bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none" />
           </div>
-          <Field label="Announcement Bar" value={form.storefront_announcement} onChange={(v) => update("storefront_announcement", v)} placeholder="🎉 Free delivery on orders above Rs. 2,000!" />
+          <Field label="Announcement Bar" value={form.storefront_announcement} onChange={(v) => update("storefront_announcement", v)} placeholder="Free delivery on orders above Rs. 2,000!" />
         </div>
       </SettingsCard>
 
@@ -683,7 +688,7 @@ function StorefrontTab({ shop,onSaved }) {
               <Field label="Contact Address" value={form.theme_settings.contact.address} onChange={(v) => updateTheme("contact", "address", v)} />
               <Field label="Map location (place and town or coordinates)" value={form.theme_settings.contact.map_query} onChange={(v) => updateTheme("contact", "map_query", v)} />
               <Field label="Google Maps URL" value={form.theme_settings.contact.maps_url} onChange={(v) => updateTheme("contact", "maps_url", v)} />
-              <textarea
+              <p className="text-sm font-medium">Opening hours</p><textarea aria-label="Opening hours"
                 value={form.theme_settings.contact.hours}
                 onChange={(e) => updateTheme("contact", "hours", e.target.value)}
                 rows={3}
@@ -766,7 +771,7 @@ function StorefrontTab({ shop,onSaved }) {
                   {shop.name[0]}
                 </div>
                 <span className="text-xs font-semibold text-white flex-1">{shop.name || "Your Shop"}</span>
-                <div className="text-white/60 text-xs">🛒</div>
+                <div className="text-white/60 text-xs"><UiShoppingCart aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
               </div>
               {/* Fake hero */}
               <div className="p-4" style={{ background: `linear-gradient(135deg, ${primary}18, ${accent}10)` }}>
@@ -885,7 +890,7 @@ function PayHereTab({ shop }) {
       {/* Status banner */}
       <div className={`rounded-2xl p-5 border-2 ${form.payhere_enabled ? "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30" : "bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30"}`}>
         <div className="flex items-start gap-3">
-          <span className="text-2xl">{form.payhere_enabled ? "✅" : "⚙️"}</span>
+          <span className="text-2xl">{form.payhere_enabled ? <UiCircleCheck aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> : <UiSettings aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>}</span>
           <div>
             <p className="font-semibold text-gray-900 dark:text-white text-sm">
               {form.payhere_enabled ? "PayHere is enabled" : "PayHere is disabled"}
@@ -972,7 +977,7 @@ function PayHereTab({ shop }) {
 
       {/* Info box */}
       <div className="bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 rounded-2xl p-4 flex gap-3">
-        <span className="text-blue-500 text-lg shrink-0">ℹ️</span>
+        <span className="text-blue-500 text-lg shrink-0"><UiInfo aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span>
         <div className="text-xs text-blue-700 dark:text-blue-300 space-y-1">
           <p className="font-semibold">How to set up PayHere</p>
           <ol className="list-decimal list-inside space-y-0.5 text-blue-600 dark:text-blue-400">
@@ -1058,7 +1063,7 @@ function BillingTab({ subscription, shop }) {
                   </div>
                 </div>
               ) : (
-                <div className="w-16 h-16 bg-red-100 dark:bg-red-500/20 rounded-full flex items-center justify-center text-2xl">⏰</div>
+                <div className="w-16 h-16 bg-red-100 dark:bg-red-500/20 rounded-full flex items-center justify-center text-2xl"><UiAlarmClock aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
               )}
             </div>
           )}
@@ -1077,8 +1082,10 @@ function BillingTab({ subscription, shop }) {
             </div>
           ))}
         </div>
+        <button type="button" className="mt-5 rounded-xl bg-violet-600 px-5 py-3 font-semibold text-white hover:bg-violet-700" onClick={()=>{setPlanId(currentPlan?.id||"starter");document.getElementById("subscription-payment")?.scrollIntoView({behavior:"smooth"})}}>Make a payment</button>
+        <p className="text-sm mt-2">Renewing adds one month. A new plan or an expired subscription starts on approval.</p>
       </SettingsCard>
-
+      <Transfers plan={planId} setPlan={setPlanId}/>
       {/* Plan cards */}
       <div>
         <h2 className="text-base font-bold text-gray-900 dark:text-white mb-4">Choose or renew your plan</h2>
@@ -1125,7 +1132,7 @@ function BillingTab({ subscription, shop }) {
         </div>
       </div>
 
-      <Transfers plan={planId} setPlan={setPlanId}/>
+
     </div>
   );
 }
@@ -1240,7 +1247,7 @@ function LogoUpload({ shopId, logoUrl, onChange }) {
         <div className="w-16 h-16 rounded-xl border-2 border-dashed border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 flex items-center justify-center overflow-hidden shrink-0">
           {logoUrl
             ? <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
-            : <span className="text-2xl">🏪</span>
+            : <span className="text-2xl"><UiStore aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span>
           }
         </div>
 

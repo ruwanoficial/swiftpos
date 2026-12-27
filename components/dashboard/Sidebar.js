@@ -64,7 +64,7 @@ const NAV = [
   {
     label: "Manage",
     items: [
-      { href: "/storefront-admin", label: "Storefront", icon: Globe },
+      { href: "/online-orders", label: "Online Orders", icon: Globe },
       { href: "/staff",            label: "Staff",      icon: UserCheck },
       { href: "/settings",         label: "Settings",   icon: Settings },
     ],
@@ -141,7 +141,7 @@ export default function Sidebar({ shop, subscription, isSuperAdmin = false }) {
           </Link>
         )}
 
-        <Link href="/storefront-admin"
+        <Link href="/settings?tab=storefront"
           className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-gray-500 dark:text-gray-500 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
           <Store className="w-3.5 h-3.5 shrink-0" />
           {shop?.slug ? `store/${shop.slug}` : "Your storefront"}

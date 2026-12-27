@@ -9,7 +9,8 @@
 5. Apply database/migrations/phase17_pc_mart.sql after phases 12, 13 and 14 to default new shops to PC Mart and protect root and www aliases.
 6. Apply database/migrations/phase18_billing.sql for SwiftPOS subscriptions. Verify SUPER_ADMIN_EMAIL and the server-only service role key.
 7. Apply database/migrations/phase19_trial_lifecycle.sql after phase 18. This updates the recurring Starter rate to LKR 1,490 and schedules only new trial subscriptions for deletion. Existing payment amounts are retained.
-8. Deploy the root application. Verify the marketing homepage, sign-in, dashboard and an existing shop before opening the new shop.
+8. Apply database/migrations/phase20_online_orders.sql after phases 9, 14 and 15. Run phase 20 again if you repeat phases 9, 14 or 15. PC Mart requires this migration before accepting new purchases. It creates the private transfer receipt table, updates notifications and enforces bank transfer checkout.
+9. Deploy the root application. Verify the marketing homepage, sign-in, dashboard and an existing shop before opening the new shop.
 
 If stock decreased but a receipt is missing, check the shop slug in database/diagnostics/pos_sales.sql and run that read-only query in the Supabase SQL editor. Compare the order number, time and stock movements before entering the sale again.
 
@@ -43,18 +44,18 @@ Add the main SwiftPOS domain to the Vercel project and follow its assigned DNS r
 ## Set up the merchant account
 
 1. Sign up through the normal SwiftPOS customer flow and activate the purchased plan for Newline Computers. Use that account for inventory and settings.
-2. In Storefront / Themes choose PC Mart, then save changes. Configure the logo, promotions, repairs, policies and contact details. Set up bank transfers using the steps below before publishing.
+2. In Settings → Storefront choose PC Mart, then save changes. Configure the logo, promotions, repairs, policies and contact details. Set up bank transfers using the steps below before publishing.
 3. Use 077 111 0207 for calls and WhatsApp, Divulapitiya Rd, Minuwangoda for the address and 8 am–6 pm Monday through Saturday, closed Sundays and Poya days. Enter Prompt Express and buyer-paid shipping on the delivery page. The buyer pays the courier directly on arrival. Bank transfer checkout ignores the merchant delivery fee.
 4. Enter approved reviews manually. The supplied listing is https://share.google/ARrb3Jp2xiFJ1T4MC. Add brands, categories and products in the POS. Activate products and enable storefront visibility. Check category visibility too.
-5. Open the actual store link in Storefront → Overview. Check a product addition, price change and removal in a second tab. Open shops check for updates every 12 seconds and on focus.
-6. Place a test order on staging. Verify the stock change in the register and the order in Storefront → Overview. Cancel it and verify tracked stock returns once. Web orders use storefront_orders and storefront_order_items and remain separate from register sales reports. Ringing up the same order again would deduct stock twice.
+5. Open the actual store link in Settings → Storefront. Check a product addition, price change and removal in a second tab. Open shops check for updates every 12 seconds and on focus.
+6. Place a test order on staging. Verify the stock change in the register and the order in Online Orders. Cancel it and verify tracked stock returns once. Web orders use storefront_orders and storefront_order_items and remain separate from register sales reports. Ringing up the same order again would deduct stock twice.
 
 ## PC Mart bank transfers
 
 1. Enable Supabase email and password authentication. Use a test customer to check the confirmation email and sign-in flow. Customers use Supabase Auth with a separate storefront session cookie. A customer account does not create a SwiftPOS shop or staff profile.
-2. In Storefront / Settings choose Bank transfer before packing. Fill in the receiving bank, branch, account holder and account number. Use only details intended for customers. Save with Store Online, Show Prices and Accept Online Orders enabled. Existing merchants keep cash on delivery unless they opt in.
-3. Review custom announcements and policies for outdated payment text. Check a test order from a phone. Verify that the amount equals the product subtotal even with a nonzero delivery fee configured. The buyer can revisit the bank instructions in My account.
-4. In Storefront / Overview match the order reference and full amount to a settled deposit in your bank account. Click Verify bank payment only after checking receipt. Start packing, mark packed, enter the tracking number and mark dispatched. The buyer pays the courier separately on arrival.
+2. In Settings → Storefront find PC Mart checkout. Fill in the receiving bank, branch, account holder and account number. Use only details intended for customers. Save with Store Online, Show Prices and Accept Online Orders enabled. All PC Mart shops require bank transfers for new orders. Check the phone and WhatsApp fields before opening checkout.
+3. Review custom announcements and policies for outdated payment text. Check a test order from a phone. Verify that the amount equals the product subtotal even with a nonzero delivery fee configured. The buyer can upload a bank receipt (JPG, PNG or PDF up to 2 MB) after checkout or later in My account. The shop receives notifications for the reservation and the receipt. Unpaid reservations hold inventory until cancelled.
+4. In Online Orders download the receipt and match the order reference and full amount to a settled deposit in your bank account. Click Verify bank payment only after checking receipt. Start packing, mark packed, enter the tracking number and mark as shipped. The buyer pays the courier separately on arrival.
 5. An unpaid order reserves stock until staff cancel it. Cancel unpaid orders manually to release stock. The current workflow does not automate refunds or bank reconciliation.
 
 ## Merchant controls
@@ -63,9 +64,9 @@ PC Mart is the only selectable layout. The internal ID remains newline to preser
 
 Upload the shop logo under Settings → Storefront → Content and save. Invoices use this logo automatically. Settings → Receipt controls whether receipts also show it. The shop-logos bucket and policies are defined in database/rls_policies.sql.
 
-Under Storefront → Customize, enter a map location (place and town or decimal coordinates) and a Google Maps share link for directions. A blank location falls back to the contact address.
+Under Settings → Storefront, enter a map location (place and town or decimal coordinates) and a Google Maps share link for directions. A blank location falls back to the contact address.
 
-Storefront / Customize controls the menu, category links, slide destinations, homepage order, promotional banners, section copy, reviews and policy pages. Save changes before switching tabs. Set products to Featured to curate picks. Without featured stock, picks use recent available products. New arrivals always use creation order. A compare-at price above the selling price creates an automatic promotion. Clear a manual banner headline to restore automatic deals.
+Settings → Storefront controls the menu, category links, slide destinations, homepage order, promotional banners, section copy, reviews and policy pages. Save changes before switching tabs. Set products to Featured to curate picks. Without featured stock, picks use recent available products. New arrivals always use creation order. A compare-at price above the selling price creates an automatic promotion. Clear a manual banner headline to restore automatic deals.
 
 ## Platform administration
 

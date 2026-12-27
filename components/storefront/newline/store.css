@@ -207,3 +207,19 @@
 @keyframes pcTimer {from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes pcBulletin {from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @keyframes pcSignal {0%{transform:scale(.7);opacity:.9}75%,100%{transform:scale(2.5);opacity:0}}
+
+.nl .social-links{display:flex;gap:10px;flex-wrap:wrap}
+.nl .columns .social-links a{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ffffff0d;color:inherit}
+.nl .columns>div{min-width:0;overflow-wrap:anywhere}
+.nl .columns>div>p{max-width:31ch;line-height:1.6;font-size:14px}
+.nl .contacts svg{flex:none}
+.nl .visit .contacts,.nl .transfer .fields,.nl .transfer .contacts{margin-block:18px}
+.nl .contacts span{white-space:pre-line}
+.nl .transfer input{max-width:100%}
+@media(min-width:1024px){.nl footer .columns{grid-template-columns:1.35fr .8fr 1fr 1.5fr;gap:3vw}}
+
+.nl .order-progress{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:0;margin:20px 0;font-size:12px;text-align:center}
+.nl .order-progress li{border-top:4px solid #ffffff26;color:#94a3b8;padding-top:8px}
+.nl .order-progress .reached{border-color:currentColor;color:#69d2ff}
+.nl .order-progress [aria-current]{font-weight:700}
+@media(max-width:630px){.nl .order-progress{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px;font-size:11px}}

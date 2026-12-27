@@ -1,6 +1,6 @@
 "use client";
 import { blocks, blockOrder, defaultMenu, destinations } from "./catalog.mjs";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 const field =
   "w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm bg-white dark:bg-gray-900 dark:text-white";
@@ -11,9 +11,13 @@ export function Editor({ value = {}, change, categories = [] }) {
     next.splice(i + offset, 0, ...next.splice(i, 1));
     change("order", next);
   }
-  const menu = Array.isArray(value.menu) ? value.menu : defaultMenu;
+  const menu = (Array.isArray(value.menu) ? value.menu : defaultMenu).filter(
+    (item) => item.target !== "brands",
+  );
   const targets = {
-    ...destinations,
+    ...Object.fromEntries(
+      Object.entries(destinations).filter(([key]) => key !== "brands"),
+    ),
     ...Object.fromEntries(categories.map((c) => ["category:" + c.id, c.name])),
   };
   function updateItem(i, patch) {
@@ -233,7 +237,7 @@ export function Editor({ value = {}, change, categories = [] }) {
         "Announcements and slider": {
           announcement2: "Second announcement",
           announcement3: "Third announcement",
-          cashNotice: "Cash on delivery message",
+
           repairNotice: "Repair message",
           repairSlideLabel: "Repair slide label",
           repairSlideTitle: "Repair slide heading",
@@ -387,6 +391,10 @@ export function OnlineInbox({ orders, enquiries, shop }) {
     [messages, list] = useState(enquiries),
     [error, warn] = useState(""),
     [busy, wait] = useState(false);
+  useEffect(() => {
+    set(orders);
+    list(enquiries);
+  }, [orders, enquiries]);
   async function update(row, patch, question) {
     wait(true);
     warn("");
@@ -413,36 +421,72 @@ export function OnlineInbox({ orders, enquiries, shop }) {
   return (
     <section className="bg-white dark:bg-gray-800 rounded-xl p-5 space-y-4">
       <h2 className="font-semibold">Online orders and enquiries</h2>
+      <button className="text-sm underline" onClick={() => location.reload()}>
+        Refresh orders
+      </button>
       {error && <p role="alert">{error}</p>}
       {!rows.length && !messages.length && (
         <p>No online orders or enquiries yet.</p>
       )}
-      {messages.map((r) => (
-        <details className="border-t pt-3" key={r.id}>
+      {!!messages.length && (
+        <details>
           <summary className="cursor-pointer">
-            {r.kind} · {r.company || r.name} · {r.closed ? "Closed" : "Open"}
+            Enquiries ({messages.length})
           </summary>
-          <p>
-            {r.name} · {r.phone}
-          </p>
-          <p className="whitespace-pre-line">{r.message}</p>
-          <button
-            disabled={busy}
-            className="text-violet-600"
-            onClick={() => update(r, { closed: !r.closed }, true)}
-          >
-            {r.closed ? "Reopen" : "Close enquiry"}
-          </button>
+          {messages.map((r) => (
+            <details
+              className="rounded-xl border border-slate-200 dark:border-white/10 p-4 space-y-2 break-words open:bg-slate-50 dark:open:bg-white/5"
+              key={r.id}
+            >
+              <summary className="cursor-pointer">
+                {r.kind} · {r.company || r.name} ·{" "}
+                {r.closed ? "Closed" : "Open"}
+              </summary>
+              <p>
+                {r.name} · {r.phone}
+              </p>
+              <p className="whitespace-pre-line">{r.message}</p>
+              <button
+                disabled={busy}
+                className="text-violet-600"
+                onClick={() => update(r, { closed: !r.closed }, true)}
+              >
+                {r.closed ? "Reopen" : "Close enquiry"}
+              </button>
+            </details>
+          ))}
         </details>
-      ))}
+      )}
       {rows.map((r) => (
-        <details className="border-t pt-3" key={r.id}>
-          <summary className="cursor-pointer">
+        <details
+          className="rounded-xl border border-slate-200 dark:border-white/10 p-4 space-y-2 break-words open:bg-slate-50 dark:open:bg-white/5"
+          key={r.id}
+        >
+          <summary className="cursor-pointer font-semibold py-1">
             #{r.order_number} · {r.customer_name} · {r.status} · {shop.currency}{" "}
-            {r.total}
+            {r.total}{" "}
+            {r.slip_received_at && r.status === "pending" && (
+              <span className="rounded-full bg-amber-100 text-amber-900 px-2 text-xs">
+                Review receipt
+              </span>
+            )}
           </summary>
+          <p className="text-sm mt-3">
+            {new Date(r.created_at).toLocaleString("en-GB", {
+              timeZone: "Asia/Colombo",
+            })}
+          </p>
+          {r.slip_received_at && (
+            <a
+              className="inline-block text-violet-600 dark:text-violet-300 my-2 underline"
+              href={"/api/online-orders/slip?id=" + r.id}
+            >
+              Download transfer receipt
+            </a>
+          )}
           <p>
-            {r.customer_phone} · {r.customer_address}
+            <a href={"tel:" + r.customer_phone}>{r.customer_phone}</a> ·{" "}
+            {r.customer_address}
           </p>
           <p>{r.delivery_notes}</p>
           {r.items?.map((item, i) => (
@@ -452,10 +496,10 @@ export function OnlineInbox({ orders, enquiries, shop }) {
             </p>
           ))}
           <p>
-            {r.payment_method} · {r.payment_status}
+            {r.payment_method?.replaceAll("_", " ")} · {r.payment_status}
           </p>
           {r.buyer_id ? (
-            <div className="space-y-3 py-3">
+            <div className="space-y-3 py-3 [&_button:not(.text-rose-600)]:rounded-lg [&_button:not(.text-rose-600)]:px-4 [&_button:not(.text-rose-600)]:py-2 [&_button:not(.text-rose-600)]:bg-violet-600 [&_button:not(.text-rose-600)]:text-white">
               <p>{r.customer_email}</p>
               {r.tracking_number && <p>Tracking number {r.tracking_number}</p>}
               {r.status === "pending" && (
@@ -537,7 +581,7 @@ export function OnlineInbox({ orders, enquiries, shop }) {
                         className={field}
                         placeholder="Courier tracking number"
                       />
-                      <button disabled={busy}>Mark dispatched</button>
+                      <button disabled={busy}>Mark as shipped</button>
                     </form>
                   )}
                   {r.status === "shipped" && (

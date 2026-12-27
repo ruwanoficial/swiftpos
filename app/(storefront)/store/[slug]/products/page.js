@@ -1,3 +1,5 @@
+
+import { Search as UiSearch } from "lucide-react";
 import { newlinePage } from "@/components/storefront/newline/server";
 import { createClient } from "@/lib/supabase/server";
 import StorefrontProductCard from "@/components/storefront/ProductCard";
@@ -174,7 +176,7 @@ export default async function StorefrontProductsPage({ params, searchParams }) {
 
             {!products?.length ? (
               <div className="flex flex-col items-center justify-center py-24 text-center">
-                <div className="text-6xl mb-4">🔍</div>
+                <div className="text-6xl mb-4"><UiSearch aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
                 <h2 className="text-xl font-bold mb-2" style={{ color: "var(--sf-text)" }}>No products found</h2>
                 <p className="text-sm mb-6" style={{ color: "var(--sf-text-muted)" }}>
                   {sp?.q ? `No results for "${sp.q}"` : "This category has no products yet."}

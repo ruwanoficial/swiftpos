@@ -318,6 +318,7 @@ export default function Store({
     return items.map(({ target, label }, i) => {
       const path = resolveTarget(target, categories);
       if (
+        target === "brands" ||
         path === null ||
         !enabled(target) ||
         (target === "deals" && !shop.prices)
@@ -460,11 +461,7 @@ export default function Store({
       )
     );
   }
-  const { picks, latest } = collections(
-    products,
-    (p) => choice(p).max,
-    4,
-  );
+  const { picks, latest } = collections(products, (p) => choice(p).max, 4);
   const results = products
     .filter(
       (p) =>
@@ -565,7 +562,7 @@ export default function Store({
               <ArrowRight />
             </button>
           </form>
-          {shop.prepay && (
+          {
             <a
               className="account-link"
               href={url("account")}
@@ -573,7 +570,7 @@ export default function Store({
             >
               <UserRound />
             </a>
-          )}
+          }
           <a className="wishes" href={url("wishlist")} aria-label="Wishlist">
             <Heart fill={saved.length ? "currentColor" : "none"} />
             <span>Wishlist</span>
@@ -728,12 +725,12 @@ export default function Store({
                     )}
                   </div>
                 )}
-                {shop.prepay && (
+                {
                   <p>
                     Bank transfer before packing · Courier fee payable on
                     arrival
                   </p>
-                )}
+                }
                 <a href={url("delivery")}>
                   Delivery information <ArrowRight />
                 </a>
@@ -793,11 +790,9 @@ export default function Store({
                     Subtotal <em>{money(total)}</em>
                   </div>
                   <p>
-                    {shop.prepay
-                      ? "Bank transfer for products only. Pay the courier on arrival."
-                      : shop.fee
-                        ? "Delivery " + money(shop.fee)
-                        : "Delivery is extra and confirmed by phone."}
+                    {
+                      "Bank transfer for products only. Pay the courier on arrival."
+                    }
                   </p>
                   {entries.every((r) => r.qty <= r.option.max) && (
                     <a className="primary" href={url("checkout")}>
@@ -873,19 +868,32 @@ export default function Store({
         <div className="wrap columns">
           <div>
             {logo()}
-            <p>{nl.footerText || shop.tagline || shop.description}</p>
-            {Object.entries(shop.ts.social || {}).map(
-              ([network, value]) =>
-                /^https?:\/\//.test(value) && (
-                  <a key={network} href={value}>
-                    {network}
-                  </a>
-                ),
-            )}
+            <p>
+              {nl.footerText ||
+                shop.tagline ||
+                shop.description ||
+                "Computers, accessories and friendly local support."}
+            </p>
+            <div className="social-links">
+              {Object.entries(shop.ts.social || {}).map(
+                ([network, value]) =>
+                  /^https?:\/\//.test(value) && (
+                    <a
+                      key={network}
+                      aria-label={network}
+                      href={value}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <SocialIcon name={network} />
+                    </a>
+                  ),
+              )}
+            </div>
           </div>
           <div>
             <strong>Shop</strong>
-            {links(["products", "brands", "deals", "business"])}
+            {links(["products", "deals", "business"])}
           </div>
           <div>
             <strong>Customer care</strong>
@@ -910,7 +918,13 @@ export default function Store({
           {links(["terms", "privacy"])}
           <b className="creator-credit">
             POS with a Built-in Website by{" "}
-            <a href="https://ceylonra.eu.cc/" target="_blank" rel="noopener noreferrer">Ceylonra</a>
+            <a
+              href="https://ceylonra.eu.cc/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Ceylonra
+            </a>
           </b>
         </div>
       </footer>
@@ -956,5 +970,33 @@ export default function Store({
       )}
       <Reveal />
     </div>
+  );
+}
+
+function SocialIcon({ name }) {
+  const paths = {
+    facebook:
+      "M14 22V13H17L18 9H14V7Q14 5 16 5H18V2H15Q10 2 10 7V9H7V13H10V22Z",
+    instagram:
+      "M8 3H16Q21 3 21 8V16Q21 21 16 21H8Q3 21 3 16V8Q3 3 8 3ZM16 12A4 4 0 1 0 8 12A4 4 0 1 0 16 12M17 7H17.2",
+    youtube:
+      "M6 5H18Q22 5 22 10V14Q22 19 18 19H6Q2 19 2 14V10Q2 5 6 5ZM10 9L15 12L10 15Z",
+    tiktok:
+      "M14 3H17Q17 7 21 8V11Q18 11 17 10V16A6 6 0 1 1 10 10V13A3 3 0 1 0 14 16Z",
+  };
+  return (
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      <path d={paths[name]} />
+    </svg>
   );
 }

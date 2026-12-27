@@ -1,3 +1,5 @@
+
+import { Tag as UiTag } from "lucide-react";
 import Link from "next/link";
 import StorefrontProductCard from "@/components/storefront/ProductCard";
 
@@ -128,7 +130,7 @@ export default function LuxeHome({ shop, slug, featured, categories, latest, ts 
                   style={{ backgroundColor: "var(--sf-bg-card)" }}>
                   {cat.image_url
                     ? <img src={cat.image_url} alt={cat.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                    : <div className="w-full h-full flex items-center justify-center text-4xl" style={{ backgroundColor: "var(--sf-bg-card)" }}>🏷️</div>
+                    : <div className="w-full h-full flex items-center justify-center text-4xl" style={{ backgroundColor: "var(--sf-bg-card)" }}><UiTag aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
                   }
                   <div className="absolute inset-0 flex items-end p-5"
                     style={{ background: "linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 60%)" }}>

@@ -1,4 +1,6 @@
 "use client";
+import { Banknote as UiBanknote, CreditCard as UiCreditCard, Landmark as UiLandmark, Smartphone as UiSmartphone } from "lucide-react";
+
 
 import {buildReceiptHtml} from "@/lib/utils/receipt.mjs";
 import { printWhenReady } from "@/lib/utils/print-logo.mjs";
@@ -205,7 +207,7 @@ function OrderPanel({ order, shop, onClose, onRefunded }) {
                     {payments.map(p => (
                       <div key={p.id} className="flex justify-between px-4 py-3 text-sm">
                         <span className="text-gray-600 dark:text-gray-300 capitalize">
-                          {p.method === "cash" ? "💵" : p.method === "card" ? "💳" : p.method === "bank_transfer" ? "🏦" : "📱"}
+                          {p.method === "cash" ? <UiBanknote aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> : p.method === "card" ? <UiCreditCard aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> : p.method === "bank_transfer" ? <UiLandmark aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> : <UiSmartphone aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>}
                           {" "}{p.method.replace("_", " ")}
                         </span>
                         <span className="font-semibold text-gray-900 dark:text-white">{formatCurrency(p.amount)}</span>

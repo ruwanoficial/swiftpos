@@ -1,10 +1,12 @@
+
+import { Leaf as UiLeaf, MessageCircle as UiMessageCircle, Rocket as UiRocket, CircleCheck as UiCircleCheck, Heart as UiHeart, Star as UiStar, BadgePlus as UiBadgePlus, Flame as UiFlame } from "lucide-react";
 import Link from "next/link";
 import StorefrontProductCard from "@/components/storefront/ProductCard";
 
 export default function FreshHome({ shop, slug, featured, categories, latest, ts = {} }) {
   const heroHeading    = ts?.hero?.heading    || shop.name;
   const heroSub        = ts?.hero?.subheading || shop.description;
-  const ctaLabel       = ts?.hero?.cta_label  || "🛒 Shop Now";
+  const ctaLabel       = ts?.hero?.cta_label  || "Shop Now";
   const heroBgImg      = ts?.hero?.bg_image_url;
   const showFeatured   = ts?.sections?.show_featured   !== false;
   const showCategories = ts?.sections?.show_categories !== false;
@@ -31,7 +33,7 @@ export default function FreshHome({ shop, slug, featured, categories, latest, ts
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6"
               style={{ backgroundColor: "var(--sf-primary-light)", color: "var(--sf-primary)" }}>
-              🌿 {shop.storefront_tagline ?? "Fresh & Natural"}
+              <UiLeaf aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> {shop.storefront_tagline ?? "Fresh & Natural"}
             </div>
             <h1 className="text-5xl md:text-7xl font-bold leading-[1.1] mb-6"
               style={{ color: heroBgImg ? "#fff" : "var(--sf-text)" }}>
@@ -53,7 +55,7 @@ export default function FreshHome({ shop, slug, featured, categories, latest, ts
                 <a href={`https://wa.me/${shop.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-8 py-4 font-medium text-sm border transition-all hover:scale-105"
                   style={{ borderColor: "var(--sf-primary)", color: heroBgImg ? "#fff" : "var(--sf-primary)", borderRadius: "var(--sf-radius)", backgroundColor: heroBgImg ? "rgba(255,255,255,0.15)" : "white" }}>
-                  💬 WhatsApp Order
+                  <UiMessageCircle aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> WhatsApp Order
                 </a>
               )}
             </div>
@@ -76,7 +78,7 @@ export default function FreshHome({ shop, slug, featured, categories, latest, ts
                   style={{ borderRadius: "var(--sf-radius)", backgroundColor: "var(--sf-bg-card)", borderColor: "var(--sf-border)", color: "var(--sf-text)" }}>
                   {cat.image_url
                     ? <img src={cat.image_url} alt={cat.name} className="w-6 h-6 rounded-full object-cover" />
-                    : <span className="text-lg">🥦</span>
+                    : <span className="text-lg"><UiLeaf aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span>
                   }
                   {cat.name}
                 </Link>
@@ -91,10 +93,10 @@ export default function FreshHome({ shop, slug, featured, categories, latest, ts
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
-              { icon: "🌿", title: "Fresh Quality",  desc: "Direct from source" },
-              { icon: "🚀", title: "Fast Delivery",  desc: "Right to your door" },
-              { icon: "✅", title: "Guaranteed",      desc: "100% satisfaction" },
-              { icon: "💚", title: "Eco-Friendly",   desc: "Sustainable packing" },
+              { icon: <UiLeaf aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Fresh Quality",  desc: "Direct from source" },
+              { icon: <UiRocket aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Fast Delivery",  desc: "Right to your door" },
+              { icon: <UiCircleCheck aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Guaranteed",      desc: "100% satisfaction" },
+              { icon: <UiHeart aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Eco-Friendly",   desc: "Sustainable packing" },
             ].map(f => (
               <div key={f.title} className="text-center p-5 rounded-2xl"
                 style={{ backgroundColor: "var(--sf-bg-card)", border: "1px solid var(--sf-border)" }}>
@@ -113,7 +115,7 @@ export default function FreshHome({ shop, slug, featured, categories, latest, ts
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-8">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: "var(--sf-primary)" }}>🌟 Handpicked</p>
+                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: "var(--sf-primary)" }}><UiStar aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> Handpicked</p>
                 <h2 className="text-2xl md:text-3xl font-bold" style={{ color: "var(--sf-text)" }}>Today's Best</h2>
               </div>
               <Link href={`/store/${slug}/products`} className="text-sm font-semibold hover:opacity-70 transition-opacity" style={{ color: "var(--sf-primary)" }}>
@@ -139,7 +141,7 @@ export default function FreshHome({ shop, slug, featured, categories, latest, ts
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-4"
                 style={{ backgroundColor: "var(--sf-primary-light)", color: "var(--sf-primary)" }}>
-                🌿 Our Story
+                <UiLeaf aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> Our Story
               </div>
               <h2 className="text-3xl font-bold mb-4" style={{ color: "var(--sf-text)" }}>{ts.about.title || "About Us"}</h2>
               <p className="leading-relaxed whitespace-pre-line" style={{ color: "var(--sf-text-muted)" }}>{ts.about.body}</p>
@@ -174,7 +176,7 @@ export default function FreshHome({ shop, slug, featured, categories, latest, ts
         <section className="py-16 px-6 sm:px-8" style={{ backgroundColor: "var(--sf-bg-soft)" }}>
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-8">
-              <h2 className="text-2xl font-bold" style={{ color: "var(--sf-text)" }}>New Arrivals 🆕</h2>
+              <h2 className="text-2xl font-bold" style={{ color: "var(--sf-text)" }}>New Arrivals <UiBadgePlus aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></h2>
               <Link href={`/store/${slug}/products`} className="text-sm font-semibold hover:opacity-70" style={{ color: "var(--sf-primary)" }}>
                 View all →
               </Link>
@@ -192,7 +194,7 @@ export default function FreshHome({ shop, slug, featured, categories, latest, ts
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-8">
               <div className="flex items-center gap-3">
-                <span className="px-3 py-1 rounded-full text-sm font-bold text-white bg-red-500">SALE 🔥</span>
+                <span className="px-3 py-1 rounded-full text-sm font-bold text-white bg-red-500">SALE <UiFlame aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span>
                 <h2 className="text-2xl font-bold" style={{ color: "var(--sf-text)" }}>Today's Deals</h2>
               </div>
               <Link href={`/store/${slug}/products`} className="text-sm font-semibold hover:opacity-70" style={{ color: "var(--sf-primary)" }}>

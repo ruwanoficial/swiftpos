@@ -174,6 +174,10 @@ async function test() {
   await db.exec(
     `update shops set storefront_allow_orders=true,theme_settings='{"newline":{"prepay":true}}'`,
   );
+  await db.exec("alter table users add column is_active boolean default true, add column role text;create table notifications(shop_id uuid,type text,title text,body text,link text);update shops set theme_settings='{}'")
+  const online=read("migrations/phase20_online_orders.sql")
+  await db.exec(online)
+  await db.exec(online)
   const transferId = id(),
     buyer = id();
   const orderItems = [{ ...line, variant, price: 125, qty: 1 }];
@@ -193,6 +197,11 @@ async function test() {
     ]);
   await assert.rejects(place(127), /total changed/);
   await place(125);
+  const receipt="insert into storefront_payment_slips(order_id,shop_id,mime,slip) select id,shop_id,'image/png','test' from storefront_orders where buyer_id is not null"
+  await db.exec(receipt)
+  await assert.rejects(db.exec(receipt),/duplicate key/)
+  assert.equal(await value("select count(*)::int from notifications where link='/online-orders'"),2)
+  assert.equal(await value("select count(*)::int from storefront_orders where slip_received_at is not null and payment_status='pending'"),1)
   await place(125);
   const where = " where newline_key='" + transferId + "'";
   assert.equal(
@@ -219,6 +228,7 @@ async function test() {
     /Verify payment/,
   );
   await change("payment_status='paid',status='confirmed'");
+  assert.equal(await value("select count(*)::int from notifications where type='payment' and body like '%bank transfer' and link='/online-orders'"),1)
   await change("status='preparing'");
   await change("status='ready'");
   await assert.rejects(change("status='shipped'"), /Tracking number/);
@@ -226,7 +236,7 @@ async function test() {
   await change("status='delivered'");
   await assert.rejects(change("status='cancelled'"), /Cannot cancel/);
   await db.exec(
-    "alter table users add column is_active boolean default true;create table customers(id uuid,shop_id uuid, points_balance int default 0,lifetime_points int default 0,loyalty_tier text,total_spent numeric default 0,total_orders int default 0);",
+    "create table customers(id uuid,shop_id uuid, points_balance int default 0,lifetime_points int default 0,loyalty_tier text,total_spent numeric default 0,total_orders int default 0);",
   );
   const phase4 = read("migrations/phase4_promotions_coupons_loyalty.sql");
   for (const table of [

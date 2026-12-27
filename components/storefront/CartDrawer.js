@@ -1,4 +1,6 @@
 "use client";
+import { ShoppingBag as UiShoppingBag, Package as UiPackage } from "lucide-react";
+
 
 import Link from "next/link";
 import { useStorefrontCart } from "@/lib/store/storefront-cart-store";
@@ -45,7 +47,7 @@ export default function CartDrawer({ slug }) {
             <div className="flex flex-col items-center justify-center h-full text-center py-12">
               <div className="w-20 h-20 rounded-2xl flex items-center justify-center mb-4 text-4xl"
                 style={{ backgroundColor: "var(--sf-primary-light)" }}>
-                🛍️
+                <UiShoppingBag aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>
               </div>
               <p className="font-semibold text-base mb-1" style={{ color: "var(--sf-text)" }}>Your cart is empty</p>
               <p className="text-sm mb-6" style={{ color: "var(--sf-text-muted)" }}>Add items to get started</p>
@@ -65,7 +67,7 @@ export default function CartDrawer({ slug }) {
                     style={{ backgroundColor: "var(--sf-bg)" }}>
                     {item.image
                       ? <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
-                      : <div className="w-full h-full flex items-center justify-center text-2xl">📦</div>
+                      : <div className="w-full h-full flex items-center justify-center text-2xl"><UiPackage aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
                     }
                   </div>
 

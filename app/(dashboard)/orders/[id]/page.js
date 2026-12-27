@@ -1,3 +1,5 @@
+
+import { Banknote as UiBanknote, CreditCard as UiCreditCard, Landmark as UiLandmark, Smartphone as UiSmartphone, Mail as UiMail } from "lucide-react";
 import {receiptShop,calendar} from "@/lib/utils/sales.mjs";
 import { createClient } from "@/lib/supabase/server";
 import { formatCurrency } from "@/lib/utils/format";
@@ -113,7 +115,7 @@ export default async function OrderDetailsPage({ params }) {
               {payments?.map((p) => (
                 <div key={p.id} className="flex justify-between text-sm items-center">
                   <span className="flex items-center gap-2 text-gray-700 dark:text-gray-300 font-medium capitalize">
-                    {p.method === "cash" ? "💵" : p.method === "card" ? "💳" : p.method === "bank_transfer" ? "🏦" : "📱"}
+                    {p.method === "cash" ? <UiBanknote aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> : p.method === "card" ? <UiCreditCard aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> : p.method === "bank_transfer" ? <UiLandmark aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> : <UiSmartphone aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>}
                     {p.method.replace("_", " ")}
                   </span>
                   <span className="font-semibold text-gray-900 dark:text-white">{formatCurrency(p.amount)}</span>
@@ -143,12 +145,12 @@ export default async function OrderDetailsPage({ params }) {
                   </Link>
                   {order.customers.email && (
                     <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-2">
-                      <span>✉️</span> {order.customers.email}
+                      <span><UiMail aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span> {order.customers.email}
                     </p>
                   )}
                   {order.customers.phone && (
                     <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-2">
-                      <span>📱</span> {order.customers.phone}
+                      <span><UiSmartphone aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span> {order.customers.phone}
                     </p>
                   )}
                 </div>

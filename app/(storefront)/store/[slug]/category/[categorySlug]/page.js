@@ -1,3 +1,5 @@
+
+import { Mailbox as UiMailbox } from "lucide-react";
 import { newlinePage, storefrontShop } from "@/components/storefront/newline/server";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -69,7 +71,7 @@ export default async function CategoryPage({ params }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {!products?.length ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
-            <div className="text-6xl mb-4">📭</div>
+            <div className="text-6xl mb-4"><UiMailbox aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
             <h2 className="text-xl font-bold mb-2" style={{ color: "var(--sf-text)" }}>No products yet</h2>
             <p className="text-sm mb-6" style={{ color: "var(--sf-text-muted)" }}>This category doesn't have any products yet.</p>
             <Link href={`/store/${slug}/products`}

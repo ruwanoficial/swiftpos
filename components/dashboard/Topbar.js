@@ -1,4 +1,6 @@
 "use client";
+import { TriangleAlert as UiTriangleAlert, ShoppingBag as UiShoppingBag, CreditCard as UiCreditCard, Info as UiInfo, Bell as UiBell } from "lucide-react";
+
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
@@ -17,10 +19,10 @@ function getTrialInfo(subscription) {
 }
 
 const NOTIF_ICONS = {
-  low_stock:       { emoji: "⚠️", color: "text-amber-500" },
-  storefront_order:{ emoji: "🛍️", color: "text-violet-500" },
-  installment_due: { emoji: "💳", color: "text-blue-500" },
-  system:          { emoji: "ℹ️", color: "text-gray-500" },
+  low_stock:       { icon: <UiTriangleAlert aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, color: "text-amber-500" },
+  storefront_order:{ icon: <UiShoppingBag aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, color: "text-violet-500" },
+  installment_due: { icon: <UiCreditCard aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, color: "text-blue-500" },
+  system:          { icon: <UiInfo aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, color: "text-gray-500" },
 };
 
 function NotificationBell() {
@@ -97,7 +99,7 @@ function NotificationBell() {
           <div className="max-h-80 overflow-y-auto divide-y divide-gray-50 dark:divide-white/5">
             {notifications.length === 0 ? (
               <div className="py-10 text-center">
-                <p className="text-2xl mb-1">🔔</p>
+                <p className="text-2xl mb-1"><UiBell aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></p>
                 <p className="text-sm text-gray-400 dark:text-gray-600">No notifications yet</p>
               </div>
             ) : (
@@ -105,7 +107,7 @@ function NotificationBell() {
                 const cfg = NOTIF_ICONS[n.type] ?? NOTIF_ICONS.system;
                 const inner = (
                   <div key={n.id} className={`flex gap-3 px-4 py-3 transition-colors hover:bg-gray-50 dark:hover:bg-white/3 ${!n.read ? "bg-violet-50/50 dark:bg-violet-500/5" : ""}`}>
-                    <span className="text-lg leading-none mt-0.5 shrink-0">{cfg.emoji}</span>
+                    <span className="text-lg leading-none mt-0.5 shrink-0">{cfg.icon}</span>
                     <div className="min-w-0">
                       <p className={`text-sm leading-tight ${!n.read ? "font-semibold text-gray-900 dark:text-white" : "text-gray-700 dark:text-gray-300"}`}>
                         {n.title}

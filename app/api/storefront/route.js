@@ -49,7 +49,7 @@ export async function POST(request) {
       type: "storefront_order",
       title: `New online order ${data.order_number}`,
       body: `${customer_name} — ${fmt(total)}`,
-      link: "/storefront-admin",
+      link: "/online-orders",
     });
 
     return NextResponse.json({ order: data }, { status: 201 });

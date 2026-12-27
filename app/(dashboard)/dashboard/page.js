@@ -1,3 +1,5 @@
+
+import { Wallet as UiWallet, ShoppingBag as UiShoppingBag, Users as UiUsers, TriangleAlert as UiTriangleAlert, Globe as UiGlobe, ChartColumn as UiChartColumn } from "lucide-react";
 import {calendar,orderRows,soldItems} from "@/lib/utils/sales.mjs";
 import { createClient } from "@/lib/supabase/server";
 import { formatCurrency } from "@/lib/utils/format";
@@ -134,11 +136,11 @@ export default async function DashboardPage() {
 
       {/* Stat cards */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <StatCard label="Today's Revenue" value={formatCurrency(stats.revenueToday)} icon="💰" color="green" />
-        <StatCard label="Orders Today" href="/orders" value={stats.ordersToday} icon="🛍️" color="blue" />
-        <StatCard label="Customers" value={stats.totalCustomers} icon="👥" color="purple" />
-        <StatCard label="Low Stock" value={stats.lowStock} icon="⚠️" color={stats.lowStock > 0 ? "red" : "gray"} href="/inventory" />
-        <StatCard label="Pending Orders" value={stats.pendingStorefront} icon="🌐" color={stats.pendingStorefront > 0 ? "orange" : "gray"} href="/storefront-admin" />
+        <StatCard label="Today's Revenue" value={formatCurrency(stats.revenueToday)} icon={<UiWallet aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} color="green" />
+        <StatCard label="Orders Today" href="/orders" value={stats.ordersToday} icon={<UiShoppingBag aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} color="blue" />
+        <StatCard label="Customers" value={stats.totalCustomers} icon={<UiUsers aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} color="purple" />
+        <StatCard label="Low Stock" value={stats.lowStock} icon={<UiTriangleAlert aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} color={stats.lowStock > 0 ? "red" : "gray"} href="/inventory" />
+        <StatCard label="Pending Orders" value={stats.pendingStorefront} icon={<UiGlobe aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} color={stats.pendingStorefront > 0 ? "orange" : "gray"} href="/online-orders" />
       </div>
 
       {/* Revenue chart */}
@@ -153,7 +155,7 @@ export default async function DashboardPage() {
             ? <TopProductsChart products={topProducts} />
             : (
               <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-gray-200 dark:border-white/10 p-6 flex flex-col items-center justify-center h-full min-h-[200px]">
-                <p className="text-3xl mb-2">📊</p>
+                <p className="text-3xl mb-2"><UiChartColumn aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></p>
                 <p className="text-sm font-medium text-gray-900 dark:text-white">Top Products</p>
                 <p className="text-xs text-gray-400 mt-1 text-center">Make your first sale to see top products here</p>
               </div>
@@ -169,7 +171,7 @@ export default async function DashboardPage() {
             <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-gray-200 dark:border-white/10 overflow-hidden">
               <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100 dark:border-white/10">
                 <div className="flex items-center gap-2">
-                  <span className="text-amber-500">⚠️</span>
+                  <span className="text-amber-500"><UiTriangleAlert aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span>
                   <h2 className="font-semibold text-gray-900 dark:text-white text-sm">Low Stock</h2>
                 </div>
                 <Link href="/inventory" className="text-xs text-violet-600 dark:text-violet-400 font-semibold hover:opacity-70">View all →</Link>
@@ -196,10 +198,10 @@ export default async function DashboardPage() {
             <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-gray-200 dark:border-white/10 overflow-hidden">
               <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100 dark:border-white/10">
                 <div className="flex items-center gap-2">
-                  <span>🌐</span>
+                  <span><UiGlobe aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span>
                   <h2 className="font-semibold text-gray-900 dark:text-white text-sm">Pending Storefront Orders</h2>
                 </div>
-                <Link href="/storefront-admin" className="text-xs text-violet-600 dark:text-violet-400 font-semibold hover:opacity-70">View all →</Link>
+                <Link href="/online-orders" className="text-xs text-violet-600 dark:text-violet-400 font-semibold hover:opacity-70">View all →</Link>
               </div>
               <div className="divide-y divide-gray-50 dark:divide-white/5">
                 {pendingOrders.map((o) => (

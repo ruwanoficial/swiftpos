@@ -74,7 +74,7 @@ export async function newlinePage(params, page) {
   ts.social = Object.fromEntries(
     ["facebook", "instagram", "youtube", "tiktok"].map((k) => [
       k,
-      shop["social_" + k] || ts.social?.[k] || "",
+      socialUrl(k, shop["social_" + k] || ts.social?.[k]),
     ]),
   );
 
@@ -167,7 +167,6 @@ export async function newlinePage(params, page) {
         ? cats.find((c) => c.slug === params.categorySlug)
         : null;
   if (["category", "product"].includes(page) && !current) notFound();
-  const prepay = ts.newline?.prepay === true;
   const user = ["account", "checkout"].includes(page)
     ? await currentBuyer(shop.id)
     : null;
@@ -182,7 +181,7 @@ export async function newlinePage(params, page) {
           await db
             .from("storefront_orders")
             .select(
-              "order_number,status,items,subtotal,total,payment_status,tracking_number",
+              "order_number,customer_address,slip_received_at,status,items,subtotal,total,payment_status,tracking_number",
             )
             .eq("shop_id", shop.id)
             .eq("buyer_id", user.id)
@@ -205,16 +204,15 @@ export async function newlinePage(params, page) {
     announcement: shop.storefront_announcement || shop.storefront_banner_text,
     color: shop.storefront_primary_color,
     accent: shop.storefront_accent_color,
-    phone: contact.phone || shop.phone,
+    phone: contact.phone || shop.phone || shop.whatsapp,
     email: contact.email || shop.email,
     address:
       contact.address ||
       [shop.address_line1, shop.city].filter(Boolean).join(", "),
     whatsapp: shop.whatsapp,
-    prepay,
     buyer: user?.email ?? null,
     history,
-    fee: prepay ? 0 : Number(shop.storefront_delivery_fee || 0),
+    fee: 0,
     min: Number(shop.storefront_min_order || 0),
     currency: shop.currency || "LKR",
     prices,
@@ -236,5 +234,20 @@ export async function newlinePage(params, page) {
         logo_url: b.logo_url || brandLogo(b.name),
       }))}
     />
+  );
+}
+
+function socialUrl(network, input) {
+  const value = input?.trim();
+  if (!value) return "";
+  if (/^https?:\/\//i.test(value)) return value;
+  const handle = value.replace(/^@/, "");
+  if (!/^[a-z0-9._-]+$/i.test(handle)) return "";
+  return (
+    "https://www." +
+    network +
+    ".com/" +
+    (["tiktok", "youtube"].includes(network) ? "@" : "") +
+    handle
   );
 }

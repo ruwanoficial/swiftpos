@@ -1,4 +1,6 @@
 "use client";
+import { Hand as UiHand, Sparkles as UiSparkles } from "lucide-react";
+
 
 import Link from "next/link";
 import { formatCurrency } from "@/lib/utils/format";
@@ -136,7 +138,7 @@ export default function MobileDashboardClient({
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs text-gray-500 font-medium uppercase tracking-widest">{greeting}</p>
-          <h1 className="text-2xl font-bold text-white mt-0.5">{firstName} 👋</h1>
+          <h1 className="text-2xl font-bold text-white mt-0.5">{firstName} <UiHand aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></h1>
           <p className="text-sm text-gray-400 mt-0.5">{shop?.name}</p>
         </div>
         {shop?.logo_url && (
@@ -255,7 +257,7 @@ export default function MobileDashboardClient({
       {/* ── All Good State ── */}
       {pendingStorefront.length === 0 && lowStock.length === 0 && recentOrders.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-4xl mb-3">✨</p>
+          <p className="text-4xl mb-3"><UiSparkles aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></p>
           <p className="text-gray-400 text-sm">Everything's running smoothly!</p>
         </div>
       )}

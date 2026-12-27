@@ -33,7 +33,7 @@ export default async function DashboardLayout({ children }) {
 
   const { data: subscription } = await supabase
     .from("subscriptions")
-    .select("plan, status, trial_ends_at, trial_delete_at, current_period_end, storefront_allowed, quotation_allowed, max_products, max_staff")
+    .select("*")
     .eq("shop_id", profile.shop_id)
     .single();
 

@@ -61,7 +61,7 @@ export async function POST(request) {
           type: "storefront_order",
           title: `Payment received for ${order.order_number}`,
           body: `${order.customer_name} paid ${payhere_amount} ${payhere_currency}`,
-          link: "/storefront-admin",
+          link: "/online-orders",
         });
       }
     }

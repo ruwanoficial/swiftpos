@@ -1,4 +1,6 @@
 "use client";
+import { Banknote as UiBanknote, CreditCard as UiCreditCard, Landmark as UiLandmark, Smartphone as UiSmartphone, TriangleAlert as UiTriangleAlert } from "lucide-react";
+
 
 import { useState, useCallback, useRef } from "react";
 import { useCartStore } from "@/lib/store/cart-store";
@@ -6,10 +8,10 @@ import { formatCurrency } from "@/lib/utils/format";
 import { X, Plus, Trash2, Tag, Star, CheckCircle2, Loader2 } from "lucide-react";
 
 const METHODS = [
-  { id: "cash",          label: "Cash",          icon: "💵" },
-  { id: "card",          label: "Card",          icon: "💳" },
-  { id: "bank_transfer", label: "Bank Transfer", icon: "🏦" },
-  { id: "online",        label: "Online",        icon: "📱" },
+  { id: "cash",          label: "Cash",          icon: <UiBanknote aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> },
+  { id: "card",          label: "Card",          icon: <UiCreditCard aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> },
+  { id: "bank_transfer", label: "Bank Transfer", icon: <UiLandmark aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> },
+  { id: "online",        label: "Online",        icon: <UiSmartphone aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> },
 ];
 
 const QUICK_CASH = [500, 1000, 2000, 5000];
@@ -342,7 +344,7 @@ export default function PaymentModal({ onClose, onComplete, shopId, isOnline = t
 
           {!isOnline && (
             <div className="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-xs text-amber-700 font-medium flex items-center gap-2">
-              <span>⚠️</span> You are offline. Sale will be saved locally and synced when reconnected.
+              <span><UiTriangleAlert aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span> You are offline. Sale will be saved locally and synced when reconnected.
             </div>
           )}
 

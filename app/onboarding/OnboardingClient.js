@@ -1,4 +1,6 @@
 "use client";
+import { Hand as UiHand } from "lucide-react";
+
 
 import { useState } from "react";
 import { PLATFORM_HOST } from "@/lib/utils/domains.mjs";
@@ -29,7 +31,7 @@ const QUICK_STARTS = [
     icon: Globe,
     title: "Choose a storefront theme",
     desc: "Choose PC Mart and customize your homepage.",
-    href: "/storefront-admin?tab=design",
+    href: "/settings?tab=storefront",
     color: "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400",
     action: "Choose theme",
   },
@@ -97,7 +99,7 @@ export default function OnboardingClient({ shop, userName, daysLeft }) {
             Your shop is ready!
           </div>
           <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-3">
-            Welcome, {firstName}! 👋
+            Welcome, {firstName}! <UiHand aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>
           </h1>
           <p className="text-gray-500 dark:text-gray-400 text-lg max-w-lg mx-auto">
             <strong className="text-gray-900 dark:text-white">{shop?.name}</strong> is set up and ready.

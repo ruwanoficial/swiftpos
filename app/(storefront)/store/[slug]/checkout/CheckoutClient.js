@@ -1,4 +1,6 @@
 "use client";
+import { ShoppingCart as UiShoppingCart, Mail as UiMail, Banknote as UiBanknote, CreditCard as UiCreditCard, Package as UiPackage } from "lucide-react";
+
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
@@ -114,7 +116,7 @@ export default function CheckoutClient({ shop, slug }) {
     return (
       <div className="flex flex-col items-center justify-center py-32 text-center px-4" style={{ backgroundColor: "var(--sf-bg)" }}>
         <div className="w-24 h-24 rounded-3xl flex items-center justify-center text-5xl mb-6" style={{ backgroundColor: "var(--sf-primary-light)" }}>
-          🛒
+          <UiShoppingCart aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>
         </div>
         <h2 className="text-2xl font-bold mb-2" style={{ color: "var(--sf-text)" }}>Your cart is empty</h2>
         <p className="text-sm mb-8" style={{ color: "var(--sf-text-muted)" }}>Add some products before checking out.</p>
@@ -190,7 +192,7 @@ export default function CheckoutClient({ shop, slug }) {
               </div>
               {form.email && (
                 <p className="text-xs" style={{ color: "var(--sf-text-muted)" }}>
-                  📧 Order confirmation will be sent to this email.
+                  <UiMail aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> Order confirmation will be sent to this email.
                 </p>
               )}
             </FormSection>
@@ -241,7 +243,7 @@ export default function CheckoutClient({ shop, slug }) {
                   value="cod"
                   selected={form.paymentMethod}
                   onSelect={v => update("paymentMethod", v)}
-                  icon="💵"
+                  icon={<UiBanknote aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>}
                   label="Cash on Delivery"
                   description="Pay when your order arrives"
                 />
@@ -250,7 +252,7 @@ export default function CheckoutClient({ shop, slug }) {
                     value="payhere"
                     selected={form.paymentMethod}
                     onSelect={v => update("paymentMethod", v)}
-                    icon="💳"
+                    icon={<UiCreditCard aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>}
                     label="Pay Online"
                     description="Visa, Mastercard, Amex via PayHere"
                     badge="Secure"
@@ -308,7 +310,7 @@ export default function CheckoutClient({ shop, slug }) {
                         style={{ backgroundColor: "var(--sf-bg-soft)", border: "1px solid var(--sf-border)" }}>
                         {item.image
                           ? <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
-                          : <div className="w-full h-full flex items-center justify-center text-lg">📦</div>}
+                          : <div className="w-full h-full flex items-center justify-center text-lg"><UiPackage aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium truncate" style={{ color: "var(--sf-text)" }}>{item.name}</p>

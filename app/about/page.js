@@ -1,3 +1,5 @@
+
+import { Search as UiSearch, Lightbulb as UiLightbulb, Store as UiStore, Waves as UiWaves, LockOpen as UiLockOpen, Lock as UiLock, Zap as UiZap, Settings as UiSettings } from "lucide-react";
 import Link from "next/link";
 import MarketingNav from "@/components/marketing/MarketingNavServer";
 import MarketingFooter from "@/components/marketing/MarketingFooterServer";
@@ -56,7 +58,7 @@ export default function AboutPage() {
         <div className="max-w-3xl mx-auto space-y-10">
           <div className="bg-white/3 border border-white/8 rounded-3xl p-8">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-2xl bg-violet-500/15 flex items-center justify-center text-xl">🔍</div>
+              <div className="w-10 h-10 rounded-2xl bg-violet-500/15 flex items-center justify-center text-xl"><UiSearch aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
               <h2 className="text-2xl font-bold">The problem we're solving</h2>
             </div>
             <p className="text-white/60 leading-relaxed mb-4">
@@ -69,7 +71,7 @@ export default function AboutPage() {
 
           <div className="bg-white/3 border border-white/8 rounded-3xl p-8">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-2xl bg-violet-500/15 flex items-center justify-center text-xl">💡</div>
+              <div className="w-10 h-10 rounded-2xl bg-violet-500/15 flex items-center justify-center text-xl"><UiLightbulb aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
               <h2 className="text-2xl font-bold">What we built</h2>
             </div>
             <p className="text-white/60 leading-relaxed mb-4">
@@ -92,11 +94,11 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {[
               {
-                icon: "🏬", title: "Every shop deserves a beautiful website",
+                icon: <UiStore aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Every shop deserves a beautiful website",
                 body: "Not just big brands. A corner grocery shop should have the same online presence as a mall retailer. SwiftPOS ships a storefront with every account — at no extra cost on any plan.",
               },
               {
-                icon: "🌀", title: "Software should be invisible",
+                icon: <UiWaves aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Software should be invisible",
                 body: "You should think about your customers, not your software. If you notice your POS, it's in the way. We obsess over speed, keyboard shortcuts, and workflow simplicity.",
               },
               {
@@ -104,15 +106,15 @@ export default function AboutPage() {
                 body: "LKR currency, WhatsApp integration, bank transfer payments, Sinhala-speaking support, Poya day holidays — details that international tools miss, and that we never overlook.",
               },
               {
-                icon: "🔓", title: "Month-to-month, no lock-in",
+                icon: <UiLockOpen aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Month-to-month, no lock-in",
                 body: "If we're not worth it, cancel anytime. No annual contracts, no exit fees, no data hostage. We earn your business every single month.",
               },
               {
-                icon: "🔒", title: "Your data is yours",
+                icon: <UiLock aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Your data is yours",
                 body: "We never sell data, never use your customer information for marketing, and never share anything with third parties. Row-level security ensures complete multi-tenant isolation.",
               },
               {
-                icon: "⚡", title: "Ship fast, fix fast",
+                icon: <UiZap aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Ship fast, fix fast",
                 body: "We deploy improvements every week. Feature requests from WhatsApp reach production within days, not quarters. You have a direct line to the people building the product.",
               },
             ].map(v => (
@@ -165,7 +167,7 @@ export default function AboutPage() {
       <section className="py-16 px-4 sm:px-6">
         <div className="max-w-3xl mx-auto bg-white/3 border border-white/8 rounded-3xl p-8">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-2xl bg-violet-500/15 flex items-center justify-center text-xl">⚙️</div>
+            <div className="w-10 h-10 rounded-2xl bg-violet-500/15 flex items-center justify-center text-xl"><UiSettings aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
             <h2 className="text-2xl font-bold">How it's built</h2>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">

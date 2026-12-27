@@ -1,3 +1,5 @@
+
+import { Mail as UiMail, Gift as UiGift, Clock as UiClock, MapPin as UiMapPin, Building2 as UiBuilding2, Phone as UiPhone } from "lucide-react";
 import Link from "next/link";
 import MarketingNav from "@/components/marketing/MarketingNavServer";
 import MarketingFooter from "@/components/marketing/MarketingFooterServer";
@@ -56,7 +58,7 @@ export default function ContactPage() {
           <a href={`mailto:${EMAIL}`}
             className="group bg-white/3 border border-white/8 hover:border-white/18 hover:bg-white/5 rounded-3xl p-7 text-center transition-all">
             <div className="w-14 h-14 bg-violet-500/10 rounded-2xl flex items-center justify-center mx-auto mb-5 group-hover:scale-110 transition-transform text-3xl">
-              ✉️
+              <UiMail aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>
             </div>
             <h3 className="font-bold text-white text-lg mb-2">Email</h3>
             <p className="text-sm text-white/50 mb-4 leading-relaxed">For detailed questions, bug reports, and billing inquiries. We reply within 4 hours on weekdays.</p>
@@ -68,7 +70,7 @@ export default function ContactPage() {
           {/* Trial extension */}
           <div className="bg-indigo-500/8 border border-indigo-500/20 rounded-3xl p-7 text-center">
             <div className="w-14 h-14 bg-indigo-500/15 rounded-2xl flex items-center justify-center mx-auto mb-5 text-3xl">
-              🎁
+              <UiGift aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>
             </div>
             <h3 className="font-bold text-white text-lg mb-2">Plan support</h3>
             <p className="text-sm text-white/50 mb-4 leading-relaxed">Need help choosing a plan or uploading your payment slip? Ask us on WhatsApp.</p>
@@ -110,7 +112,7 @@ export default function ContactPage() {
           {/* Business hours */}
           <div className="bg-white/3 border border-white/8 rounded-3xl p-7">
             <h3 className="font-bold text-white text-lg mb-5 flex items-center gap-2">
-              🕐 Business hours
+              <UiClock aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> Business hours
             </h3>
             <ul className="space-y-3">
               {[
@@ -153,21 +155,21 @@ export default function ContactPage() {
           {/* Location */}
           <div className="bg-white/3 border border-white/8 rounded-3xl p-7">
             <h3 className="font-bold text-white text-lg mb-5 flex items-center gap-2">
-              📍 Where we are
+              <UiMapPin aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> Where we are
             </h3>
             <p className="text-white/60 text-sm leading-relaxed mb-4">
               We're a remote-first team based in Sri Lanka, primarily in Colombo. We serve businesses across all 9 provinces.
             </p>
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2 text-white/50">
-                <span className="text-base">🏙️</span> Colombo, Sri Lanka
+                <span className="text-base"><UiBuilding2 aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span> Colombo, Sri Lanka
               </div>
               <div className="flex items-center gap-2 text-white/50">
-                <span className="text-base">📞</span>
+                <span className="text-base"><UiPhone aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span>
                 <a href={`tel:+${WA}`} className="hover:text-white transition-colors">+94 77 370 5634</a>
               </div>
               <div className="flex items-center gap-2 text-white/50">
-                <span className="text-base">✉️</span>
+                <span className="text-base"><UiMail aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span>
                 <a href={`mailto:${EMAIL}`} className="hover:text-white transition-colors">{EMAIL}</a>
               </div>
             </div>

@@ -1,3 +1,5 @@
+
+import { Lock as UiLock } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -29,7 +31,7 @@ export default async function PosPage() {
     // Trial ended — show upgrade wall
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-gray-50 dark:bg-[#111]">
-        <div className="text-5xl mb-4">🔒</div>
+        <div className="text-5xl mb-4"><UiLock aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Trial Expired</h2>
         <p className="text-gray-500 dark:text-gray-400 max-w-sm mb-6 text-sm leading-relaxed">
           Your 3-day free trial has ended. Upgrade to a plan to continue processing sales.

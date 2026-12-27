@@ -148,7 +148,7 @@ export default function Transfers({ shops, plan, setPlan }) {
       {data && (
         <>
           {admin && (
-            <details open={!bank} className="border-b border-white/10 pb-4">
+            <details open className="border-b border-white/10 pb-4">
               <summary className="cursor-pointer font-semibold">
                 Bank details ·{" "}
                 {bank?.enabled ? "Accepting transfers" : "Transfers disabled"}
@@ -178,7 +178,7 @@ export default function Transfers({ shops, plan, setPlan }) {
                   <input
                     type="checkbox"
                     name="enabled"
-                    defaultChecked={bank?.enabled}
+                    defaultChecked={bank?.enabled ?? true}
                   />{" "}
                   Show these details to shop owners and accept slips
                 </label>
@@ -191,8 +191,7 @@ export default function Transfers({ shops, plan, setPlan }) {
           {!admin &&
             (!bank ? (
               <p>
-                Bank transfers are currently unavailable. Contact SwiftPOS
-                support before sending funds.
+                Bank transfers are currently unavailable. <a className="underline" href="https://wa.me/94773705634">Request bank details on WhatsApp</a> before sending funds.
               </p>
             ) : (
               <dl className="grid gap-4 sm:grid-cols-2 bg-violet-500/10 rounded-xl p-4">

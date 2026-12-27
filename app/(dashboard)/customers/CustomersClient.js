@@ -1,4 +1,6 @@
 "use client";
+import { Medal as UiMedal } from "lucide-react";
+
 
 import { useState, useMemo } from "react";
 import {
@@ -14,9 +16,9 @@ import { createClient } from "@/lib/supabase/client";
 const fmtAmt = (n) => `Rs. ${Number(n ?? 0).toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const TIERS = {
-  bronze: { label: "Bronze", color: "bg-amber-100 text-amber-700",    dot: "#B45309", icon: "🥉" },
-  silver: { label: "Silver", color: "bg-gray-100 text-gray-600",      dot: "#9CA3AF", icon: "🥈" },
-  gold:   { label: "Gold",   color: "bg-yellow-100 text-yellow-700",  dot: "#D97706", icon: "🥇" },
+  bronze: { label: "Bronze", color: "bg-amber-100 text-amber-700",    dot: "#B45309", icon: <UiMedal aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> },
+  silver: { label: "Silver", color: "bg-gray-100 text-gray-600",      dot: "#9CA3AF", icon: <UiMedal aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> },
+  gold:   { label: "Gold",   color: "bg-yellow-100 text-yellow-700",  dot: "#D97706", icon: <UiMedal aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> },
 };
 
 function TierBadge({ tier }) {

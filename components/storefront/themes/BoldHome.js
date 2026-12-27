@@ -1,3 +1,5 @@
+
+import { Zap as UiZap, Tag as UiTag } from "lucide-react";
 import Link from "next/link";
 import StorefrontProductCard from "@/components/storefront/ProductCard";
 
@@ -32,7 +34,7 @@ export default function BoldHome({ shop, slug, featured, categories, latest, ts 
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest mb-8"
               style={{ backgroundColor: "var(--sf-primary-light)", color: "var(--sf-primary)", border: "1px solid var(--sf-primary)" }}>
-              ⚡ {shop.storefront_tagline ?? "The Future Is Now"}
+              <UiZap aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/> {shop.storefront_tagline ?? "The Future Is Now"}
             </div>
             <h1 className="text-6xl md:text-8xl font-black leading-[0.95] tracking-tight mb-6"
               style={{ color: heroBgImg ? "#fff" : "var(--sf-text)" }}>
@@ -97,7 +99,7 @@ export default function BoldHome({ shop, slug, featured, categories, latest, ts 
                     style={{ backgroundColor: "var(--sf-primary-light)" }}>
                     {cat.image_url
                       ? <img src={cat.image_url} alt={cat.name} className="w-full h-full object-cover rounded-xl" />
-                      : "🏷️"}
+                      : <UiTag aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>}
                   </div>
                   <p className="text-xs font-bold uppercase tracking-wider truncate" style={{ color: "var(--sf-text)" }}>{cat.name}</p>
                 </Link>
