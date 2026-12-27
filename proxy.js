@@ -215,6 +215,7 @@ export async function proxy(request) {
     }
   }
 
+  if (pathname === "/robots.txt" || pathname === "/sitemap.xml") return NextResponse.next();
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(

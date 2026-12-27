@@ -1,9 +1,11 @@
+import {shopMetadata} from "@/components/storefront/newline/seo";
 import { newlinePage } from "@/components/storefront/newline/server";
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import CheckoutClient from "./CheckoutClient";
 
-export const metadata = { title: "Checkout" };
+
+export async function generateMetadata({params}){return shopMetadata(await params,"checkout")}
 
 export default async function CheckoutPage({ params }) {
   const themed = await newlinePage(await params, "checkout");

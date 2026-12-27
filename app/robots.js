@@ -7,6 +7,6 @@ export default function robots() {
         disallow: ["/dashboard", "/pos", "/settings", "/api/"],
       },
     ],
-    sitemap: "https://swiftpos.lk/sitemap.xml",
+    sitemap: "https://ceylonra.eu.cc/sitemap.xml",
   };
 }

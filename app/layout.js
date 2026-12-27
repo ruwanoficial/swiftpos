@@ -10,6 +10,7 @@ const outfit = Outfit({
 export const metadata = {
   title: { default: "SwiftPOS", template: "%s | SwiftPOS" },
   description: "Multi-tenant cloud POS system for Sri Lankan businesses",
+  icons:{icon:"/favicon.ico",apple:"/icons/icon-192.png"},
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -25,9 +26,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${outfit.variable} h-full`} suppressHydrationWarning>
       <head>
-        <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#7C3AED" />
-        <link rel="apple-touch-icon" href="/icons/icon-192.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

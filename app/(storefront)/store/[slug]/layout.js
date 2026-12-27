@@ -10,14 +10,8 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const shop = await storefrontShop(slug);
   if (!shop) return { title: "Shop not found" };
-  return {
-    title: {
-      default: shop.seo_title || shop.name,
-      template: `%s — ${shop.name}`,
-    },
-    description: shop.seo_description || shop.storefront_tagline || shop.description || `Shop at ${shop.name}`,
-    openGraph: shop.og_image_url ? { images: [shop.og_image_url] } : undefined,
-  };
+  const icon=shop.theme_settings?.seo?.favicon||shop.logo_url
+  return {manifest:null,appleWebApp:false,icons: /^https?:\/\//i.test(icon)?{icon,apple:icon}:{}}
 }
 
 export default async function StorefrontLayout({ children, params }) {

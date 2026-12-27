@@ -1,3 +1,4 @@
+import { baseUrl } from "./shopUrl";
 import { currentBuyer } from "./buyer";
 import { headers } from "next/headers";
 import { cache } from "react";
@@ -22,7 +23,7 @@ export const storefrontShop = cache(async (slug) => {
   const fallback = await createAdminClient()
     .from("shops")
     .select(
-      "id,slug,name,description,logo_url,phone,email,address_line1,city,whatsapp,currency,storefront_theme,storefront_enabled,theme_settings,storefront_tagline,storefront_announcement,storefront_banner_text,storefront_delivery_fee,storefront_min_order,storefront_show_prices,storefront_allow_orders,storefront_primary_color,storefront_accent_color,seo_title,seo_description,og_image_url,social_instagram,social_facebook,social_tiktok,social_youtube",
+      "id,slug,storefront_custom_domain,name,description,logo_url,phone,email,address_line1,city,whatsapp,currency,storefront_theme,storefront_enabled,theme_settings,storefront_tagline,storefront_announcement,storefront_banner_text,storefront_delivery_fee,storefront_min_order,storefront_show_prices,storefront_allow_orders,storefront_primary_color,storefront_accent_color,seo_title,seo_description,og_image_url,social_instagram,social_facebook,social_tiktok,social_youtube",
     )
     .eq("slug", slug)
     .eq("storefront_theme", "newline")
@@ -84,12 +85,111 @@ export async function newlinePage(params, page) {
   const version = await revision(shop.id);
   const db = createAdminClient();
 
+  const { prices, cats, list, brands, expiredTrial, subscription } =
+    await publicCatalog(shop);
+  const current =
+    page === "product"
+      ? list.find((p) => p.slug === params.productSlug)
+      : page === "category"
+        ? cats.find((c) => c.slug === params.categorySlug)
+        : null;
+  if (["category", "product"].includes(page) && !current) notFound();
+  const user = ["account", "checkout"].includes(page)
+    ? await currentBuyer(shop.id)
+    : null;
+  if (!user && ts.newline) {
+    ts.newline = { ...ts.newline };
+    for (const k of ["bankName", "accountName", "accountNumber", "branch"])
+      delete ts.newline[k];
+  }
+  const history =
+    user && page === "account"
+      ? (
+          await db
+            .from("storefront_orders")
+            .select(
+              "order_number,created_at,customer_name,customer_phone,customer_address,slip_received_at,status,items,subtotal,total,payment_status,tracking_number",
+            )
+            .eq("shop_id", shop.id)
+            .eq("buyer_id", user.id)
+            .order("created_at", { ascending: false })
+            .limit(30)
+        ).data
+      : [];
+  const contact = ts.contact || {};
+  const data = {
+    customDomain: (await headers()).get("x-storefront-route") === shop.slug,
+    version,
+    checkoutKey: page === "checkout" ? crypto.randomUUID() : undefined,
+    id: shop.id,
+    slug: shop.slug,
+    name: shop.name,
+    logo: shop.logo_url,
+    ts,
+    description: shop.description,
+    tagline: shop.storefront_tagline,
+    announcement: shop.storefront_announcement || shop.storefront_banner_text,
+    color: shop.storefront_primary_color,
+    accent: shop.storefront_accent_color,
+    phone: contact.phone || shop.phone || shop.whatsapp,
+    email: contact.email || shop.email,
+    address:
+      contact.address ||
+      [shop.address_line1, shop.city].filter(Boolean).join(", "),
+    whatsapp: shop.whatsapp,
+    buyer: user?.email ?? null,
+    history,
+    fee: 0,
+    min: Number(shop.storefront_min_order || 0),
+    currency: shop.currency || "LKR",
+    prices,
+    orders:
+      !subscription.error &&
+      !expiredTrial &&
+      prices &&
+      !!shop.storefront_allow_orders,
+  };
+  return (
+    <>
+      <ShopSchema shop={shop} data={data} page={page} item={current} />
+      <Store
+        shop={data}
+        page={page}
+        currentId={current?.id}
+        products={list}
+        categories={cats}
+        brands={brands.map((b) => ({
+          ...b,
+          logo_url: b.logo_url || brandLogo(b.name),
+        }))}
+      />
+    </>
+  );
+}
+
+function socialUrl(network, input) {
+  const value = input?.trim();
+  if (!value) return "";
+  if (/^https?:\/\//i.test(value)) return value;
+  const handle = value.replace(/^@/, "");
+  if (!/^[a-z0-9._-]+$/i.test(handle)) return "";
+  return (
+    "https://www." +
+    network +
+    ".com/" +
+    (["tiktok", "youtube"].includes(network) ? "@" : "") +
+    handle
+  );
+}
+
+export const publicCatalog = cache(async (shop) => {
+  const db = createAdminClient();
   const prices = shop.storefront_show_prices !== false;
   const [cats, products, brands, subscription] = await Promise.all([
     rows(
       db
         .from("categories")
-        .select("id,name,slug,image_url")
+        .select("id,name,slug,image_url,description")
         .eq("shop_id", shop.id)
         .eq("is_active", true)
         .eq("show_on_storefront", true)
@@ -160,94 +260,57 @@ export async function newlinePage(params, page) {
           .map((i) => i.url),
       };
     });
-  const current =
-    page === "product"
-      ? list.find((p) => p.slug === params.productSlug)
-      : page === "category"
-        ? cats.find((c) => c.slug === params.categorySlug)
-        : null;
-  if (["category", "product"].includes(page) && !current) notFound();
-  const user = ["account", "checkout"].includes(page)
-    ? await currentBuyer(shop.id)
-    : null;
-  if (!user && ts.newline) {
-    ts.newline = { ...ts.newline };
-    for (const k of ["bankName", "accountName", "accountNumber", "branch"])
-      delete ts.newline[k];
-  }
-  const history =
-    user && page === "account"
-      ? (
-          await db
-            .from("storefront_orders")
-            .select(
-              "order_number,created_at,customer_name,customer_phone,customer_address,slip_received_at,status,items,subtotal,total,payment_status,tracking_number",
-            )
-            .eq("shop_id", shop.id)
-            .eq("buyer_id", user.id)
-            .order("created_at", { ascending: false })
-            .limit(30)
-        ).data
-      : [];
-  const contact = ts.contact || {};
-  const data = {
-    customDomain: (await headers()).get("x-storefront-route") === shop.slug,
-    version,
-    checkoutKey: page === "checkout" ? crypto.randomUUID() : undefined,
-    id: shop.id,
-    slug: shop.slug,
-    name: shop.name,
-    logo: shop.logo_url,
-    ts,
-    description: shop.description,
-    tagline: shop.storefront_tagline,
-    announcement: shop.storefront_announcement || shop.storefront_banner_text,
-    color: shop.storefront_primary_color,
-    accent: shop.storefront_accent_color,
-    phone: contact.phone || shop.phone || shop.whatsapp,
-    email: contact.email || shop.email,
-    address:
-      contact.address ||
-      [shop.address_line1, shop.city].filter(Boolean).join(", "),
-    whatsapp: shop.whatsapp,
-    buyer: user?.email ?? null,
-    history,
-    fee: 0,
-    min: Number(shop.storefront_min_order || 0),
-    currency: shop.currency || "LKR",
-    prices,
-    orders:
-      !subscription.error &&
-      !expiredTrial &&
-      prices &&
-      !!shop.storefront_allow_orders,
-  };
-  return (
-    <Store
-      shop={data}
-      page={page}
-      currentId={current?.id}
-      products={list}
-      categories={cats}
-      brands={brands.map((b) => ({
-        ...b,
-        logo_url: b.logo_url || brandLogo(b.name),
-      }))}
-    />
-  );
-}
+  return { prices, cats, list, brands, expiredTrial, subscription };
+});
 
-function socialUrl(network, input) {
-  const value = input?.trim();
-  if (!value) return "";
-  if (/^https?:\/\//i.test(value)) return value;
-  const handle = value.replace(/^@/, "");
-  if (!/^[a-z0-9._-]+$/i.test(handle)) return "";
+function ShopSchema({ shop, data, page, item }) {
+  if (!["home", "product"].includes(page)) return null;
+  const base = baseUrl(shop);
+  const seller = {
+    "@type": "OnlineStore",
+    "@id": base + "#store",
+    name: shop.name,
+    url: base,
+    logo: data.logo || undefined,
+    telephone: data.phone || undefined,
+    email: data.email || undefined,
+  };
+  let entity = seller;
+  if (page === "product") {
+    const url = base + "/products/" + encodeURIComponent(item.slug);
+    const variants = item.variants.length ? item.variants : [item];
+    const offers = data.orders
+      ? variants
+          .filter((v) => Number.isFinite(v.price))
+          .map((v) => ({
+            "@type": "Offer",
+            url,
+            priceCurrency: data.currency,
+            price: v.price,
+            availability:
+              "https://schema.org/" + (v.max > 0 ? "InStock" : "OutOfStock"),
+            seller,
+          }))
+      : undefined;
+    entity = {
+      "@type": "Product",
+      name: item.name,
+      url,
+      image: item.images,
+      sku: item.sku || undefined,
+      description: item.description || undefined,
+      offers,
+    };
+  }
   return (
-    "https://www." +
-    network +
-    ".com/" +
-    (["tiktok", "youtube"].includes(network) ? "@" : "") +
-    handle
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify({
+          "@context": "https://schema.org",
+          ...entity,
+        }).replace(/</g, "\\u003c"),
+      }}
+    />
   );
 }

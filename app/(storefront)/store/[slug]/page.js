@@ -1,3 +1,4 @@
+import {shopMetadata} from "@/components/storefront/newline/seo";
 import { newlinePage } from "@/components/storefront/newline/server";
 import { createClient } from "@/lib/supabase/server";
 import BreezeHome  from "@/components/storefront/themes/BreezeHome";
@@ -5,6 +6,8 @@ import LuxeHome    from "@/components/storefront/themes/LuxeHome";
 import FreshHome   from "@/components/storefront/themes/FreshHome";
 import BoldHome    from "@/components/storefront/themes/BoldHome";
 import BistroHome  from "@/components/storefront/themes/BistroHome";
+
+export async function generateMetadata({params}){return shopMetadata(await params,"home")}
 
 export default async function StorefrontHomePage({ params }) {
   const themed = await newlinePage(await params, "home");

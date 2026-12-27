@@ -1,14 +1,11 @@
+import {shopMetadata} from "@/components/storefront/newline/seo";
 import { newlinePage } from "@/components/storefront/newline/server";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ThemeContactPage from "@/components/storefront/ThemeContactPage";
 
-export async function generateMetadata({ params }) {
-  const { slug } = await params;
-  const supabase = await createClient();
-  const { data: shop } = await supabase.from("shops").select("name").eq("slug", slug).single();
-  return { title: "Contact Us" };
-}
+
+export async function generateMetadata({params}){return shopMetadata(await params,"contact")}
 
 export default async function StorefrontContactPage({ params }) {
   const themed = await newlinePage(await params, "contact");

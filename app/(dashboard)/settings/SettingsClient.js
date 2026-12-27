@@ -486,6 +486,8 @@ function TaxTab({ shop }) {
 function StorefrontTab({ categories, shop,onSaved }) {
   const currentThemeSettings = shop.theme_settings ?? {};
   const [form, setForm] = useState({
+    seo_title:shop.seo_title??"",
+    seo_description:shop.seo_description??"",
     storefront_allow_orders:shop.storefront_allow_orders??false,
     storefront_show_prices:shop.storefront_show_prices??true,
     storefront_delivery_fee:shop.storefront_delivery_fee??0,
@@ -624,6 +626,22 @@ function StorefrontTab({ categories, shop,onSaved }) {
         </SettingsCard>
         <Editor categories={categories} value={form.theme_settings.newline} change={(k,v)=>updateTheme("newline",k,v)}/>
       </>}
+      <SettingsCard title="Search & sharing" description="Customize the browser tab, search results and link previews for this shop. Save changes to publish.">
+        <div className="grid gap-5">
+          <LogoUpload favicon shopId={shop.id} logoUrl={form.theme_settings.seo?.favicon} onChange={v=>updateTheme("seo","favicon",v)}/>
+          <Field label="Homepage title" value={form.seo_title} onChange={v=>update("seo_title",v)} placeholder={shop.name}/>
+          <label className="grid gap-2 font-medium text-sm">SEO description
+            <textarea rows={3} value={form.seo_description} placeholder="Describe what you sell, where you are and what makes your shop different." onChange={e=>update("seo_description",e.target.value)} className="rounded-xl border border-gray-200 dark:border-white/15 bg-transparent p-3"/>
+            <span className="text-xs text-slate-500">{form.seo_description.length} characters · Aim for a clear sentence or two.</span>
+          </label>
+          <div className="rounded-xl border border-gray-200 dark:border-white/10 p-4 break-words">
+            <p className="text-xs text-slate-500">Search preview · Search engines may choose different text</p>
+            <div className="flex items-center gap-2 text-sm mt-3">{(form.theme_settings.seo?.favicon||form.logo_url)&&<img alt="" className="size-6 object-contain" src={form.theme_settings.seo?.favicon||form.logo_url}/>}{normalizeDomainInput(form.storefront_custom_domain)||"ceylonra.eu.cc/store/"+shop.slug}</div>
+            <p className="text-lg text-blue-700 dark:text-blue-300 mt-2">{form.seo_title.trim()||shop.name}</p>
+            <p className="text-sm">{form.seo_description.trim()||form.storefront_tagline||form.description||"Shop at "+shop.name}</p>
+          </div>
+        </div>
+      </SettingsCard>
       {/* Content */}
       <SettingsCard title="Content" description="What customers see on your storefront.">
         <div className="flex flex-col gap-4">
@@ -1198,7 +1216,7 @@ function SaveBar({ loading, saved }) {
   );
 }
 
-function LogoUpload({ shopId, logoUrl, onChange }) {
+function LogoUpload({ shopId, logoUrl, onChange, favicon=false }) {
   const fileRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState(null);
@@ -1207,7 +1225,8 @@ function LogoUpload({ shopId, logoUrl, onChange }) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validate: image only, max 2MB
+    e.target.value=""
+    if(favicon && file.type!=="image/png"){setError("Choose a square PNG file.");return;}
     if (!["image/png","image/jpeg","image/webp","image/gif","image/svg+xml"].includes(file.type)) {
       setError("Please upload an image file (PNG, JPG, SVG, WebP).");
       return;
@@ -1222,8 +1241,14 @@ function LogoUpload({ shopId, logoUrl, onChange }) {
 
     try {
       const supabase = createClient();
+      if(favicon){
+        const image=await createImageBitmap(file)
+        const valid=image.width===image.height&&image.width>=48
+        image.close()
+        if(!valid){setError("Use a square PNG at least 48 pixels wide.");return;}
+      }
       const ext = file.type.split("/")[1].split("+")[0];
-      const path = `${shopId}/logo.${ext}`;
+      const path = favicon ? shopId+"/favicon.png" : `${shopId}/logo.${ext}`;
 
       const { error: upErr } = await supabase.storage
         .from("shop-logos")
@@ -1241,12 +1266,12 @@ function LogoUpload({ shopId, logoUrl, onChange }) {
 
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Shop Logo</label>
+      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{favicon?"Shop favicon":"Shop Logo"}</label>
       <div className="flex items-center gap-4">
         {/* Preview */}
         <div className="w-16 h-16 rounded-xl border-2 border-dashed border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 flex items-center justify-center overflow-hidden shrink-0">
           {logoUrl
-            ? <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
+            ? <img src={logoUrl} alt={favicon?"Shop favicon":"Logo"} className="w-full h-full object-contain" />
             : <span className="text-2xl"><UiStore aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></span>
           }
         </div>
@@ -1267,15 +1292,16 @@ function LogoUpload({ shopId, logoUrl, onChange }) {
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
-                {logoUrl ? "Change logo" : "Upload logo"}
+                {favicon?(logoUrl?"Change favicon":"Upload favicon"):logoUrl ? "Change logo" : "Upload logo"}
               </>
             )}
           </button>
-          <p className="text-xs text-gray-400 dark:text-gray-500">PNG, JPG, SVG or WebP · Max 2 MB · Recommended: 400×400px square</p>
+          <p className="text-xs text-gray-400 dark:text-gray-500">{favicon?"Square PNG · 192×192 recommended · Max 2 MB. Defaults to your shop logo.":"PNG, JPG, SVG or WebP · Max 2 MB · Recommended: 400×400px square"}</p>
+          {favicon&&logoUrl&&<button type="button" className="text-xs text-rose-500 text-left" onClick={()=>onChange("")}>Remove favicon</button>}
           {error && <p className="text-xs text-red-500">{error}</p>}
         </div>
       </div>
-      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+      <input ref={fileRef} type="file" accept={favicon?"image/png":"image/*"} className="hidden" onChange={handleFile} />
     </div>
   );
 }

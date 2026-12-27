@@ -1,3 +1,4 @@
+import {shopMetadata} from "@/components/storefront/newline/seo";
 
 import { Search as UiSearch } from "lucide-react";
 import { newlinePage } from "@/components/storefront/newline/server";
@@ -5,7 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import StorefrontProductCard from "@/components/storefront/ProductCard";
 import Link from "next/link";
 
-export const metadata = { title: "All Products" };
+
+export async function generateMetadata({params}){return shopMetadata(await params,"products")}
 
 export default async function StorefrontProductsPage({ params, searchParams }) {
   const themed = await newlinePage(await params, "products");
