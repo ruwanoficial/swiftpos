@@ -55,7 +55,7 @@ export function Editor({ value = {}, change, categories = [] }) {
   }
   return (
     <div className="space-y-4 rounded-xl border border-gray-200 p-5 bg-white text-gray-900 dark:bg-gray-800 dark:text-white">
-      <h3 className="font-semibold">Newline content</h3>
+      <h3 className="font-semibold">PC Mart content</h3>
       <p className="text-sm">
         Use the hero, about and contact fields for the first slide and shop
         details. Edit the remaining sections here. Leave optional text blank for
@@ -391,13 +391,14 @@ export function OnlineInbox({ orders, enquiries, shop }) {
     wait(true);
     warn("");
     try {
-      const { error } = await createClient()
+      const query = createClient()
         .from(question ? "storefront_enquiries" : "storefront_orders")
         .update(patch)
         .eq("shop_id", shop.id)
-        .eq("id", row.id)
-        .select("id")
-        .single();
+        .eq("id", row.id);
+      if (row.buyer_id && !question)
+        query.eq("status", row.status).eq("payment_status", row.payment_status);
+      const { error } = await query.select("id").single();
       if (error) throw error;
       const apply = (items) =>
         items.map((r) => (r.id === row.id ? { ...r, ...patch } : r));
@@ -453,31 +454,130 @@ export function OnlineInbox({ orders, enquiries, shop }) {
           <p>
             {r.payment_method} · {r.payment_status}
           </p>
-          <select
-            aria-label="Order status"
-            disabled={busy || r.status === "cancelled"}
-            className={field}
-            value={r.status}
-            onChange={(e) => {
-              const status = e.target.value;
-              if (
-                status !== "cancelled" ||
-                confirm("Cancel this order and release its reserved stock?")
-              )
-                update(r, { status });
-            }}
-          >
-            {[
-              "pending",
-              "confirmed",
-              "preparing",
-              "ready",
-              "delivered",
-              "cancelled",
-            ].map((k) => (
-              <option key={k}>{k}</option>
-            ))}
-          </select>
+          {r.buyer_id ? (
+            <div className="space-y-3 py-3">
+              <p>{r.customer_email}</p>
+              {r.tracking_number && <p>Tracking number {r.tracking_number}</p>}
+              {r.status === "pending" && (
+                <>
+                  <p>
+                    Check your bank for {shop.currency} {r.total} with reference
+                    #{r.order_number}. The buyer pays the courier separately.
+                  </p>
+                  <button
+                    className="rounded-lg bg-emerald-700 text-white px-4 py-2"
+                    disabled={busy}
+                    onClick={() => {
+                      if (
+                        confirm(
+                          "Have you verified the full deposit for #" +
+                            r.order_number +
+                            " in your bank account?",
+                        )
+                      )
+                        update(r, {
+                          payment_status: "paid",
+                          status: "confirmed",
+                        });
+                    }}
+                  >
+                    Verify bank payment
+                  </button>
+                  <button
+                    className="block text-rose-600"
+                    disabled={busy}
+                    onClick={() => {
+                      if (
+                        confirm("Cancel this unpaid order and restore stock?")
+                      )
+                        update(r, { status: "cancelled" });
+                    }}
+                  >
+                    Cancel unpaid order
+                  </button>
+                </>
+              )}
+              {r.payment_status === "paid" && (
+                <>
+                  {r.status === "confirmed" && (
+                    <button
+                      disabled={busy}
+                      onClick={() => update(r, { status: "preparing" })}
+                    >
+                      Start packing
+                    </button>
+                  )}
+                  {r.status === "preparing" && (
+                    <button
+                      disabled={busy}
+                      onClick={() => update(r, { status: "ready" })}
+                    >
+                      Mark packed
+                    </button>
+                  )}
+                  {r.status === "ready" && (
+                    <form
+                      className="space-y-2"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const tracking = new FormData(e.currentTarget)
+                          .get("tracking")
+                          .trim();
+                        if (tracking)
+                          update(r, {
+                            tracking_number: tracking,
+                            status: "shipped",
+                          });
+                      }}
+                    >
+                      <input
+                        name="tracking"
+                        required
+                        maxLength={100}
+                        className={field}
+                        placeholder="Courier tracking number"
+                      />
+                      <button disabled={busy}>Mark dispatched</button>
+                    </form>
+                  )}
+                  {r.status === "shipped" && (
+                    <button
+                      disabled={busy}
+                      onClick={() => update(r, { status: "delivered" })}
+                    >
+                      Mark delivered
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          ) : (
+            <select
+              aria-label="Order status"
+              disabled={busy || r.status === "cancelled"}
+              className={field}
+              value={r.status}
+              onChange={(e) => {
+                const status = e.target.value;
+                if (
+                  status !== "cancelled" ||
+                  confirm("Cancel this order and release its reserved stock?")
+                )
+                  update(r, { status });
+              }}
+            >
+              {[
+                "pending",
+                "confirmed",
+                "preparing",
+                "ready",
+                "delivered",
+                "cancelled",
+              ].map((k) => (
+                <option key={k}>{k}</option>
+              ))}
+            </select>
+          )}
           {r.payment_method === "cod" &&
             r.status === "delivered" &&
             r.payment_status !== "paid" && (

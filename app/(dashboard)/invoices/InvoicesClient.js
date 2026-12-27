@@ -1,5 +1,6 @@
 "use client";
 
+import {printLogo} from "@/lib/utils/print-logo.mjs";
 import { useState, useMemo } from "react";
 import {
   Plus, Search, Trash2, Send, CheckCircle, Printer,
@@ -106,7 +107,7 @@ function printDocument(inv, shop) {
   <div class="header">
     <div class="shop-info">
       ${shop?.logo_url
-        ? `<img src="${shop.logo_url}" class="shop-logo" />`
+        ? printLogo(shop)
         : `<div class="shop-initial">${(shop?.name?.[0] ?? "C").toUpperCase()}</div>`}
       <div class="shop-name">${shop?.name ?? "Your Shop"}</div>
       <div class="shop-sub">
@@ -181,6 +182,7 @@ function printDocument(inv, shop) {
 </body></html>`;
 
   const w = window.open("", "_blank", "width=900,height=700");
+    if (!w) { alert("Allow pop-ups to print this document."); return; }
   w.document.write(html);
   w.document.close();
 }

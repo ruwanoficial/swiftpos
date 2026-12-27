@@ -64,20 +64,7 @@ const PALETTE_PRESETS = [
 
 const fmtAmt = (n) => `Rs. ${Number(n ?? 0).toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-function normalizeDomainInput(value) {
-  return (value ?? "")
-    .toLowerCase()
-    .trim()
-    .replace(/^https?:\/\//, "")
-    .replace(/\/.*$/, "")
-    .split(":")[0]
-    .replace(/\.$/, "");
-}
-
-const PLATFORM_DOMAIN =
-  normalizeDomainInput(process.env.NEXT_PUBLIC_APP_DOMAIN) ||
-  normalizeDomainInput(process.env.NEXT_PUBLIC_APP_URL) ||
-  "swiftpos.lk";
+import { normalizeDomainInput, domainError } from "@/lib/utils/domains.mjs";
 
 function CopyBtn({ text }) {
   const [copied, setCopied] = useState(false);
@@ -213,8 +200,8 @@ function OverviewTab({ shop, storefrontOrders, recentOrders, productCount }) {
 
 // ── Design Tab (Theme + Colors) ───────────────────────────────────────────────
 function DesignTab({ shop, onUpdate, customize }) {
-  const [selectedTheme, setSelectedTheme] = useState(shop?.storefront_theme ?? "breeze");
-  const [edition, setEdition] = useState(shop.theme_settings?.newline?.edition ?? "newline");
+  const [selectedTheme, setSelectedTheme] = useState(shop?.storefront_theme ?? "newline");
+  const [edition, setEdition] = useState("newline");
   const [selectedCategory, setSelectedCategory] = useState(shop?.shop_category ?? "retail");
   const [primaryColor, setPrimaryColor] = useState(shop?.storefront_primary_color ?? "#7C3AED");
   const [accentColor, setAccentColor]   = useState(shop?.storefront_accent_color  ?? "#A855F7");
@@ -236,13 +223,12 @@ function DesignTab({ shop, onUpdate, customize }) {
       storefront_accent_color: accentColor,
       storefront_tagline: tagline,
     }).eq("id", shop.id).select("id").single();
-    if(saveError){setSaving(false);alert(saveError.message.includes("chk_storefront_theme")?"This layout needs the Newline database update. Contact your SwiftPOS administrator.":"Storefront settings were not saved. "+saveError.message);return;}
+    if(saveError){setSaving(false);alert(saveError.message.includes("chk_storefront_theme")?"This layout needs the PC Mart database update. Contact your SwiftPOS administrator.":"Storefront settings were not saved. "+saveError.message);return;}
     setSaved(true); setTimeout(() => setSaved(false), 2500);
     onUpdate({ ...style, storefront_theme: selectedTheme, shop_category: selectedCategory, storefront_primary_color: primaryColor, storefront_accent_color: accentColor, storefront_tagline: tagline });
     setSaving(false);
   }
 
-  const current = THEMES.find(t=>t.id===shop.storefront_theme)
   return (
     <div className="space-y-6">
       {/* Shop category */}
@@ -264,7 +250,7 @@ function DesignTab({ shop, onUpdate, customize }) {
       <section className="rounded-2xl bg-white p-5 shadow-sm space-y-4">
         <h3 className="font-semibold text-gray-900">Storefront themes</h3>
         <p className="text-sm text-gray-600">Choose a layout, save it and open Customize to edit your menu, banners and homepage. Your POS supplies categories and products.</p>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 max-w-lg">
           {editions.map(t=>{
             const chosen=selectedTheme==='newline' && edition===t.id
             return <button type="button" key={t.id} aria-pressed={chosen}
@@ -278,7 +264,7 @@ function DesignTab({ shop, onUpdate, customize }) {
             </button>
           })}
         </div>
-        {current&&current.id!=='newline'&&<button type="button" className="text-sm text-gray-600" onClick={()=>{setSelectedTheme(current.id);setPrimaryColor(shop.storefront_primary_color);setAccentColor(shop.storefront_accent_color)}}>Keep existing theme / {current.name}</button>}
+
       </section>
 
       {/* Colors */}
@@ -323,7 +309,7 @@ function DesignTab({ shop, onUpdate, customize }) {
       </div>
 
       <SaveButton onSave={handleSave} saving={saving} saved={saved} />
-      {selectedTheme==='newline'&&shop.storefront_theme===selectedTheme&&(shop.theme_settings?.newline?.edition??'newline')===edition&&
+      {selectedTheme==='newline'&&shop.storefront_theme===selectedTheme&&edition==='newline'&&
         <button type="button" onClick={customize} className="rounded-xl bg-violet-600 text-white font-semibold px-5 py-3">Customize menu and homepage</button>}
     </div>
   );
@@ -354,6 +340,7 @@ function ContentTab({ shop, onUpdate, categories }) {
     email:     initTs?.contact?.email     ?? shop?.email ?? "",
     address:   initTs?.contact?.address   ?? shop?.address_line1 ?? "",
     hours:     initTs?.contact?.hours     ?? "",
+    map_query: initTs?.contact?.map_query ?? "",
     maps_url:  initTs?.contact?.maps_url  ?? "",
   });
 
@@ -528,6 +515,7 @@ function ContentTab({ shop, onUpdate, categories }) {
               placeholder="https://maps.google.com/…" className={INPUT} disabled={!contact.enabled} />
           </Field>
         </div>
+        <Field label="Map location" hint="Enter the exact place name and town or latitude, longitude. Leave blank to use the address. The Maps URL above opens directions."><input className={INPUT} value={contact.map_query} onChange={e=>setC("map_query",e.target.value)} disabled={!contact.enabled} /></Field>
         <Field label="Opening Hours" hint="One line per day. e.g. Mon–Fri: 9am–6pm">
           <div className="relative">
             <Clock size={13} className="absolute left-3 top-3 text-gray-400" />
@@ -595,6 +583,9 @@ function Section({ title, hint, titleRight, children }) {
 
 // ── Settings Tab ─────────────────────────────────────────────────────────────
 function SettingsTab({ shop, onUpdate }) {
+  const [bank,setBank]=useState(shop.theme_settings?.newline??{})
+  const prepaid=shop.storefront_theme==="newline"&&bank.prepay===true
+  const bankFields={bankName:"Bank",branch:"Branch",accountName:"Account holder",accountNumber:"Account number"}
   const [storefront_enabled, setEnabled] = useState(shop?.storefront_enabled ?? false);
   const [show_prices, setShowPrices]   = useState(shop?.storefront_show_prices ?? true);
   const [fee,setFee]=useState(shop?.storefront_delivery_fee??0);
@@ -608,9 +599,17 @@ function SettingsTab({ shop, onUpdate }) {
   async function handleSave() {
     setSaving(true);
     const supabase = createClient();
+    const problem=domainError(storefrontDomain,posDomain);
+    if(problem){setSaving(false);alert(problem);return;}
+    if(prepaid){
+      if(!["bankName","accountName","accountNumber"].every(k=>bank[k]?.trim())){setSaving(false);alert("Complete bank, account holder and account number.");return;}
+      const {error}=await supabase.from("storefront_orders").select("buyer_id,tracking_number").eq("shop_id",shop.id).limit(0)
+      if(error){setSaving(false);alert("Bank transfers require the SwiftPOS phase 15 database update.");return;}
+    }
     const { error: saveError } = await supabase.from("shops").update({
       storefront_enabled,
       storefront_show_prices: show_prices,
+      ...(shop.storefront_theme==="newline"?{theme_settings:{...shop.theme_settings,newline:bank}}:{}),
       storefront_allow_orders: allow_orders, storefront_delivery_fee:Number(fee), storefront_min_order:Number(minimum),
       storefront_custom_domain: normalizeDomainInput(storefrontDomain) || null,
       pos_custom_domain: normalizeDomainInput(posDomain) || null,
@@ -626,6 +625,7 @@ function SettingsTab({ shop, onUpdate }) {
     onUpdate({
       storefront_enabled,
       storefront_show_prices: show_prices,
+      ...(shop.storefront_theme==="newline"?{theme_settings:{...shop.theme_settings,newline:bank}}:{}),
       storefront_allow_orders: allow_orders, storefront_delivery_fee:Number(fee), storefront_min_order:Number(minimum),
       ...normalizedDomains,
     });
@@ -636,6 +636,15 @@ function SettingsTab({ shop, onUpdate }) {
     <div className="space-y-5">
       <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
         <h3 className="font-semibold text-gray-800">Store Options</h3>
+        {shop.storefront_theme==="newline"&&<div className="rounded-xl bg-sky-50 p-4 space-y-3 text-gray-900">
+          <label className="flex items-center gap-3 font-semibold"><input type="checkbox" checked={prepaid} onChange={e=>{
+             setBank({...bank,prepay:e.target.checked})
+             if(e.target.checked){setShowPrices(true);setAllowOrders(true)}
+          }}/>Bank transfer before packing</label>
+          <p className="text-sm">{prepaid?"Customers sign in and transfer the product subtotal only. Verify the deposit in Overview before packing. The buyer pays the courier separately on arrival.":"With this option off, checkout uses cash on delivery."}</p>
+          {prepaid&&<div className="grid gap-3 sm:grid-cols-2">{Object.entries(bankFields).map(([k,label])=><label key={k} className="text-sm">{label}<input maxLength={100} value={bank[k]??""} className={INPUT} onChange={e=>setBank({...bank,[k]:e.target.value})}/></label>)}</div>}
+          {(!allow_orders||!show_prices)&&<p className="text-amber-800">Enable Show Prices and Accept Online Orders to display purchase buttons.</p>}
+        </div>}
         {[
           { val: storefront_enabled, set: setEnabled, label: "Store Online", desc: "Toggle your storefront on or off for customers" },
           { val: show_prices, set: setShowPrices,     label: "Show Prices",  desc: "Display product prices publicly" },
@@ -672,23 +681,10 @@ function SettingsTab({ shop, onUpdate }) {
           </Field>
         </div>
         <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-xs text-blue-800 space-y-2">
-          <p className="font-semibold">DNS records to create at the customer's domain provider</p>
-          <div className="grid grid-cols-3 gap-2 rounded-lg bg-white p-3 font-mono">
-            <div><span className="text-gray-400">Type</span><br />CNAME</div>
-            <div><span className="text-gray-400">Name</span><br />www</div>
-            <div><span className="text-gray-400">Value</span><br />{PLATFORM_DOMAIN}</div>
-          </div>
-          <div className="grid grid-cols-3 gap-2 rounded-lg bg-white p-3 font-mono">
-            <div><span className="text-gray-400">Type</span><br />CNAME</div>
-            <div><span className="text-gray-400">Name</span><br />pos</div>
-            <div><span className="text-gray-400">Value</span><br />{PLATFORM_DOMAIN}</div>
-          </div>
-          <div className="grid grid-cols-3 gap-2 rounded-lg bg-white p-3 font-mono">
-            <div><span className="text-gray-400">Type</span><br />A / ALIAS</div>
-            <div><span className="text-gray-400">Name</span><br />@</div>
-            <div><span className="text-gray-400">Value</span><br />hosting provider target</div>
-          </div>
-          <p>Each custom domain must also be added in Vercel/hosting so SSL can be issued.</p>
+          <p className="font-semibold">Connect your shop domain</p>
+          <p>Save the customer domain here and enable the storefront. Leave POS blank to keep using SwiftPOS for staff.</p>
+          <p>In Vercel, add the root domain and www to this production project under Settings → Domains. Add the POS address separately if needed.</p>
+          <p>At your DNS provider, use the exact records Vercel displays for each address. Wait for Valid Configuration and HTTPS, then test both addresses.</p>
         </div>
       </div>
 
@@ -716,7 +712,8 @@ function SettingsTab({ shop, onUpdate }) {
         </div>
       )}
 
-      <Field label="Delivery fee (0 to confirm by phone)"><input type="number" min="0" step="0.01" value={fee} onChange={e=>setFee(Math.max(0,Number(e.target.value)))}/></Field><Field label="Minimum order"><input type="number" min="0" value={minimum} onChange={e=>setMinimum(Math.max(0,Number(e.target.value)))}/></Field>
+      {!prepaid&&<Field label="Delivery fee (0 to confirm by phone)"><input type="number" min="0" step="0.01" value={fee} onChange={e=>setFee(Math.max(0,Number(e.target.value)))}/></Field>}
+      <Field label="Minimum order"><input type="number" min="0" value={minimum} onChange={e=>setMinimum(Math.max(0,Number(e.target.value)))}/></Field>
       <SaveButton onSave={handleSave} saving={saving} saved={saved} />
     </div>
   );
@@ -891,7 +888,7 @@ export default function StorefrontAdminClient({ shop: initialShop, initialTab="o
       </div>
 
       {tab==='overview'&&<div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-slate-950 p-5 text-white">
-       <div><p className="text-xs text-sky-300">Current storefront</p><h2 className="font-semibold text-lg">{shop.storefront_theme==='newline'?(editions.find(t=>t.id===shop.theme_settings?.newline?.edition)?.name??'Newline'):THEMES.find(t=>t.id===shop.storefront_theme)?.name??'Classic'}</h2></div>
+       <div><p className="text-xs text-sky-300">Current storefront</p><h2 className="font-semibold text-lg">{shop.storefront_theme==='newline'?(editions.find(t=>t.id===shop.theme_settings?.newline?.edition)?.name??'PC Mart'):THEMES.find(t=>t.id===shop.storefront_theme)?.name??'Classic'}</h2></div>
        <div className="flex gap-3"><button onClick={()=>setTab('design')} className="rounded-lg bg-white/10 px-3 py-2 text-sm">Choose theme</button><button onClick={()=>setTab('content')} className="rounded-lg bg-sky-300 text-slate-950 px-3 py-2 text-sm font-semibold">Customize</button></div>
       </div>}
       {/* Tabs */}

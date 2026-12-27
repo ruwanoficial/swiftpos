@@ -19,7 +19,7 @@ export default async function LoyaltyPage() {
 
     admin
       .from("customers")
-      .select("id, full_name, phone, points_balance, lifetime_points, loyalty_tier")
+      .select("id, full_name:name, phone, points_balance, lifetime_points, loyalty_tier")
       .eq("shop_id", profile.shop_id)
       .gt("lifetime_points", 0)
       .order("lifetime_points", { ascending: false })
@@ -27,7 +27,7 @@ export default async function LoyaltyPage() {
 
     admin
       .from("points_transactions")
-      .select("id, type, points, balance_after, notes, created_at, customers(full_name)")
+      .select("id, type, points, balance_after, notes, created_at, customers(full_name:name)")
       .eq("shop_id", profile.shop_id)
       .order("created_at", { ascending: false })
       .limit(50),

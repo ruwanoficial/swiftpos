@@ -56,7 +56,7 @@ export default function PosTerminal({ products, linkedInventory, categories, sho
   const setSearchRef    = useRef(null); // ProductGrid exposes a setter for programmatic search
 
   // Offline sync
-  const { isOnline, queueCount, syncing, queueCheckout } = useOfflineSync({
+  const { isOnline, queueCount, syncing, queueCheckout,sync } = useOfflineSync({shopId,
     onSynced: (order) => {
       refreshStock();
       setSyncToast(`Synced offline order ${order.order_number}`);
@@ -152,7 +152,7 @@ export default function PosTerminal({ products, linkedInventory, categories, sho
                   <Wifi className="w-3.5 h-3.5 animate-pulse" />
                   Syncing…
                 </span>
-              ) : null}
+              ) : queueCount>0?<button onClick={sync} className="text-amber-800 bg-amber-100 rounded p-2 text-xs">{queueCount} unsynced · Retry</button>:null}
 
               {/* Camera scanner button */}
               <button onClick={() => setShowCamera(true)}
@@ -225,7 +225,7 @@ export default function PosTerminal({ products, linkedInventory, categories, sho
                 </button>
               </div>
               <div className="flex-1 overflow-hidden">
-                <Cart shopId={shopId} onOrderComplete={() => {setShowCart(false);refreshStock()}} isOnline={isOnline} queueCheckout={queueCheckout} />
+                <Cart shopId={shopId} onOrderComplete={refreshStock} loyaltyProgram={loyaltyProgram} isOnline={isOnline} queueCheckout={queueCheckout} />
               </div>
             </div>
           </>

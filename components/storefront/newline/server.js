@@ -1,3 +1,4 @@
+import { currentBuyer } from "./buyer";
 import { headers } from "next/headers";
 import { cache } from "react";
 import { notFound } from "next/navigation";
@@ -158,11 +159,34 @@ export async function newlinePage(params, page) {
         ? cats.find((c) => c.slug === params.categorySlug)
         : null;
   if (["category", "product"].includes(page) && !current) notFound();
+  const prepay = ts.newline?.prepay === true;
+  const user = ["account", "checkout"].includes(page)
+    ? await currentBuyer(shop.id)
+    : null;
+  if (!user && ts.newline) {
+    ts.newline = { ...ts.newline };
+    for (const k of ["bankName", "accountName", "accountNumber", "branch"])
+      delete ts.newline[k];
+  }
+  const history =
+    user && page === "account"
+      ? (
+          await db
+            .from("storefront_orders")
+            .select(
+              "order_number,status,items,subtotal,total,payment_status,tracking_number",
+            )
+            .eq("shop_id", shop.id)
+            .eq("buyer_id", user.id)
+            .order("created_at", { ascending: false })
+            .limit(30)
+        ).data
+      : [];
   const contact = ts.contact || {};
   const data = {
     customDomain: (await headers()).get("x-storefront-route") === shop.slug,
     version,
-    checkoutKey:page==="checkout"?crypto.randomUUID():undefined,
+    checkoutKey: page === "checkout" ? crypto.randomUUID() : undefined,
     id: shop.id,
     slug: shop.slug,
     name: shop.name,
@@ -179,7 +203,10 @@ export async function newlinePage(params, page) {
       contact.address ||
       [shop.address_line1, shop.city].filter(Boolean).join(", "),
     whatsapp: shop.whatsapp,
-    fee: Number(shop.storefront_delivery_fee || 0),
+    prepay,
+    buyer: user?.email ?? null,
+    history,
+    fee: prepay ? 0 : Number(shop.storefront_delivery_fee || 0),
     min: Number(shop.storefront_min_order || 0),
     currency: shop.currency || "LKR",
     prices,

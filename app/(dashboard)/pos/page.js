@@ -14,6 +14,7 @@ export default async function PosPage() {
     .eq("id", user.id)
     .single();
 
+  if(!profile?.shop_id)redirect("/dashboard");
   // Check subscription — block POS if trial expired or account inactive
   const { data: sub } = await supabase
     .from("subscriptions")
@@ -48,7 +49,7 @@ export default async function PosPage() {
     );
   }
 
-  const [{ data: products }, { data: categories }, { data: loyaltyProgram }] = await Promise.all([
+  const [{ data: products,error:productError }, { data: categories,error:categoryError }, { data: loyaltyProgram }] = await Promise.all([
     supabase
       .from("products")
       .select("id, name, sku, barcode, selling_price, cost_price, stock_quantity, track_stock, category_id, product_images(url, is_primary), product_variants(id, shop_id, name, stock_quantity, is_active, selling_price, cost_price, sku, barcode)")
@@ -69,6 +70,7 @@ export default async function PosPage() {
       .maybeSingle(),
   ]);
 
+  if(productError||categoryError)return <p className="p-6" role="alert">Could not load register stock. <a href="/pos" className="underline">Retry</a></p>;
   const { data: shop } = await supabase
     .from("shops")
     .select("pos_settings, storefront_theme")
@@ -77,7 +79,7 @@ export default async function PosPage() {
 
   return (
     <PosTerminal
-      linkedInventory={shop?.storefront_theme==="newline"}
+      linkedInventory={true}
       products={products ?? []}
       categories={categories ?? []}
       shopId={profile.shop_id}

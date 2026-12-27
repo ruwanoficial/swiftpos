@@ -60,14 +60,16 @@ function CustomerModal({ customer, shopId, onClose, onSaved }) {
     if (!form.name) { setError("Name is required"); return; }
     setSaving(true); setError("");
     const supabase = createClient();
+    const {address,...fields}=form;
+    const payload={...fields,address_line1:address};
     if (isEdit) {
-      const { data, error } = await supabase.from("customers").update(form).eq("id", customer.id).select().single();
+      const { data, error } = await supabase.from("customers").update(payload).eq("shop_id",shopId).eq("id", customer.id).select().single();
       if (error) { setError(error.message); setSaving(false); return; }
-      onSaved(data);
+      onSaved({...data,address:data.address_line1});
     } else {
-      const { data, error } = await supabase.from("customers").insert({ ...form, shop_id: shopId }).select().single();
+      const { data, error } = await supabase.from("customers").insert({ ...payload, shop_id: shopId }).select().single();
       if (error) { setError(error.message); setSaving(false); return; }
-      onSaved(data);
+      onSaved({...data,address:data.address_line1});
     }
     setSaving(false);
   };

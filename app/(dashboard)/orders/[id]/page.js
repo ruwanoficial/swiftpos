@@ -1,3 +1,4 @@
+import {receiptShop,calendar} from "@/lib/utils/sales.mjs";
 import { createClient } from "@/lib/supabase/server";
 import { formatCurrency } from "@/lib/utils/format";
 import { format } from "date-fns";
@@ -13,7 +14,7 @@ export default async function OrderDetailsPage({ params }) {
 
   const { data: { user } } = await supabase.auth.getUser();
   const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
-  const { data: shop } = await supabase.from("shops").select("name, phone, address_line1, city, logo_url, receipt_header, receipt_footer, receipt_show_logo, receipt_show_tax, tax_name, tax_rate").eq("id", profile.shop_id).single();
+  const shop=await receiptShop(supabase,profile.shop_id);
 
   const { data: order } = await supabase
     .from("orders")
@@ -21,6 +22,7 @@ export default async function OrderDetailsPage({ params }) {
     .eq("id", id).eq("shop_id", profile.shop_id).single();
 
   if (!order) return notFound();
+  order.completed_at??=order.created_at;
 
   const { data: items }    = await supabase.from("order_items").select("*").eq("order_id", id).order("created_at");
   const { data: payments } = await supabase.from("payments").select("*").eq("order_id", id);
@@ -47,7 +49,7 @@ export default async function OrderDetailsPage({ params }) {
               </span>
             </div>
             <p className="text-gray-500 dark:text-gray-400 text-sm mt-0.5">
-              {format(new Date(order.completed_at), "MMMM d, yyyy 'at' h:mm a")}
+              {format(new Date(calendar(shop.timezone).local(order.completed_at)), "MMMM d, yyyy 'at' h:mm a")}
               {order.users?.full_name && <> · {order.users.full_name}</>}
             </p>
           </div>

@@ -1,5 +1,14 @@
 -- Requires the base schema and phases 3, 4, 8, 9 and 10c.
 begin;
+-- Some installations have the original shops table without the phase 8
+-- storefront settings. Install the missing columns before creating triggers.
+alter table public.shops
+  add column if not exists storefront_banner_text text,
+  add column if not exists storefront_show_prices boolean default true,
+  add column if not exists storefront_allow_orders boolean default false,
+  add column if not exists storefront_delivery_fee decimal(10,2) default 0,
+  add column if not exists storefront_min_order decimal(10,2) default 0;
+
 alter table public.shops drop constraint if exists chk_storefront_theme;
 alter table public.shops add constraint chk_storefront_theme check
  (storefront_theme in ('breeze','luxe','fresh','bold','bistro','newline'));
@@ -208,4 +217,5 @@ begin
 end $$;
 revoke execute on function public.newline_register(jsonb,jsonb,jsonb) from public,anon,authenticated;
 grant execute on function public.newline_register(jsonb,jsonb,jsonb) to service_role;
+notify pgrst, 'reload schema';
 commit;

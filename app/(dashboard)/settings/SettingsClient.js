@@ -1,6 +1,8 @@
 "use client";
 import { Editor } from "@/components/storefront/newline/Editor";
 
+import Transfers from "@/components/billing/Transfers";
+import { PLAN_LIMITS } from "@/lib/billing-plans.mjs";
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -16,12 +18,7 @@ const TABS = [
 ];
 
 const STOREFRONT_THEMES = [
-  {id:"newline",name:"Newline",desc:"Electronics, repairs and cash on delivery"},
-  { id: "breeze", name: "Breeze", desc: "Clean retail theme" },
-  { id: "luxe", name: "Luxe", desc: "Premium dark theme" },
-  { id: "fresh", name: "Fresh", desc: "Grocery and wellness" },
-  { id: "bold", name: "Bold", desc: "Electronics and streetwear" },
-  { id: "bistro", name: "Bistro", desc: "Food and cafe style" },
+  {id:"newline",name:"PC Mart",desc:"Electronics, repairs and business quotes"},
 ];
 
 const DEFAULT_POS_SETTINGS = {
@@ -39,20 +36,7 @@ const DEFAULT_POS_SETTINGS = {
   keep_search_focused: true,
 };
 
-function normalizeDomainInput(value) {
-  return (value ?? "")
-    .toLowerCase()
-    .trim()
-    .replace(/^https?:\/\//, "")
-    .replace(/\/.*$/, "")
-    .split(":")[0]
-    .replace(/\.$/, "");
-}
-
-const PLATFORM_DOMAIN =
-  normalizeDomainInput(process.env.NEXT_PUBLIC_APP_DOMAIN) ||
-  normalizeDomainInput(process.env.NEXT_PUBLIC_APP_URL) ||
-  "swiftpos.lk";
+import { normalizeDomainInput, domainError } from "@/lib/utils/domains.mjs";
 
 const PALETTE_PRESETS = [
   { name: "Violet",  primary: "#7C3AED", accent: "#A855F7" },
@@ -90,9 +74,9 @@ export default function SettingsClient({ shop:initialShop, subscription }) {
         ))}
       </div>
 
-      {tab === "store" && <StoreTab shop={shop} />}
+      {tab === "store" && <StoreTab shop={shop} onSaved={payload=>setShop(prev=>({...prev,...payload}))} />}
       {tab === "pos" && <PosTab shop={shop} />}
-      {tab === "receipt" && <ReceiptTab shop={shop} />}
+      {tab === "receipt" && <ReceiptTab shop={shop} onSaved={payload=>setShop(prev=>({...prev,...payload}))} />}
       {tab === "tax" && <TaxTab shop={shop} />}
       {tab === "storefront" && <StorefrontTab shop={shop} onSaved={payload=>setShop(prev=>({...prev,...payload}))} />}
       {tab === "payhere" && <PayHereTab shop={shop} />}
@@ -103,7 +87,7 @@ export default function SettingsClient({ shop:initialShop, subscription }) {
 
 /* ─────────────────────────────────────────────────────── STORE TAB ─── */
 
-function StoreTab({ shop }) {
+function StoreTab({ shop, onSaved }) {
   const [form, setForm] = useState({
     name: shop.name ?? "",
     email: shop.email ?? "",
@@ -128,8 +112,10 @@ function StoreTab({ shop }) {
     e.preventDefault();
     setLoading(true);
     const supabase = createClient();
-    const { error } = await supabase.from("shops").update(form).eq("id", shop.id);
+    const { error } = await supabase.from("shops").update(form).eq("id", shop.id).select("id").single();
     setLoading(false);
+    if(error){alert(error.message);return;}
+    onSaved(form);
     if (!error) { setSaved(true); setTimeout(() => setSaved(false), 3000); }
   }
 
@@ -182,6 +168,7 @@ function StoreTab({ shop }) {
           <div className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/3 p-4">
             <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-3 text-center">Receipt Preview</p>
             <div className="max-w-[240px] mx-auto border border-dashed border-gray-300 dark:border-white/10 rounded-lg p-3 font-mono text-[10px] text-gray-700 dark:text-gray-300 space-y-1 text-center">
+              {form.receipt_show_logo && shop.logo_url && <img src={shop.logo_url} alt="Shop logo" className="mx-auto max-w-full max-h-16 object-contain mb-2"/>}
               <p className="font-bold text-sm">{form.name || "Your Shop Name"}</p>
               {form.receipt_header && <p className="text-gray-500 dark:text-gray-400">{form.receipt_header}</p>}
               <div className="border-t border-dashed border-gray-300 dark:border-white/10 my-2 pt-2 text-left space-y-0.5">
@@ -295,7 +282,7 @@ function PosTab({ shop }) {
   );
 }
 
-function ReceiptTab({ shop }) {
+function ReceiptTab({ shop, onSaved }) {
   const [form, setForm] = useState({
     receipt_header: shop?.receipt_header ?? "",
     receipt_footer: shop?.receipt_footer ?? "Thank you for shopping with us!",
@@ -313,13 +300,15 @@ function ReceiptTab({ shop }) {
     e.preventDefault();
     setLoading(true);
     const supabase = createClient();
-    await supabase.from("shops").update(form).eq("id", shop.id);
+    const { error } = await supabase.from("shops").update(form).eq("id", shop.id).select("id").single();
     setLoading(false);
+    if(error){alert(error.message);return;}
+    onSaved(form);
     setSaved(true); setTimeout(() => setSaved(false), 3000);
   }
 
   const previewLines = [
-    shop?.receipt_show_logo !== false ? `[LOGO] ${shop?.name ?? "Your Shop"}` : shop?.name ?? "Your Shop",
+    shop.name || "Your Shop",
     shop?.address_line1 ? shop.address_line1 : null,
     shop?.phone ? `Tel: ${shop.phone}` : null,
     "─────────────────────",
@@ -382,6 +371,7 @@ function ReceiptTab({ shop }) {
         <div>
           <SettingsCard title="Receipt Preview" description="Live preview of your thermal receipt.">
             <div className="bg-white dark:bg-gray-900 border border-dashed border-gray-200 dark:border-white/10 rounded-xl p-4 font-mono text-xs text-center leading-relaxed text-gray-700 dark:text-gray-300 max-w-xs mx-auto">
+              {form.receipt_show_logo && shop.logo_url && <img src={shop.logo_url} alt="Shop logo" className="mx-auto max-w-full max-h-16 object-contain mb-2"/>}
               {previewLines.map((line, i) => (
                 <p key={i} className={line.startsWith("─") ? "text-gray-300 dark:text-gray-600" : line.startsWith("TOTAL") ? "font-bold text-base text-gray-900 dark:text-white my-1" : ""}>{line}</p>
               ))}
@@ -497,7 +487,7 @@ function StorefrontTab({ shop,onSaved }) {
     storefront_delivery_fee:shop.storefront_delivery_fee??0,
     storefront_min_order:shop.storefront_min_order??0,
     storefront_enabled: shop.storefront_enabled ?? false,
-    storefront_theme: shop.storefront_theme ?? "breeze",
+    storefront_theme: shop.storefront_theme ?? "newline",
     storefront_tagline: shop.storefront_tagline ?? "",
     description: shop.description ?? "",
     storefront_announcement: shop.storefront_announcement ?? "",
@@ -530,6 +520,7 @@ function StorefrontTab({ shop,onSaved }) {
         phone: currentThemeSettings.contact?.phone ?? shop.phone ?? "",
         email: currentThemeSettings.contact?.email ?? shop.email ?? "",
         address: currentThemeSettings.contact?.address ?? shop.address_line1 ?? "",
+        map_query: currentThemeSettings.contact?.map_query ?? "",
         maps_url: currentThemeSettings.contact?.maps_url ?? "",
         hours: currentThemeSettings.contact?.hours ?? "",
       },
@@ -562,6 +553,8 @@ function StorefrontTab({ shop,onSaved }) {
     e.preventDefault();
     setLoading(true);
     const supabase = createClient();
+    const problem=domainError(form.storefront_custom_domain,form.pos_custom_domain);
+    if(problem){setLoading(false);alert(problem);return;}
     const payload = {
       ...form,
       storefront_custom_domain: normalizeDomainInput(form.storefront_custom_domain) || null,
@@ -572,7 +565,7 @@ function StorefrontTab({ shop,onSaved }) {
     if(error){alert("Settings were not saved. "+error.message);return;}
     if (!error) {
       onSaved(payload);
-      setForm(payload);
+      setForm({...payload,storefront_custom_domain:payload.storefront_custom_domain||"",pos_custom_domain:payload.pos_custom_domain||""});
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }
@@ -596,7 +589,7 @@ function StorefrontTab({ shop,onSaved }) {
         </div>
       </SettingsCard>
 
-      <SettingsCard title="Website Theme" description="Open Storefront / Themes for all layouts and menu options.">
+      <SettingsCard title="Website Theme" description="Customize PC Mart in Storefront to edit the menu, banners and homepage.">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {STOREFRONT_THEMES.filter(t=>t.id==="newline"||t.id===shop.storefront_theme).map((theme) => (
             <button
@@ -617,7 +610,7 @@ function StorefrontTab({ shop,onSaved }) {
       </SettingsCard>
 
       {form.storefront_theme==="newline" && <>
-        <SettingsCard title="Newline checkout" description="Cash on delivery requires both prices and online ordering.">
+        <SettingsCard title="PC Mart checkout" description="Enable prices and ordering. Configure bank transfers in Storefront / Settings.">
         {["storefront_show_prices","storefront_allow_orders"].map(k=><label key={k} className="flex justify-between py-2">{k==="storefront_show_prices"?"Show prices":"Accept orders"}<input type="checkbox" checked={form[k]} onChange={e=>update(k,e.target.checked)}/></label>)}
         <Field label="Delivery fee (0 to confirm by phone)" type="number" value={form.storefront_delivery_fee} onChange={v=>update("storefront_delivery_fee",Math.max(0,Number(v)))}/>
         <Field label="Minimum order" type="number" value={form.storefront_min_order} onChange={v=>update("storefront_min_order",Math.max(0,Number(v)))}/>
@@ -627,6 +620,7 @@ function StorefrontTab({ shop,onSaved }) {
       {/* Content */}
       <SettingsCard title="Content" description="What customers see on your storefront.">
         <div className="flex flex-col gap-4">
+          <p className="text-xs">Save after uploading. This logo appears on your website, invoices and receipts when Show Logo is enabled for receipts.</p>
           <LogoUpload shopId={shop.id} logoUrl={form.logo_url} onChange={(url) => update("logo_url", url)} />
           <Field label="Tagline" value={form.storefront_tagline} onChange={(v) => update("storefront_tagline", v)} placeholder="Fresh products, delivered fast" />
           <Field label="Hero Heading" value={form.theme_settings.hero.heading} onChange={(v) => updateTheme("hero", "heading", v)} placeholder={shop.name} />
@@ -685,6 +679,7 @@ function StorefrontTab({ shop,onSaved }) {
               <Field label="Contact Phone" value={form.theme_settings.contact.phone} onChange={(v) => updateTheme("contact", "phone", v)} />
               <Field label="Contact Email" value={form.theme_settings.contact.email} onChange={(v) => updateTheme("contact", "email", v)} />
               <Field label="Contact Address" value={form.theme_settings.contact.address} onChange={(v) => updateTheme("contact", "address", v)} />
+              <Field label="Map location (place and town or coordinates)" value={form.theme_settings.contact.map_query} onChange={(v) => updateTheme("contact", "map_query", v)} />
               <Field label="Google Maps URL" value={form.theme_settings.contact.maps_url} onChange={(v) => updateTheme("contact", "maps_url", v)} />
               <textarea
                 value={form.theme_settings.contact.hours}
@@ -816,23 +811,10 @@ function StorefrontTab({ shop,onSaved }) {
         <div className="mt-4 rounded-xl p-4 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20">
           <p className="text-sm font-semibold text-blue-900 dark:text-blue-300 mb-3">DNS Setup Instructions</p>
           <div className="space-y-2 text-xs text-blue-800 dark:text-blue-300">
-            <p>Save only domain names here, without https://, ports, or paths. We normalize them automatically.</p>
-            <div className="bg-white dark:bg-black/20 rounded-lg p-3 font-mono grid grid-cols-3 gap-2 mt-2">
-              <div><span className="text-gray-400">Type</span><br />CNAME</div>
-              <div><span className="text-gray-400">Name</span><br />www</div>
-              <div><span className="text-gray-400">Value</span><br />{PLATFORM_DOMAIN}</div>
-            </div>
-            <div className="bg-white dark:bg-black/20 rounded-lg p-3 font-mono grid grid-cols-3 gap-2">
-              <div><span className="text-gray-400">Type</span><br />CNAME</div>
-              <div><span className="text-gray-400">Name</span><br />pos</div>
-              <div><span className="text-gray-400">Value</span><br />{PLATFORM_DOMAIN}</div>
-            </div>
-            <div className="bg-white dark:bg-black/20 rounded-lg p-3 font-mono grid grid-cols-3 gap-2">
-              <div><span className="text-gray-400">Type</span><br />A / ALIAS</div>
-              <div><span className="text-gray-400">Name</span><br />@</div>
-              <div><span className="text-gray-400">Value</span><br />hosting provider target</div>
-            </div>
-            <p className="mt-2">Also add each custom domain in your hosting provider so SSL can be issued. DNS changes can take up to 24 hours.</p>
+            <p className="font-semibold">Connect your shop domain</p>
+          <p>Save the customer domain here and enable the storefront. Leave POS blank to keep using SwiftPOS for staff.</p>
+          <p>In Vercel, add the root domain and www to this production project under Settings → Domains. Add the POS address separately if needed.</p>
+          <p>At your DNS provider, use the exact records Vercel displays for each address. Wait for Valid Configuration and HTTPS, then test both addresses.</p>
           </div>
         </div>
       </SettingsCard>
@@ -848,26 +830,26 @@ const PLANS = [
   {
     id: "starter",
     name: "Starter",
-    price: "Rs. 1,490",
+    price: "Rs. "+PLAN_LIMITS.starter.monthly_price.toLocaleString("en-US"),
     color: "#6366F1",
-    features: ["500 products", "5 staff accounts", "2 locations", "Online storefront", "Email support"],
+    features: ["500 products", "5 staff accounts", "1 location", "Online storefront", "Email support"],
     limits: "Best for small shops",
   },
   {
     id: "pro",
     name: "Pro",
-    price: "Rs. 2,900",
+    price: "Rs. "+PLAN_LIMITS.pro.monthly_price.toLocaleString("en-US"),
     color: "#7C3AED",
     featured: true,
-    features: ["Unlimited products", "20 staff accounts", "5 locations", "Online storefront", "Quotations & invoices", "Custom domain", "Priority support"],
+    features: ["5,000 products", "20 staff accounts", "3 locations", "Online storefront", "Quotations & invoices", "Custom domain", "Priority support"],
     limits: "Most popular",
   },
   {
     id: "enterprise",
     name: "Enterprise",
-    price: "Rs. 6,900",
+    price: "Rs. "+PLAN_LIMITS.enterprise.monthly_price.toLocaleString("en-US"),
     color: "#0F766E",
-    features: ["Everything in Pro", "Unlimited locations & staff", "Multi-store management", "API access", "White-label option", "Dedicated support"],
+    features: ["Everything in Pro", "Unlimited products", "50 staff accounts", "10 locations", "Multi-store management", "API access", "White-label option", "Dedicated support"],
     limits: "For growing businesses",
   },
 ];
@@ -1018,14 +1000,11 @@ function BillingTab({ subscription, shop }) {
   const trialEnds = subscription?.trial_ends_at ? new Date(subscription.trial_ends_at) : null;
   const daysLeft = trialEnds ? Math.max(0, Math.ceil((trialEnds - now) / (1000 * 60 * 60 * 24))) : 0;
   const isOnTrial = subscription?.plan === "trial";
-  const isExpired = isOnTrial && daysLeft === 0;
+  const isExpired = isOnTrial ? daysLeft === 0 : subscription?.status === "expired" || (subscription?.current_period_end && new Date(subscription.current_period_end) <= now);
   const isActive = subscription?.status === "active" && !isExpired;
   const currentPlan = PLANS.find((p) => p.id === subscription?.plan);
 
-  function getWhatsAppLink(plan) {
-    const msg = encodeURIComponent(`Hi! I'd like to upgrade my SwiftPOS account (shop: ${shop.name}, slug: ${shop.slug}) to the ${plan.name} plan (${plan.price}/month).`);
-    return `https://wa.me/94773705634?text=${msg}`;
-  }
+  const [planId,setPlanId]=useState(currentPlan?.id || "starter");
 
   return (
     <div className="flex flex-col gap-5">
@@ -1057,7 +1036,7 @@ function BillingTab({ subscription, shop }) {
             )}
             {!isOnTrial && subscription?.current_period_end && (
               <p className="text-sm text-gray-600 dark:text-gray-400">
-                Renews on {new Date(subscription.current_period_end).toLocaleDateString("en-LK", { day: "numeric", month: "long", year: "numeric" })}
+                Paid through {new Date(subscription.current_period_end).toLocaleDateString("en-LK", { day: "numeric", month: "long", year: "numeric" })}
               </p>
             )}
           </div>
@@ -1100,7 +1079,7 @@ function BillingTab({ subscription, shop }) {
 
       {/* Plan cards */}
       <div>
-        <h2 className="text-base font-bold text-gray-900 dark:text-white mb-4">Upgrade your plan</h2>
+        <h2 className="text-base font-bold text-gray-900 dark:text-white mb-4">Choose or renew your plan</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {PLANS.map((plan) => (
             <div key={plan.id}
@@ -1131,55 +1110,20 @@ function BillingTab({ subscription, shop }) {
                 ))}
               </ul>
 
-              <a href={getWhatsAppLink(plan)} target="_blank" rel="noopener noreferrer"
+              <a href="#subscription-payment" onClick={()=>setPlanId(plan.id)}
                 className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all hover:opacity-90 ${
                   plan.featured
                     ? "bg-white text-violet-700"
                     : "bg-gray-900 dark:bg-white text-white dark:text-gray-900"
                 }`}>
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-                </svg>
-                Upgrade via WhatsApp
+{plan.id===subscription?.plan?"Renew by bank transfer":"Pay by bank transfer"}
               </a>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Bank transfer */}
-      <SettingsCard title="Payment Methods" description="How to pay for your SwiftPOS subscription.">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="rounded-xl p-4 bg-green-50 dark:bg-green-500/10 border border-green-200 dark:border-green-500/20">
-            <p className="text-sm font-bold text-green-900 dark:text-green-300 mb-3 flex items-center gap-2">
-              <span>🏦</span> Bank Transfer
-            </p>
-            <div className="text-xs text-green-800 dark:text-green-400 space-y-1.5">
-              <div className="flex justify-between"><span className="font-medium">Bank:</span><span>Commercial Bank</span></div>
-              <div className="flex justify-between"><span className="font-medium">Account:</span><span className="font-mono">8001234567</span></div>
-              <div className="flex justify-between"><span className="font-medium">Name:</span><span>SwiftPOS (Pvt) Ltd</span></div>
-              <div className="flex justify-between"><span className="font-medium">Branch:</span><span>Colombo 03</span></div>
-            </div>
-            <p className="text-[10px] text-green-700 dark:text-green-500 mt-3">Send the receipt via WhatsApp to activate your plan within 24 hours.</p>
-          </div>
-
-          <div className="rounded-xl p-4 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20">
-            <p className="text-sm font-bold text-blue-900 dark:text-blue-300 mb-3 flex items-center gap-2">
-              <span>💬</span> Contact Us
-            </p>
-            <p className="text-xs text-blue-800 dark:text-blue-400 mb-4">
-              Have questions about pricing, need a custom plan, or want to pay by card? Reach us directly.
-            </p>
-            <a href="https://wa.me/94773705634" target="_blank" rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 w-full py-2 rounded-lg bg-[#25D366] text-white text-xs font-bold hover:bg-[#20BD5C] transition-colors">
-              <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-              </svg>
-              Chat on WhatsApp
-            </a>
-          </div>
-        </div>
-      </SettingsCard>
+      <Transfers plan={planId} setPlan={setPlanId}/>
     </div>
   );
 }
@@ -1255,7 +1199,7 @@ function LogoUpload({ shopId, logoUrl, onChange }) {
     if (!file) return;
 
     // Validate: image only, max 2MB
-    if (!file.type.startsWith("image/")) {
+    if (!["image/png","image/jpeg","image/webp","image/gif","image/svg+xml"].includes(file.type)) {
       setError("Please upload an image file (PNG, JPG, SVG, WebP).");
       return;
     }
@@ -1269,7 +1213,7 @@ function LogoUpload({ shopId, logoUrl, onChange }) {
 
     try {
       const supabase = createClient();
-      const ext = file.name.split(".").pop();
+      const ext = file.type.split("/")[1].split("+")[0];
       const path = `${shopId}/logo.${ext}`;
 
       const { error: upErr } = await supabase.storage
@@ -1281,7 +1225,7 @@ function LogoUpload({ shopId, logoUrl, onChange }) {
       const { data } = supabase.storage.from("shop-logos").getPublicUrl(path);
       // Bust cache by appending timestamp
       onChange(`${data.publicUrl}?t=${Date.now()}`);
-    } finally {
+    } catch (error) { setError(error.message || "Logo upload failed."); } finally {
       setUploading(false);
     }
   }

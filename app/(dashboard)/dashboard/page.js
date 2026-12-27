@@ -1,3 +1,4 @@
+import {calendar,orderRows,soldItems} from "@/lib/utils/sales.mjs";
 import { createClient } from "@/lib/supabase/server";
 import { formatCurrency } from "@/lib/utils/format";
 import Link from "next/link";
@@ -7,15 +8,9 @@ export const metadata = { title: "Dashboard" };
 
 // ── Data helpers ──────────────────────────────────────────────────────────────
 
-async function getStats(supabase, shopId) {
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-
-  const [ordersToday, revenueToday, totalCustomers, lowStock, pendingStorefront] =
-    await Promise.all([
-      supabase.from("orders").select("id", { count: "exact", head: true })
-        .eq("shop_id", shopId).eq("status", "completed").gte("completed_at", today.toISOString()),
-      supabase.from("orders").select("total")
-        .eq("shop_id", shopId).eq("status", "completed").gte("completed_at", today.toISOString()),
+async function getStats(supabase, shopId, sales, today) {
+  const todays=sales.filter(o=>o.date===today)
+  const [totalCustomers, lowStock, pendingStorefront] = await Promise.all([
       supabase.from("customers").select("id", { count: "exact", head: true }).eq("shop_id", shopId),
       supabase.from("products").select("id", { count: "exact", head: true })
         .eq("shop_id", shopId).eq("track_stock", true).eq("is_active", true).lt("stock_quantity", 5),
@@ -23,92 +18,44 @@ async function getStats(supabase, shopId) {
         .eq("shop_id", shopId).eq("status", "pending"),
     ]);
 
+  for(const result of [totalCustomers,lowStock,pendingStorefront])if(result.error)throw result.error;
   return {
-    ordersToday: ordersToday.count ?? 0,
-    revenueToday: (revenueToday.data ?? []).reduce((s, o) => s + Number(o.total), 0),
+    ordersToday: todays.length,
+    revenueToday: todays.reduce((s, o) => s + Number(o.total), 0),
     totalCustomers: totalCustomers.count ?? 0,
     lowStock: lowStock.count ?? 0,
     pendingStorefront: pendingStorefront.count ?? 0,
   };
 }
 
-function buildDayBuckets(n) {
-  return Array.from({ length: n }, (_, i) => {
-    const d = new Date(); d.setDate(d.getDate() - (n - 1 - i)); d.setHours(0, 0, 0, 0);
-    return { date: d, label: d.toLocaleDateString("en-LK", { month: "short", day: "numeric" }), revenue: 0, orders: 0 };
-  });
-}
-
-function buildMonthBuckets(n) {
-  return Array.from({ length: n }, (_, i) => {
-    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (n - 1 - i)); d.setHours(0, 0, 0, 0);
-    return { date: d, label: d.toLocaleDateString("en-LK", { month: "short", year: "2-digit" }), revenue: 0, orders: 0 };
-  });
-}
-
-async function getChartData(supabase, shopId) {
-  const sixMonthsAgo = new Date(); sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6); sixMonthsAgo.setDate(1); sixMonthsAgo.setHours(0, 0, 0, 0);
-
-  const { data: orders } = await supabase
-    .from("orders")
-    .select("total, completed_at")
-    .eq("shop_id", shopId)
-    .eq("status", "completed")
-    .gte("completed_at", sixMonthsAgo.toISOString())
-    .order("completed_at");
-
-  const buckets7  = buildDayBuckets(7);
-  const buckets30 = buildDayBuckets(30);
-  const buckets6m = buildMonthBuckets(6);
-
-  for (const order of orders ?? []) {
-    const d = new Date(order.completed_at);
-    const rev = Number(order.total);
-
-    // 7d
-    const b7 = buckets7.find(b => {
-      const next = new Date(b.date); next.setDate(next.getDate() + 1);
-      return d >= b.date && d < next;
-    });
-    if (b7) { b7.revenue += rev; b7.orders++; }
-
-    // 30d
-    const b30 = buckets30.find(b => {
-      const next = new Date(b.date); next.setDate(next.getDate() + 1);
-      return d >= b.date && d < next;
-    });
-    if (b30) { b30.revenue += rev; b30.orders++; }
-
-    // 6m
-    const b6m = buckets6m.find(b => {
-      const next = new Date(b.date); next.setMonth(next.getMonth() + 1);
-      return d >= b.date && d < next;
-    });
-    if (b6m) { b6m.revenue += rev; b6m.orders++; }
+function buckets(sales,today,n,monthly=false){
+  const result=Array.from({length:n},(_,i)=>{
+    const date=new Date(today)
+    if(monthly){date.setUTCDate(1);date.setUTCMonth(date.getUTCMonth()+i-n+1)}
+    else date.setUTCDate(date.getUTCDate()+i-n+1)
+    const key=date.toISOString().slice(0,monthly?7:10)
+    const label=date.toLocaleDateString("en-LK",{timeZone:"UTC",month:"short",...(monthly?{year:"2-digit"}:{day:"numeric"})})
+    return {key,label,revenue:0,orders:0}
+  })
+  const index=new Map(result.map(b=>[b.key,b]))
+  for(const sale of sales){
+    const bucket=index.get(sale.date.slice(0,monthly?7:10))
+    if(bucket){bucket.revenue+=Number(sale.total);bucket.orders++}
   }
-
-  return { data7d: buckets7, data30d: buckets30, data6m: buckets6m };
+  return result
 }
 
-async function getTopProducts(supabase, shopId) {
-  const monthAgo = new Date(); monthAgo.setMonth(monthAgo.getMonth() - 1);
-  const { data: items } = await supabase
-    .from("order_items")
-    .select("product_name, quantity, total")
-    .eq("shop_id", shopId)
-    .gte("created_at", monthAgo.toISOString());
-
-  const map = {};
-  for (const item of items ?? []) {
-    if (!map[item.product_name]) map[item.product_name] = { name: item.product_name, qty: 0, revenue: 0 };
-    map[item.product_name].qty += item.quantity;
-    map[item.product_name].revenue += Number(item.total);
+async function getTopProducts(supabase,shopId,sales){
+  const map=new Map()
+  {
+    const items=await soldItems(supabase,shopId,sales,"product_name")
+    for(const item of items){
+      const row=map.get(item.product_name)??{name:item.product_name,qty:0,revenue:0}
+      row.qty+=item.quantity;row.revenue+=Number(item.total)
+      map.set(row.name,row)
+    }
   }
-
-  return Object.values(map)
-    .sort((a, b) => b.qty - a.qty)
-    .slice(0, 5)
-    .map(p => ({ ...p, name: p.name.length > 18 ? p.name.slice(0, 18) + "…" : p.name }));
+  return [...map.values()].sort((a,b)=>b.qty-a.qty).slice(0,5)
 }
 
 async function getLowStockItems(supabase, shopId) {
@@ -140,18 +87,30 @@ async function getPendingStorefrontOrders(supabase, shopId) {
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const { data: profile } = await supabase.from("users").select("shop_id, full_name").eq("id", user.id).single();
-  const shopId = profile.shop_id;
-
-  const [stats, chartData, topProducts, lowStockItems, pendingOrders] = await Promise.all([
-    getStats(supabase, shopId),
-    getChartData(supabase, shopId),
-    getTopProducts(supabase, shopId),
-    getLowStockItems(supabase, shopId),
-    getPendingStorefrontOrders(supabase, shopId),
-  ]);
-
-  const hour = new Date().getHours();
+  if(!user)return null
+  const { data: profile } = await supabase.from("users").select("shop_id, full_name,shops(timezone)").eq("id", user.id).single();
+  if(!profile?.shop_id)return null
+  const shopId=profile.shop_id
+  const clock=calendar(profile.shops?.timezone)
+  const today=clock.day(Date.now())
+  const start=new Date(today)
+  start.setUTCDate(1);start.setUTCMonth(start.getUTCMonth()-5)
+  const last30=new Date(Date.parse(today)-29*86400000).toISOString().slice(0,10)
+  let stats,chartData,topProducts,lowStockItems,pendingOrders,recent
+  try{
+    const sales=await orderRows(supabase,shopId,"order_number,total,status,customers(name)",clock.range(start.toISOString().slice(0,10),today))
+    for(const sale of sales)sale.date=clock.day(sale.completed_at)
+    recent=sales.slice(0,5)
+    chartData={data7d:buckets(sales,today,7),data30d:buckets(sales,today,30),data6m:buckets(sales,today,6,true)}
+    ;[stats,topProducts,lowStockItems,pendingOrders]=await Promise.all([
+      getStats(supabase,shopId,sales,today),
+      getTopProducts(supabase,shopId,sales.filter(o=>o.date>=last30)),
+      getLowStockItems(supabase,shopId),getPendingStorefrontOrders(supabase,shopId)])
+  }catch(error){
+    console.error("[dashboard]",error.code??error.message)
+    return <div className="p-6" role="alert">Dashboard data unavailable. <Link className="underline" href="/orders">Check saved orders</Link></div>
+  }
+  const hour = Number(clock.local(Date.now()).slice(11,13))
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
   return (
@@ -176,7 +135,7 @@ export default async function DashboardPage() {
       {/* Stat cards */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <StatCard label="Today's Revenue" value={formatCurrency(stats.revenueToday)} icon="💰" color="green" />
-        <StatCard label="Orders Today" value={stats.ordersToday} icon="🛍️" color="blue" />
+        <StatCard label="Orders Today" href="/orders" value={stats.ordersToday} icon="🛍️" color="blue" />
         <StatCard label="Customers" value={stats.totalCustomers} icon="👥" color="purple" />
         <StatCard label="Low Stock" value={stats.lowStock} icon="⚠️" color={stats.lowStock > 0 ? "red" : "gray"} href="/inventory" />
         <StatCard label="Pending Orders" value={stats.pendingStorefront} icon="🌐" color={stats.pendingStorefront > 0 ? "orange" : "gray"} href="/storefront-admin" />
@@ -254,30 +213,23 @@ export default async function DashboardPage() {
           )}
 
           {/* Recent orders */}
-          <RecentOrdersSection supabase={supabase} shopId={shopId} />
+          <RecentOrdersSection orders={recent} clock={clock} />
         </div>
       </div>
     </div>
   );
 }
 
-async function RecentOrdersSection({ supabase, shopId }) {
-  const { data: orders } = await supabase
-    .from("orders")
-    .select("id, order_number, total, status, completed_at, customers(name)")
-    .eq("shop_id", shopId)
-    .order("completed_at", { ascending: false })
-    .limit(6);
-
+function RecentOrdersSection({orders,clock}) {
   return (
     <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-gray-200 dark:border-white/10 overflow-hidden">
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100 dark:border-white/10">
-        <h2 className="font-semibold text-gray-900 dark:text-white text-sm">Recent Orders</h2>
+        <h2 className="font-semibold text-gray-900 dark:text-white text-sm">Recent POS sales</h2>
         <Link href="/orders" className="text-xs text-violet-600 dark:text-violet-400 font-semibold hover:opacity-70">View all →</Link>
       </div>
       {!orders?.length ? (
         <div className="p-8 text-center">
-          <p className="text-gray-400 dark:text-gray-600 text-sm">No orders yet. Open the POS to make your first sale.</p>
+          <p className="text-gray-400 dark:text-gray-600 text-sm">No completed sales in the last six months.</p>
         </div>
       ) : (
         <div className="divide-y divide-gray-50 dark:divide-white/5">
@@ -286,7 +238,7 @@ async function RecentOrdersSection({ supabase, shopId }) {
               className="flex items-center justify-between px-5 py-3 hover:bg-gray-50 dark:hover:bg-white/3 transition-colors">
               <div>
                 <p className="text-sm font-medium text-gray-900 dark:text-white">{order.order_number}</p>
-                <p className="text-xs text-gray-400 dark:text-gray-500">{order.customers?.name ?? "Walk-in"}</p>
+                <p className="text-xs text-gray-400 dark:text-gray-500">{order.customers?.name ?? "Walk-in"} · {clock.local(order.completed_at).replace("T"," ").slice(0,16)}</p>
               </div>
               <div className="text-right">
                 <p className="text-sm font-semibold text-gray-900 dark:text-white">{formatCurrency(order.total)}</p>

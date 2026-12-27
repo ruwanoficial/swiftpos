@@ -100,7 +100,7 @@ export async function GET(request) {
     .gte("current_period_end", in3Start.toISOString())
     .lte("current_period_end", in3End.toISOString());
 
-  const PLAN_PRICES = { starter: "Rs. 1,490", pro: "Rs. 2,900", enterprise: "Rs. 6,900" };
+  const PLAN_PRICES = { starter: "Rs. 2,490", pro: "Rs. 3,999", enterprise: "Rs. 9,999" };
   const PLAN_NAMES  = { starter: "Starter", pro: "Pro", enterprise: "Enterprise" };
 
   let renewalsSent = 0;

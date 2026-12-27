@@ -19,7 +19,7 @@ export default async function InvoicesPage() {
       .limit(200),
 
     supabase.from("customers")
-      .select("id, name, email, phone, address")
+      .select("id, name, email, phone, address:address_line1")
       .eq("shop_id", shopId)
       .order("name"),
 

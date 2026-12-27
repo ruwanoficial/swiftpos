@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { formatCurrency } from "@/lib/utils/format";
 import { format, subDays, startOfMonth, endOfMonth, subMonths } from "date-fns";
 import {
@@ -72,6 +72,8 @@ export default function ReportsClient() {
   const [preset, setPreset] = useState("Last 30 days");
   const [from, setFrom] = useState(format(subDays(new Date(), 29), "yyyy-MM-dd"));
   const [to, setTo] = useState(format(new Date(), "yyyy-MM-dd"));
+  const requestId=useRef(0);
+  const [reportError,setReportError]=useState("");
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState(null);
   const [dataTab, setDataTab] = useState(null); // tracks which tab the current data belongs to
@@ -83,6 +85,8 @@ export default function ReportsClient() {
   }
 
   const fetchData = useCallback(async () => {
+    const id=++requestId.current;
+    setReportError("");
     setLoading(true);
     setData(null);
     setDataTab(null);
@@ -94,19 +98,20 @@ export default function ReportsClient() {
         ? `/api/reports/customers?${params}`
         : `/api/reports/sales?${params}`;
       const res = await fetch(endpoint);
-      if (!res.ok) return;
+
       const json = await res.json();
-      if (json.error) return;
+      if(id!==requestId.current)return;
+      if(!res.ok||json.error)throw Error(json.error||"Unable to load report.");
       setData(json);
       setDataTab(tab);
-    } catch {
-      // ignore
+    } catch(error) {
+      if(id===requestId.current)setReportError(error.message);
     } finally {
-      setLoading(false);
+      if(id===requestId.current)setLoading(false);
     }
   }, [tab, from, to]);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => { fetchData(); window.addEventListener("focus",fetchData);return ()=>{window.removeEventListener("focus",fetchData);requestId.current++} }, [fetchData]);
 
   function exportCSV(rows, filename) {
     if (!rows?.length) return;
@@ -183,6 +188,7 @@ export default function ReportsClient() {
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        {reportError&&<div role="alert" className="p-4 text-rose-500">{reportError} <button onClick={fetchData} className="underline">Retry</button></div>}
         {loading && (
           <div className="flex items-center justify-center py-20">
             <div className="w-8 h-8 rounded-full border-4 border-violet-200 border-t-violet-600 animate-spin" />
@@ -322,8 +328,8 @@ function SalesTab({ data, from, to, exportCSV }) {
       <SectionCard title={`Recent Orders (${orders?.length ?? 0})`}
         action={
           <button onClick={() => exportCSV(orders?.map(o => ({
-            order_number: o.order_number, date: o.completed_at?.slice(0,10),
-            customer: o.customers?.full_name ?? "Walk-in", payment: o.payment_method, total: o.total,
+            order_number: o.order_number, date: o.localDate?.slice(0,10),
+            customer: o.customers?.name ?? "Walk-in", payment: o.payment_method, total: o.total,
           })), "orders-export.csv")}
             className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
             <Download className="w-3 h-3" /> Export CSV
@@ -342,8 +348,8 @@ function SalesTab({ data, from, to, exportCSV }) {
               {orders?.slice(0, 50).map(o => (
                 <tr key={o.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
                   <td className="px-5 py-3 font-mono text-xs text-gray-900 dark:text-white">{o.order_number}</td>
-                  <td className="px-5 py-3 text-xs text-gray-500 dark:text-gray-400">{format(new Date(o.completed_at), "MMM d, HH:mm")}</td>
-                  <td className="px-5 py-3 text-sm text-gray-700 dark:text-gray-300">{o.customers?.full_name ?? "Walk-in"}</td>
+                  <td className="px-5 py-3 text-xs text-gray-500 dark:text-gray-400">{format(new Date(o.localDate??o.completed_at), "MMM d, HH:mm")}</td>
+                  <td className="px-5 py-3 text-sm text-gray-700 dark:text-gray-300">{o.customers?.name ?? "Walk-in"}</td>
                   <td className="px-5 py-3 text-xs text-gray-500 dark:text-gray-400 capitalize">{o.payment_method?.replace("_", " ")}</td>
                   <td className="px-5 py-3 font-semibold text-gray-900 dark:text-white">{formatCurrency(o.total)}</td>
                 </tr>
@@ -574,72 +580,21 @@ function TaxTab({ data, from, to }) {
   if (!data?.summary) return null;
   const { summary, orders } = data;
 
-  // For Sri Lanka: NBT 2%, VAT 18% on applicable sales (simplified)
-  const taxableRevenue = summary.totalRevenue;
-  const nbt = taxableRevenue * 0.02;
-  const vat = taxableRevenue * 0.18;
-
-  return (
-    <div className="space-y-6">
-      <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-2xl px-5 py-4">
-        <p className="text-sm font-semibold text-amber-800 dark:text-amber-400 mb-1">Disclaimer</p>
-        <p className="text-xs text-amber-700 dark:text-amber-500">
-          These figures are estimates based on your recorded sales. Consult your accountant for official tax filings.
-          VAT and NBT registration thresholds apply.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <StatCard label="Total Taxable Revenue" value={formatCurrency(taxableRevenue)} icon={FileText} color="violet" />
-        <StatCard label="Estimated NBT (2%)" value={formatCurrency(nbt)} sub="Nation Building Tax" icon={FileText} color="amber" />
-        <StatCard label="Estimated VAT (18%)" value={formatCurrency(vat)} sub="Value Added Tax" icon={FileText} color="red" />
-      </div>
-
-      <SectionCard title={`Tax Summary — ${from} to ${to}`}>
-        <div className="p-6 space-y-4">
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            {[
-              ["Period", `${from} → ${to}`],
-              ["Total Orders", summary.totalOrders],
-              ["Gross Revenue", formatCurrency(summary.totalRevenue)],
-              ["Discounts Applied", formatCurrency(summary.totalDiscounts)],
-              ["Net Revenue", formatCurrency(summary.totalRevenue - summary.totalDiscounts)],
-              ["Estimated NBT (2%)", formatCurrency(nbt)],
-              ["Estimated VAT (18%)", formatCurrency(vat)],
-              ["Total Tax Liability", formatCurrency(nbt + vat)],
-            ].map(([label, value]) => (
-              <div key={label} className="flex justify-between border-b border-gray-100 dark:border-white/5 pb-2">
-                <span className="text-gray-500 dark:text-gray-400">{label}</span>
-                <span className="font-semibold text-gray-900 dark:text-white">{value}</span>
-              </div>
-            ))}
-          </div>
-
-          <button onClick={() => {
-            const lines = [
-              `Tax Report — ${from} to ${to}`,
-              `Generated: ${new Date().toLocaleString()}`,
-              "",
-              `Total Orders: ${summary.totalOrders}`,
-              `Gross Revenue: ${formatCurrency(summary.totalRevenue)}`,
-              `Discounts: ${formatCurrency(summary.totalDiscounts)}`,
-              `Net Revenue: ${formatCurrency(summary.totalRevenue - summary.totalDiscounts)}`,
-              `Est. NBT (2%): ${formatCurrency(nbt)}`,
-              `Est. VAT (18%): ${formatCurrency(vat)}`,
-              `Total Tax: ${formatCurrency(nbt + vat)}`,
-            ];
-            const blob = new Blob([lines.join("\n")], { type: "text/plain" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url; a.download = `tax-report-${from}-${to}.txt`; a.click();
-            URL.revokeObjectURL(url);
-          }}
-            className="flex items-center gap-2 px-4 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl text-sm font-semibold hover:bg-gray-700 dark:hover:bg-gray-100 transition-colors">
-            <Download className="w-4 h-4" />
-            Download Tax Summary
-          </button>
-        </div>
-      </SectionCard>
+  const figures=[
+    ["Period",from+" to "+to],
+    ["Sales",summary.totalOrders],
+    ["Sales excluding recorded tax",formatCurrency(summary.totalRevenue-summary.totalTax)],
+    ["Tax recorded at checkout",formatCurrency(summary.totalTax)],
+    ["Sales including recorded tax",formatCurrency(summary.totalRevenue)]
+  ]
+  return <SectionCard title="Recorded sales tax">
+    <div className="p-5 space-y-3">
+    <p className="text-sm text-gray-500">Based on tax amounts saved on receipts. Orders with no recorded tax contribute zero.</p>
+    {figures.map(([label,value])=><div key={label} className="flex justify-between text-sm"><span>{label}</span><strong>{value}</strong></div>)}
+    <button className="text-violet-500 font-semibold" onClick={()=>{
+      const file=URL.createObjectURL(new Blob([figures.map(pair=>pair.join(" · ")).join("\n")],{type:"text/plain"}))
+      const link=document.createElement("a");link.href=file;link.download="tax-"+from+"-"+to+".txt";link.click();URL.revokeObjectURL(file)
+    }}>Download Tax Summary</button>
     </div>
-  );
+  </SectionCard>
 }

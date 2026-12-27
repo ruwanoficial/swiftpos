@@ -14,7 +14,7 @@ export default async function CustomersPage() {
   const [{ data: customers }, { data: loyaltyProgram }] = await Promise.all([
     supabase
       .from("customers")
-      .select("id, name, email, phone, address, points_balance, lifetime_points, loyalty_tier, total_orders, total_spent, created_at")
+      .select("id, name, email, phone, address:address_line1, points_balance, lifetime_points, loyalty_tier, total_orders, total_spent, created_at")
       .eq("shop_id", shopId)
       .order("total_spent", { ascending: false, nullsFirst: false }),
 

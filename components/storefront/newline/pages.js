@@ -16,27 +16,45 @@ export function infoPages(shop) {
       ],
       ["Shop hours", hours],
     ],
-    delivery: [
-      "Delivery information",
-      [
-        "01   Place your order",
-        "Enter your full street address, town and a phone number where the courier can reach you. Select a location where someone can accept the parcel and pay in cash.",
-      ],
-      [
-        "02   Confirm the courier fee",
-        "We use " +
-          courier +
-          ". The buyer pays for delivery in addition to the product subtotal. We’ll call to confirm stock, delivery coverage, the fee and estimated arrival before dispatch.",
-      ],
-      [
-        "03   Pay on delivery",
-        "Have the confirmed total ready in cash when our courier arrives. Keep your receipt and order reference for support.",
-      ],
-      [
-        "Need to change the address?",
-        "Send your reference and corrected details through Contact us as soon as possible. Changes after dispatch depend on the courier.",
-      ],
-    ],
+    delivery: shop.prepay
+      ? [
+          "Delivery information",
+          [
+            "01   Place your order",
+            "Sign in and enter the delivery address and phone number where the courier can reach you.",
+          ],
+          [
+            "02   Transfer the product total",
+            "Use the bank details and reference on your order. We verify payment before packing. Leave courier charges out of the transfer.",
+          ],
+          [
+            "03   Pay the courier on arrival",
+            "We send parcels via " +
+              courier +
+              ". The courier sets the delivery fee and collects it from you when the parcel arrives.",
+          ],
+        ]
+      : [
+          "Delivery information",
+          [
+            "01   Place your order",
+            "Enter your full street address, town and a phone number where the courier can reach you. Select a location where someone can accept the parcel and pay in cash.",
+          ],
+          [
+            "02   Confirm the courier fee",
+            "We use " +
+              courier +
+              ". The buyer pays for delivery in addition to the product subtotal. We’ll call to confirm stock, delivery coverage, the fee and estimated arrival before dispatch.",
+          ],
+          [
+            "03   Pay on delivery",
+            "Have the confirmed total ready in cash when our courier arrives. Keep your receipt and order reference for support.",
+          ],
+          [
+            "Need to change the address?",
+            "Send your reference and corrected details through Contact us as soon as possible. Changes after dispatch depend on the courier.",
+          ],
+        ],
     returns: [
       "Returns & warranty",
       [
@@ -58,13 +76,17 @@ export function infoPages(shop) {
         "Ordering",
         "Submitting checkout sends an order to " +
           shop.name +
-          " for confirmation. We check availability, price and delivery details by phone before dispatch. Please supply accurate contact and delivery information.",
+          (shop.prepay
+            ? ". We pack your order once the bank transfer has been verified."
+            : " for confirmation. We check availability, price and delivery details by phone before dispatch. Please supply accurate contact and delivery information."),
       ],
       [
         "Prices and payment",
         "Prices are in " +
           (shop.currency === "LKR" ? "Sri Lankan rupees" : shop.currency) +
-          ". Product subtotals exclude delivery. The buyer pays the confirmed total in cash on delivery. We do not collect online payments.",
+          (shop.prepay
+            ? ". Pay for products by bank transfer before packing. The courier collects delivery charges separately on arrival."
+            : ". Product subtotals exclude delivery. The buyer pays the confirmed total in cash on delivery. We do not collect online payments."),
       ],
       [
         "Changes and cancellations",
@@ -98,11 +120,15 @@ export function infoPages(shop) {
       "Frequently asked questions",
       [
         "Can I pay online?",
-        "We accept cash on delivery only. You will not be asked for card information or an advance payment.",
+        shop.prepay
+          ? "Transfer the order subtotal to our bank using your order reference. We verify receipt before packing."
+          : "We accept cash on delivery only. You will not be asked for card information or an advance payment.",
       ],
       [
         "How much does delivery cost?",
-        "You pay the courier fee. We confirm the amount for your order and destination before dispatch.",
+        shop.prepay
+          ? "The courier sets and collects the delivery fee at your door."
+          : "You pay the courier fee. We confirm the amount for your order and destination before dispatch.",
       ],
       [
         "How do I check my order?",

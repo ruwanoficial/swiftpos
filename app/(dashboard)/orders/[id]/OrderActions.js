@@ -1,5 +1,6 @@
 "use client";
 
+import { printLogo, printWhenReady } from "@/lib/utils/print-logo.mjs";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatCurrency } from "@/lib/utils/format";
@@ -46,14 +47,14 @@ export default function OrderActions({ order, items, payments, shop }) {
   function handlePrint() {
     const receiptHtml = buildReceiptHtml(order, items, payments, shop);
     const win = window.open("", "_blank", "width=340,height=700");
+    if (!win) { alert("Allow pop-ups to print this document."); return; }
     win.document.write(receiptHtml);
     win.document.close();
     win.focus();
-    // Small delay for styles to load
-    setTimeout(() => { win.print(); }, 300);
+    printWhenReady(win);
   }
 
-  const canRefund = !["refunded", "cancelled"].includes(order.status);
+  const canRefund = ["completed","partially_refunded"].includes(order.status);
 
   return (
     <>
@@ -141,6 +142,7 @@ function buildReceiptHtml(order, items, payments, shop) {
 </style>
 </head>
 <body>
+  ${printLogo(shop,true)}
   <div class="center bold" style="font-size:16px;margin-bottom:4px">${shop?.name ?? "Receipt"}</div>
   ${shop?.address_line1 ? `<div class="center" style="font-size:11px;color:#666;margin-bottom:2px">${shop.address_line1}${shop.city ? `, ${shop.city}` : ""}</div>` : ""}
   ${shop?.phone ? `<div class="center" style="font-size:11px;color:#666">${shop.phone}</div>` : ""}

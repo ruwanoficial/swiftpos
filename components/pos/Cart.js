@@ -106,6 +106,7 @@ export default function Cart({ shopId, onOrderComplete, isOnline = true, queueCh
         <p className="text-2xl font-bold text-gray-900 mb-5">{formatCurrency(lastOrder.total)}</p>
 
         <div className="w-full space-y-2 mb-4">
+          <a className="text-violet-700 underline mb-3" href={"/orders/"+lastOrder.id}>View saved order</a>
           <a href={waUrl} target="_blank" rel="noopener noreferrer"
             className="flex items-center justify-center gap-2 w-full py-2.5 bg-[#25D366] hover:bg-[#20BD5C] text-white text-sm font-semibold rounded-xl transition-colors">
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">

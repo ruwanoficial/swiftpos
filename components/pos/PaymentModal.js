@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { useCartStore } from "@/lib/store/cart-store";
 import { formatCurrency } from "@/lib/utils/format";
 import { X, Plus, Trash2, Tag, Star, CheckCircle2, Loader2 } from "lucide-react";
@@ -53,9 +53,9 @@ export default function PaymentModal({ onClose, onComplete, shopId, isOnline = t
 
   const canPay = (() => {
     if (splits.some(s => !s.amount || parseFloat(s.amount) <= 0)) return false;
-    if (isSplit) return paidSoFar >= total - 0.01;
-    if (firstSplit.method === "cash") return cashGiven >= total;
-    return true;
+    const cash=splits.filter(s=>s.method==="cash").reduce((sum,s)=>sum+Number(s.amount),0)
+    const changeCents=Math.round(paidSoFar*100)-Math.round(total*100)
+    return changeCents>=0 && changeCents<=Math.round(cash*100);
   })();
 
   function updateSplit(id, key, value) {
@@ -120,7 +120,10 @@ export default function PaymentModal({ onClose, onComplete, shopId, isOnline = t
       )
     : 0;
 
+  const saleKey=useRef(null);
   async function handlePay() {
+    if(processing||!canPay)return;
+    saleKey.current??=crypto.randomUUID();
     setProcessing(true);
     setError(null);
 
@@ -130,7 +133,7 @@ export default function PaymentModal({ onClose, onComplete, shopId, isOnline = t
     const changeAmount = cashSplit ? Math.max(0, totalPaid - total) : 0;
 
     const payload = {
-      shopId,
+      shopId,checkoutKey:saleKey.current,
       items,
       discount: discount ?? null,
       customerId: customer?.id ?? null,
@@ -168,7 +171,7 @@ export default function PaymentModal({ onClose, onComplete, shopId, isOnline = t
         body: JSON.stringify(payload),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Checkout failed");
+      if (!res.ok||!data.order?.id||!data.order?.order_number) throw new Error(data.error ?? "Check Orders before retrying.");
       onComplete(data.order);
     } catch (err) {
       setError(err.message);

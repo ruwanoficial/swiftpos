@@ -1,4 +1,5 @@
 "use server";
+import { currentBuyer } from "./buyer";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 const id = z.string().uuid();
@@ -15,6 +16,7 @@ const order = contact.extend({
   address: z.string().trim().min(5).max(250),
   city: z.string().trim().min(1).max(80),
   postal: z.string().max(12),
+  prepay: z.boolean().default(false),
   agreed: z.literal("on"),
   key: id,
   total: z.number().finite().nonnegative(),
@@ -42,12 +44,28 @@ export async function submit(shopId, kind, body) {
   const db = createAdminClient(),
     data = result.data;
   if (checkout) {
+    const buyer = data.prepay ? await currentBuyer(shopId) : null;
+    if (data.prepay) {
+      if (!buyer)
+        return { error: "Sign in again to continue. Your cart is saved." };
+      const { error: missing } = await db
+        .from("storefront_orders")
+        .select("buyer_id,tracking_number")
+        .limit(0);
+      if (missing)
+        return {
+          error:
+            "Bank transfer checkout is not configured yet. Please contact the shop.",
+        };
+    }
     const { data: number, error } = await db.rpc("newline_checkout", {
       p_shop: shopId,
       p_key: data.key,
       p_items: data.items,
       p_total: data.total,
       p_customer: {
+        buyer_id: buyer?.id,
+        email: buyer?.email,
         name: data.name,
         phone: data.phone,
         message: data.message,

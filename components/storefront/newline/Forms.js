@@ -1,3 +1,4 @@
+import Account, { Transfer } from "./Account";
 import { useRef, useState } from "react";
 import { Banknote, ArrowRight, CheckCircle2 } from "lucide-react";
 import { submit } from "./actions";
@@ -18,6 +19,7 @@ export default function Forms({ shop, url, page, cart, total, clear, money }) {
     if (checkout) {
       Object.assign(body, {
         key: key.current,
+        prepay: shop.prepay,
         total: Math.round((total + shop.fee) * 100) / 100,
         items: cart.map(({ product, option, qty }) => ({
           id: product.id,
@@ -32,7 +34,7 @@ export default function Forms({ shop, url, page, cart, total, clear, money }) {
     try {
       const result = await submit(shop.id, page, body);
       if (result.error) return warn(result.error);
-      done(result.number);
+      done({ number: result.number, total });
       if (checkout) clear();
     } catch {
       warn(
@@ -47,12 +49,25 @@ export default function Forms({ shop, url, page, cart, total, clear, money }) {
       <section className="panel summary" role="status">
         <CheckCircle2 />
         <h1>{checkout ? "Order received" : "Message received"}</h1>
-        <strong>Reference #{receipt}</strong>
-        <p>
-          {checkout
-            ? "We’ll confirm your order by phone. Pay in cash on delivery."
-            : "We’ll contact you during shop hours."}
-        </p>
+        <strong>Reference #{receipt.number}</strong>
+        {checkout && shop.prepay ? (
+          <>
+            <Transfer
+              shop={shop}
+              reference={receipt.number}
+              amount={money(receipt.total)}
+            />
+            <a className="link" href={url("account")}>
+              Track my order
+            </a>
+          </>
+        ) : (
+          <p>
+            {checkout
+              ? "We’ll confirm your order by phone. Pay in cash on delivery."
+              : "We’ll contact you during shop hours."}
+          </p>
+        )}
         <a href={url("")} className="link">
           Back to store <ArrowRight />
         </a>
@@ -67,22 +82,78 @@ export default function Forms({ shop, url, page, cart, total, clear, money }) {
         Review your cart <ArrowRight />
       </a>
     );
+  if (checkout && shop.prepay && !shop.buyer)
+    return <Account shop={shop} url={url} money={money} checkout />;
+  const location = shop.ts.contact?.map_query?.trim() || shop.address;
+  const maps = shop.ts.contact?.maps_url?.trim();
+  const directions = /^https:\/\//i.test(maps)
+    ? maps
+    : location
+      ? "https://www.google.com/maps/search/?api=1&query=" +
+        encodeURIComponent(location)
+      : null;
   return (
     <>
+      {page === "contact" && (
+        <section className="visit">
+          <div>
+            <span className="visit-label">{shop.name}</span>
+            <h1>Get in touch</h1>
+            <p>
+              Need help choosing a product or arranging a repair? Call us, send
+              a message or visit the shop.
+            </p>
+            <nav>
+              {shop.phone && (
+                <a className="primary" href={"tel:" + shop.phone}>
+                  Call {shop.phone}
+                </a>
+              )}
+              {directions && (
+                <a
+                  target="_blank"
+                  rel="noreferrer"
+                  className="link"
+                  href={directions}
+                >
+                  Get directions ↗
+                </a>
+              )}
+            </nav>
+          </div>
+          {location && (
+            <iframe
+              title={"Map of " + shop.name}
+              loading="lazy"
+              allowFullScreen
+              referrerPolicy="no-referrer-when-downgrade"
+              src={
+                "https://www.google.com/maps?q=" +
+                encodeURIComponent(location) +
+                "&z=16&output=embed"
+              }
+            />
+          )}
+        </section>
+      )}
       {(business || repair) && (
         <Story shop={shop} url={url} business={business} full />
       )}
       <form id="customer" className="two service" onSubmit={send}>
         <div className="panel fields">
-          <h1>
-            {checkout
-              ? "Delivery details"
-              : business
-                ? "Request a quote"
-                : repair
-                  ? "Describe the problem"
-                  : "Contact us"}
-          </h1>
+          {page === "contact" ? (
+            <h2>Send us a message</h2>
+          ) : (
+            <h1>
+              {checkout
+                ? "Delivery details"
+                : business
+                  ? "Request a quote"
+                  : repair
+                    ? "Describe the problem"
+                    : "Contact us"}
+            </h1>
+          )}
           {business && (
             <label>
               Company or organisation
@@ -175,7 +246,12 @@ export default function Forms({ shop, url, page, cart, total, clear, money }) {
             <div className="row subtotal">
               Subtotal <em>{money(total)}</em>
             </div>
-            {shop.fee > 0 ? (
+            {shop.prepay ? (
+              <p>
+                Transfer only the subtotal. Pay the courier separately when your
+                parcel arrives.
+              </p>
+            ) : shop.fee > 0 ? (
               <>
                 <div className="row">Delivery {money(shop.fee)}</div>
                 <div className="row">
@@ -190,8 +266,16 @@ export default function Forms({ shop, url, page, cart, total, clear, money }) {
             )}
             <strong>
               <Banknote />
-              Cash on delivery
+              {shop.prepay
+                ? "Bank transfer before packing"
+                : "Cash on delivery"}
             </strong>
+            {shop.prepay && (
+              <p>
+                Use the order number as your transfer reference. We pack after
+                verifying receipt of payment.
+              </p>
+            )}
             <label className="agree">
               <input type="checkbox" required name="agreed" />
               <span>
@@ -218,7 +302,7 @@ export default function Forms({ shop, url, page, cart, total, clear, money }) {
           </section>
         ) : (
           <section className="panel summary">
-            <h2>Visit or call</h2>
+            <h2>{page === "contact" ? "Shop details" : "Visit or call"}</h2>
             <Details shop={shop} />
             {repair && (
               <p>

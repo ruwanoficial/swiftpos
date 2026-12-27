@@ -34,24 +34,10 @@ export function collections(products, available, limit = 4) {
 export const editions = [
   {
     id: "newline",
-    name: "Newline",
+    name: "PC Mart",
     color: "#63CEFF",
     image: "laptop",
     detail: "Electronics, repairs and business quotes",
-  },
-  {
-    id: "studio",
-    name: "Studio",
-    color: "#F9B980",
-    image: "office",
-    detail: "Wide editorial banners and a horizontal category strip",
-  },
-  {
-    id: "pulse",
-    name: "Pulse",
-    color: "#81EBC6",
-    image: "hero",
-    detail: "Compact product grid with promotions first",
   },
 ];
 
@@ -66,11 +52,7 @@ export const blocks = {
   brandStrip: "Brand strip",
 };
 export function blockOrder(nl) {
-  const order = Array.isArray(nl.order)
-    ? nl.order
-    : nl.edition === "pulse"
-      ? ["promos", "latest", "picks"]
-      : [];
+  const order = Array.isArray(nl.order) ? nl.order : [];
   return [...new Set([...order, ...Object.keys(blocks)])].filter((k) =>
     Object.hasOwn(blocks, k),
   );

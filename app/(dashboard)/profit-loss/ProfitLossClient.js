@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
@@ -58,16 +58,21 @@ export default function ProfitLossClient({ categories }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  const [loadError,setLoadError]=useState("");
+  const latest=useRef(0);
   const loadData = useCallback(async (f, t) => {
+    const id=++latest.current;setLoadError("");setData(null);
     setLoading(true);
     try {
-      const res = await fetch(`/api/reports/profit-loss?from=${f}T00:00:00Z&to=${t}T23:59:59Z`);
+      const res = await fetch(`/api/reports/profit-loss?from=${f}&to=${t}`);
       const json = await res.json();
+      if(id!==latest.current)return;
+      if(!res.ok||json.error)throw Error(json.error||"Report unavailable");
       setData(json);
     } catch (e) {
-      console.error(e);
+      if(id===latest.current)setLoadError(e.message);
     } finally {
-      setLoading(false);
+      if(id===latest.current)setLoading(false);
     }
   }, []);
 
@@ -86,7 +91,7 @@ export default function ProfitLossClient({ categories }) {
   };
 
   // Load on mount with default preset
-  useState(() => { loadData(from, to); });
+  useEffect(() => { loadData(from, to); }, [loadData]);
 
   const exportCSV = () => {
     if (!data) return;
@@ -184,6 +189,7 @@ export default function ProfitLossClient({ categories }) {
         </div>
       </div>
 
+      {loadError&&<p role="alert" className="text-rose-500">{loadError}</p>}
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <div className="w-8 h-8 border-4 border-violet-200 border-t-violet-600 rounded-full animate-spin" />
@@ -324,8 +330,8 @@ export default function ProfitLossClient({ categories }) {
                 <p className="text-xs font-semibold text-emerald-700 uppercase tracking-wide">Income</p>
               </div>
               <div className="px-5 py-3 flex justify-between text-sm">
-                <span className="text-gray-600">Gross Revenue</span>
-                <span className="font-medium">{fmt(summary.totalRevenue)}</span>
+                <span className="text-gray-600">Sales before discounts</span>
+                <span className="font-medium">{fmt(summary.totalRevenue+summary.totalDiscount)}</span>
               </div>
               <div className="px-5 py-3 flex justify-between text-sm">
                 <span className="text-gray-600">Less: Discounts & Coupons</span>

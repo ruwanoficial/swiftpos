@@ -27,7 +27,7 @@ const QUICK_STARTS = [
   {
     icon: Globe,
     title: "Choose a storefront theme",
-    desc: "Choose Newline, Studio or Pulse and customize your homepage.",
+    desc: "Choose PC Mart and customize your homepage.",
     href: "/storefront-admin?tab=design",
     color: "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400",
     action: "Choose theme",

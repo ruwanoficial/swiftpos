@@ -1,5 +1,6 @@
 "use client";
 
+import { printLogo, printWhenReady } from "@/lib/utils/print-logo.mjs";
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -12,14 +13,14 @@ import {
   X, Printer, RotateCcw, ExternalLink, Loader2,
 } from "lucide-react";
 
-const STATUSES = ["all", "completed", "partially_refunded", "refunded", "cancelled"];
-const METHODS  = ["all", "cash", "card", "bank_transfer", "online"];
+const STATUSES = ["all", "completed", "partially_refunded", "refunded", "voided", "cancelled"];
+const METHODS  = ["all", "cash", "card", "bank_transfer", "online", "split"];
 
 function exportCSV(orders) {
   const header = ["Order #", "Date", "Customer", "Status", "Payment", "Subtotal", "Discount", "Tax", "Total"];
   const rows = orders.map(o => [
     o.order_number,
-    format(new Date(o.completed_at), "yyyy-MM-dd HH:mm"),
+    format(new Date(o.localDate??o.completed_at), "yyyy-MM-dd HH:mm"),
     o.customers?.name ?? "Walk-in",
     o.status,
     o.payment_method ?? "",
@@ -78,6 +79,7 @@ function buildReceiptHtml(order, items, payments, shop) {
 </style>
 </head>
 <body>
+  ${printLogo(shop,true)}
   <div class="center bold" style="font-size:16px;margin-bottom:4px">${shop?.name ?? "Receipt"}</div>
   ${shop?.address_line1 ? `<div class="center" style="font-size:11px;color:#666;margin-bottom:2px">${shop.address_line1}${shop.city ? `, ${shop.city}` : ""}</div>` : ""}
   ${shop?.phone ? `<div class="center" style="font-size:11px;color:#666">${shop.phone}</div>` : ""}
@@ -85,7 +87,7 @@ function buildReceiptHtml(order, items, payments, shop) {
   <div class="divider"></div>
   <table>
     <tr><td class="bold">Order:</td><td style="text-align:right">${order.order_number}</td></tr>
-    <tr><td style="color:#666;font-size:11px">${new Date(order.completed_at).toLocaleString("en-LK")}</td><td></td></tr>
+    <tr><td style="color:#666;font-size:11px">${new Date(order.localDate??order.completed_at).toLocaleString("en-LK")}</td><td></td></tr>
     ${order.customers?.name ? `<tr><td style="color:#666;font-size:11px">Customer:</td><td style="text-align:right;font-size:11px;color:#666">${order.customers.name}</td></tr>` : ""}
   </table>
   <div class="divider"></div>
@@ -128,6 +130,7 @@ function OrderPanel({ order, shop, onClose, onRefunded }) {
   const [items, setItems]     = useState([]);
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [detailsError,setDetailsError]=useState(false);
   const [showRefund, setShowRefund] = useState(false);
 
   useEffect(() => {
@@ -135,11 +138,12 @@ function OrderPanel({ order, shop, onClose, onRefunded }) {
     async function load() {
       setLoading(true);
       const supabase = createClient();
-      const [{ data: itms }, { data: pays }] = await Promise.all([
+      const [{ data: itms,error:itemsError }, { data: pays,error:paymentsError }] = await Promise.all([
         supabase.from("order_items").select("*").eq("order_id", order.id).order("created_at"),
         supabase.from("payments").select("*").eq("order_id", order.id),
       ]);
       if (!cancelled) {
+        setDetailsError(!!(itemsError||paymentsError));
         setItems(itms ?? []);
         setPayments(pays ?? []);
         setLoading(false);
@@ -152,12 +156,14 @@ function OrderPanel({ order, shop, onClose, onRefunded }) {
   function handlePrint() {
     const html = buildReceiptHtml(order, items, payments, shop);
     const win = window.open("", "_blank", "width=340,height=700");
+    if (!win) { alert("Allow pop-ups to print this document."); return; }
+    if(!win)return alert("Please allow a window for receipt printing.");
     win.document.write(html);
     win.document.close();
-    setTimeout(() => { win.print(); }, 300);
+    printWhenReady(win);
   }
 
-  const canRefund = !["refunded", "cancelled"].includes(order.status);
+  const canRefund = !loading && !detailsError && ["completed","partially_refunded"].includes(order.status);
 
   return (
     <>
@@ -175,7 +181,7 @@ function OrderPanel({ order, shop, onClose, onRefunded }) {
                 <span className="font-bold text-gray-900 dark:text-white">{order.order_number}</span>
                 <StatusBadge status={order.status} />
               </div>
-              <p className="text-xs text-gray-400 mt-0.5">{format(new Date(order.completed_at), "MMM d, yyyy · h:mm a")}</p>
+              <p className="text-xs text-gray-400 mt-0.5">{format(new Date(order.localDate??order.completed_at), "MMM d, yyyy · h:mm a")}</p>
             </div>
           </div>
           <Link href={`/orders/${order.id}`}
@@ -187,7 +193,7 @@ function OrderPanel({ order, shop, onClose, onRefunded }) {
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
-          {loading ? (
+          {detailsError?<p role="alert" className="p-4 text-rose-500">Could not load receipt details. Reopen this order to retry.</p>:loading ? (
             <div className="flex items-center justify-center py-16">
               <Loader2 className="w-6 h-6 text-violet-500 animate-spin" />
             </div>
@@ -307,7 +313,7 @@ function OrderPanel({ order, shop, onClose, onRefunded }) {
               Refund
             </button>
           )}
-          <button onClick={handlePrint} disabled={loading}
+          <button onClick={handlePrint} disabled={loading||detailsError}
             className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold bg-violet-600 hover:bg-violet-700 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors">
             <Printer className="w-4 h-4" />
             Print Receipt
@@ -333,6 +339,8 @@ function OrderPanel({ order, shop, onClose, onRefunded }) {
 }
 
 export default function OrdersClient({ orders, shop }) {
+  const refresh=useRouter();
+  useEffect(()=>{const reload=()=>refresh.refresh();window.addEventListener("focus",reload);return ()=>window.removeEventListener("focus",reload)},[refresh]);
   const [search, setSearch]       = useState("");
   const [status, setStatus]       = useState("all");
   const [method, setMethod]       = useState("all");
@@ -356,13 +364,13 @@ export default function OrdersClient({ orders, shop }) {
       }
       if (status !== "all" && o.status !== status) return false;
       if (method !== "all" && o.payment_method !== method) return false;
-      if (dateFrom) { const d = new Date(dateFrom); d.setHours(0,0,0,0); if (new Date(o.completed_at) < d) return false; }
-      if (dateTo)   { const d = new Date(dateTo);   d.setHours(23,59,59,999); if (new Date(o.completed_at) > d) return false; }
+      const day=o.localDate.slice(0,10);
+      if((dateFrom&&day<dateFrom)||(dateTo&&day>dateTo))return false;
       return true;
     });
   }, [orders, search, status, method, dateFrom, dateTo]);
 
-  const totalRevenue = filtered.reduce((s, o) => s + Number(o.total), 0);
+  const totalRevenue = filtered.filter(o=>["completed","partially_refunded"].includes(o.status)).reduce((s, o) => s + Number(o.total)-Number(o.refund_amount??0), 0);
   const hasFilters = search || status !== "all" || method !== "all" || dateFrom || dateTo;
 
   return (
@@ -486,7 +494,7 @@ export default function OrdersClient({ orders, shop }) {
                       {order.order_number}
                     </td>
                     <td className="px-5 py-3.5 text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                      {format(new Date(order.completed_at), "MMM d, yyyy · HH:mm")}
+                      {format(new Date(order.localDate??order.completed_at), "MMM d, yyyy · HH:mm")}
                     </td>
                     <td className="px-5 py-3.5 text-gray-700 dark:text-gray-300">
                       {order.customers?.name ?? <span className="text-gray-400">Walk-in</span>}
@@ -499,6 +507,7 @@ export default function OrdersClient({ orders, shop }) {
                     </td>
                     <td className="px-5 py-3.5 font-semibold text-gray-900 dark:text-white text-right whitespace-nowrap">
                       {formatCurrency(order.total)}
+                      {Number(order.refund_amount)>0&&<small className="block text-rose-500">Refunded {formatCurrency(order.refund_amount)}</small>}
                     </td>
                   </tr>
                 ))

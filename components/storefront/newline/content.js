@@ -58,7 +58,14 @@ export function Top({ shop, url, offers, money }) {
       .filter(Boolean)
       .map((text) => ["products", text]),
     ...(shop.orders && nl.autoNews !== false
-      ? [["delivery", nl.cashNotice || "Pay in cash when your order arrives"]]
+      ? [
+          [
+            "delivery",
+            shop.prepay
+              ? "Bank transfer for products · Pay the courier on arrival"
+              : nl.cashNotice || "Pay in cash when your order arrives",
+          ],
+        ]
       : []),
   ];
   if (offers.length && nl.autoNews !== false)
@@ -165,9 +172,6 @@ export function Hero({ shop, url, categories }) {
     ],
   ];
   if (nl.gaming === false) slides.pop();
-  else if (nl.edition === "pulse") slides.unshift(slides.pop());
-  if (nl.edition === "studio" && !h.bg_image_url)
-    slides[0][5] = "/themes/newline/office.webp";
   return (
     <Rotate className="showcase" items={slides} delay={8000}>
       {([label, title, copy, cta, path, image], i, move) => {

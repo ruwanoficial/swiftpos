@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { revision } from "./actions";
 import { Fragment, useEffect, useState, useRef } from "react";
 import {
+  UserRound,
   Search,
   ShoppingCart,
   Heart,
@@ -38,6 +39,7 @@ import {
   Info,
 } from "./content";
 import Forms from "./Forms";
+import Account from "./Account";
 import "./theme.css";
 import "./store.css";
 import {
@@ -54,6 +56,7 @@ const titles = {
   brands: "Brands",
   cart: "Shopping cart",
   checkout: "Checkout",
+  account: "My account",
   about: "About us",
   contact: "Contact",
   business: "Business sales",
@@ -460,7 +463,7 @@ export default function Store({
   const { picks, latest } = collections(
     products,
     (p) => choice(p).max,
-    nl.edition === "pulse" ? 5 : 4,
+    4,
   );
   const results = products
     .filter(
@@ -533,7 +536,6 @@ export default function Store({
   return (
     <div
       className="nl"
-      data-edition={nl.edition || "newline"}
       style={{
         "--blue": blue,
         "--nl-accent": shop.accent || blue,
@@ -563,6 +565,15 @@ export default function Store({
               <ArrowRight />
             </button>
           </form>
+          {shop.prepay && (
+            <a
+              className="account-link"
+              href={url("account")}
+              aria-label="My account"
+            >
+              <UserRound />
+            </a>
+          )}
           <a className="wishes" href={url("wishlist")} aria-label="Wishlist">
             <Heart fill={saved.length ? "currentColor" : "none"} />
             <span>Wishlist</span>
@@ -672,10 +683,57 @@ export default function Store({
                       >
                         Add to cart <ShoppingCart />
                       </button>
+                      <button
+                        className="primary"
+                        disabled={!ready}
+                        onClick={() => {
+                          change(option.id, quantity);
+                          router.push(url("checkout"));
+                        }}
+                      >
+                        Buy now <ArrowRight />
+                      </button>
                     </>
                   )}
                   {heart(selected)}
                 </div>
+                {!shop.orders && option.max > 0 && (
+                  <div className="panel">
+                    <p>
+                      Online ordering is paused. Contact the shop to order this
+                      item.
+                    </p>
+                    {digits ? (
+                      <a
+                        className="primary"
+                        href={
+                          "https://wa.me/" +
+                          digits +
+                          "?text=" +
+                          encodeURIComponent(
+                            "I’d like to order " +
+                              selected.name +
+                              (option !== selected ? " / " + option.name : ""),
+                          )
+                        }
+                      >
+                        Order on WhatsApp
+                      </a>
+                    ) : (
+                      enabled("contact") && (
+                        <a className="link" href={url("contact")}>
+                          Contact shop
+                        </a>
+                      )
+                    )}
+                  </div>
+                )}
+                {shop.prepay && (
+                  <p>
+                    Bank transfer before packing · Courier fee payable on
+                    arrival
+                  </p>
+                )}
                 <a href={url("delivery")}>
                   Delivery information <ArrowRight />
                 </a>
@@ -735,9 +793,11 @@ export default function Store({
                     Subtotal <em>{money(total)}</em>
                   </div>
                   <p>
-                    {shop.fee
-                      ? "Delivery " + money(shop.fee)
-                      : "Delivery is extra and confirmed by phone."}
+                    {shop.prepay
+                      ? "Bank transfer for products only. Pay the courier on arrival."
+                      : shop.fee
+                        ? "Delivery " + money(shop.fee)
+                        : "Delivery is extra and confirmed by phone."}
                   </p>
                   {entries.every((r) => r.qty <= r.option.max) && (
                     <a className="primary" href={url("checkout")}>
@@ -751,6 +811,8 @@ export default function Store({
               ready && <a href={url("products")}>Browse products</a>
             )}
           </>
+        ) : page === "account" ? (
+          <Account {...props} money={money} />
         ) : ["checkout", "contact", "business", "repairs"].includes(page) ? (
           ready && (
             <Forms

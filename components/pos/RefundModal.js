@@ -5,6 +5,10 @@ import { formatCurrency } from "@/lib/utils/format";
 import { X, RotateCcw, Package, AlertCircle } from "lucide-react";
 
 export default function RefundModal({ order, items, onClose, onRefunded }) {
+  const original=items??[]
+  const gross=original.reduce((sum,i)=>sum+Number(i.total),0)
+  const prior=original.reduce((sum,i)=>sum+i.unit_price*(i.refunded_quantity??0),0)
+  items=original.map(i=>({...i,quantity:i.quantity-(i.refunded_quantity??0)})).filter(i=>i.quantity>0)
   const [selected, setSelected] = useState(() =>
     Object.fromEntries((items ?? []).map(i => [i.id, { checked: false, qty: i.quantity }]))
   );
@@ -14,7 +18,8 @@ export default function RefundModal({ order, items, onClose, onRefunded }) {
   const [error, setError] = useState(null);
 
   const selectedItems = (items ?? []).filter(i => selected[i.id]?.checked);
-  const refundTotal = selectedItems.reduce((s, i) => s + i.unit_price * selected[i.id].qty, 0);
+  const selectedGross = selectedItems.reduce((s, i) => s + i.unit_price * selected[i.id].qty, 0);
+  const refundTotal=Math.max(0,Math.round((order.total*(prior+selectedGross)/(gross||1)-(order.refund_amount??0))*100)/100)
   const canSubmit = selectedItems.length > 0;
 
   function toggleItem(id) {
@@ -36,7 +41,7 @@ export default function RefundModal({ order, items, onClose, onRefunded }) {
     try {
       const payload = {
         items: selectedItems.map(i => ({
-          orderItemId: i.id,
+          orderItemId: i.id, previous:i.refunded_quantity??0,
           productId: i.product_id,
           variantId: i.variant_id ?? null,
           quantity: selected[i.id].qty,
@@ -55,7 +60,7 @@ export default function RefundModal({ order, items, onClose, onRefunded }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Refund failed");
 
-      onRefunded?.({ ...data, refundTotal });
+      onRefunded?.(data);
     } catch (err) {
       setError(err.message);
       setProcessing(false);

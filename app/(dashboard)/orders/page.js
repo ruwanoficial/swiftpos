@@ -1,27 +1,50 @@
 import { createClient } from "@/lib/supabase/server";
+import { orderRows, calendar, receiptShop } from "@/lib/utils/sales.mjs";
 import OrdersClient from "./OrdersClient";
 
 export const metadata = { title: "Orders" };
 
 export default async function OrdersPage() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { data: profile } = await supabase
+    .from("users")
+    .select("shop_id")
+    .eq("id", user.id)
+    .single();
+  if (!profile?.shop_id) return null;
   const shopId = profile.shop_id;
+  try {
+    const [orders, shop] = await Promise.all([
+      orderRows(
+        supabase,
+        shopId,
+        "order_number,total,subtotal,discount_amount,tax_amount,change_amount,status,payment_method,notes,customers(id,name,phone)",
+      ),
+      receiptShop(supabase, shopId),
+    ]);
 
-  const [{ data: orders }, { data: shop }] = await Promise.all([
-    supabase
-      .from("orders")
-      .select("id, order_number, total, subtotal, discount_amount, tax_amount, change_amount, status, payment_method, completed_at, notes, customers(id, name, phone)")
-      .eq("shop_id", shopId)
-      .order("completed_at", { ascending: false }),
-
-    supabase
-      .from("shops")
-      .select("name, phone, address_line1, city, logo_url, receipt_header, receipt_footer, receipt_show_logo, receipt_show_tax, tax_name, tax_rate")
-      .eq("id", shopId)
-      .single(),
-  ]);
-
-  return <OrdersClient orders={orders ?? []} shop={shop} />;
+    const clock = calendar(shop.timezone);
+    return (
+      <OrdersClient
+        orders={orders.map((o) => ({
+          ...o,
+          localDate: clock.local(o.completed_at),
+        }))}
+        shop={shop}
+      />
+    );
+  } catch (error) {
+    console.error("[orders]", error.code ?? error.message);
+    return (
+      <div role="alert" className="p-6 text-rose-500">
+        Unable to load order history.{" "}
+        <a href="/orders" className="underline">
+          Retry
+        </a>
+      </div>
+    );
+  }
 }

@@ -1,0 +1,26 @@
+import assert from "node:assert/strict";
+import { normalizeDomainInput, domainError } from "../lib/utils/domains.mjs";
+import { printLogo, printWhenReady } from "../lib/utils/print-logo.mjs";
+import { editions } from "../components/storefront/newline/catalog.mjs";
+
+assert.deepEqual(editions.map(t => t.name), ["PC Mart"]);
+assert.equal(normalizeDomainInput(" https://WWW.Example.LK/contact "), "www.example.lk");
+assert.equal(domainError("example.lk", "pos.example.lk"), null);
+assert.equal(domainError("", ""), null);
+assert.ok(domainError("www.example.lk", "example.lk"));
+assert.ok(domainError("not a host", ""));
+assert.ok(domainError("example.vercel.app", ""));
+const shop = {logo_url:"https://example.lk/logo.png?t=123"};
+assert.match(printLogo(shop,true), /logo.png\?t=123/);
+shop.receipt_show_logo=false;
+assert.equal(printLogo(shop,true),"");
+assert.match(printLogo(shop),/shop-logo/);
+assert.equal(printLogo({logo_url:"invalid"}),"");
+let decoded,printed=false;
+const image={decode:()=>new Promise(resolve=>{decoded=resolve})};
+printWhenReady({document:{images:[image]},print(){printed=true}});
+assert.equal(printed,false);
+decoded();
+await new Promise(resolve=>setImmediate(resolve));
+assert.equal(printed,true);
+console.log("PC Mart, domain and print checks passed");

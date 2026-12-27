@@ -1,3 +1,6 @@
+import Transfers from "@/components/billing/Transfers";
+import {createClient} from "@/lib/supabase/server";
+import {redirect} from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formatCurrency } from "@/lib/utils/format";
 import { format } from "date-fns";
@@ -7,6 +10,8 @@ import { TrendingUp, DollarSign, ChevronRight } from "lucide-react";
 export const metadata = { title: "Billing — Admin" };
 
 export default async function AdminBillingPage() {
+  const {data:{user}}=await (await createClient()).auth.getUser();
+  if(!user?.email || user.email!==process.env.SUPER_ADMIN_EMAIL?.trim())redirect("/dashboard");
   const admin = createAdminClient();
 
   const { data: subscriptions } = await admin
@@ -39,6 +44,7 @@ export default async function AdminBillingPage() {
         <p className="text-sm text-gray-500 mt-0.5">Subscription revenue across all shops</p>
       </div>
 
+      <Transfers shops={(subscriptions||[]).map(s=>s.shops).filter(Boolean)}/>
       {/* MRR cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <div className="bg-[#111] border border-white/8 rounded-2xl p-5">
