@@ -1,3 +1,4 @@
+import { CampaignRail, Lookbook, Services } from "./AtelierFeatures";
 import { useRef, useState } from "react";
 import {
   ArrowRight,
@@ -83,13 +84,28 @@ export default function Atelier({
   const [fit, setFit] = useState(""),
     [inStock, stock] = useState(false),
     [featured, feature] = useState(false);
-  const cover = a.cover || "/themes/atelier/cover.webp",
-    story = a.story || "/themes/atelier/story.webp";
+  const story = a.story || "/themes/atelier/story.webp";
   const route = (k) => resolveTarget(k, categories);
   const allowed = (k) =>
     shop.ts[k]?.enabled !== false && (k !== "deals" || shop.prices);
   const count = entries.reduce((s, r) => s + r.qty, 0);
   const catalog = shop.prices;
+  const quick = useRef();
+  const [quickId, selectQuick] = useState(null),
+    [quickOption, selectOption] = useState(null);
+  const garment = products.find((p) => p.id === quickId);
+  const chosen =
+    garment &&
+    (garment.variants.find((v) => v.id === quickOption) || choice(garment));
+  const href = (target, label) => {
+    const category =
+      label &&
+      categories.find((c) => c.name.toLowerCase() === label.toLowerCase());
+    if (!target && category) return url(route("category:" + category.id));
+    return url(
+      target && allowed(target) ? (route(target) ?? "products") : "products",
+    );
+  };
   const items = (p) => (p.variants.length ? p.variants : [p]);
   const picks = products.filter((p) => p.featured && choice(p).max);
   const latest = products.slice(0, 8);
@@ -144,6 +160,18 @@ export default function Atelier({
                   {p.images[1] && photo(p.images[1], "")}
                 </a>
                 {heart(p)}
+                <button
+                  className="at-quick"
+                  aria-label={"Quick view " + p.name}
+                  onClick={() => {
+                    selectQuick(p.id);
+                    selectOption(v.id);
+                    quick.current.showModal();
+                  }}
+                >
+                  <ShoppingBag />
+                  <span>Quick view</span>
+                </button>
                 {(!v.max || (catalog && v.old > v.price)) && (
                   <small>{!v.max ? "Sold out" : "Sale"}</small>
                 )}
@@ -185,24 +213,8 @@ export default function Atelier({
   function home() {
     return (
       <>
-        <section className="at-cover">
-          <img src={cover} fetchPriority="high" alt="" />
-          <div>
-            <small>{a.eyebrow || "The new collection"}</small>
-            <h1>{a.heading || "Ease in motion."}</h1>
-            <p>
-              {a.copy ||
-                "Relaxed silhouettes. Natural textures. Made for the everyday."}
-            </p>
-            <a
-              className="at-cta"
-              href={url(route(a.target || "products") || "products")}
-            >
-              {a.button || "Shop the collection"}
-              <ArrowRight />
-            </a>
-          </div>
-        </section>
+        <CampaignRail {...{ a, shop, href }} />
+        <Lookbook {...{ a, href }} />
         {sections.show_categories !== false && categories.length > 0 && (
           <section className="at-wrap at-cats">
             <small>Shop by category</small>
@@ -242,23 +254,26 @@ export default function Atelier({
               )}
             </section>
           )}
-        <section className="at-story">
-          {photo(story, "")}
-          <div>
-            <small>{shop.name} / Journal</small>
-            <h2>{a.storyTitle || "In the details."}</h2>
-            <p>
-              {a.storyCopy ||
-                "A well-cut collar, a soft drape, the finishing touch. Discover the pieces that bring a wardrobe together."}
-            </p>
-            <a
-              className="at-under"
-              href={url(allowed("about") ? "about" : "products")}
-            >
-              {allowed("about") ? "Our story" : "Shop all"} <ArrowRight />
-            </a>
-          </div>
-        </section>
+        {a.showStory !== false && (
+          <section className="at-story">
+            {photo(story, "")}
+            <div>
+              <small>{shop.name} / Journal</small>
+              <h2>{a.storyTitle || "In the details."}</h2>
+              <p>
+                {a.storyCopy ||
+                  "A well-cut collar, a soft drape, the finishing touch. Discover the pieces that bring a wardrobe together."}
+              </p>
+              <a
+                className="at-under"
+                href={url(allowed("about") ? "about" : "products")}
+              >
+                {allowed("about") ? "Our story" : "Shop all"} <ArrowRight />
+              </a>
+            </div>
+          </section>
+        )}
+        <Services {...{ shop, url, wa, digits }} />
       </>
     );
   }
@@ -617,6 +632,77 @@ export default function Atelier({
           </a>
         </div>
       </header>
+      <dialog
+        className="at-quick-dialog"
+        aria-label="Quick view"
+        ref={quick}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) quick.current.close();
+        }}
+      >
+        <button
+          aria-label="Close quick view"
+          onClick={() => quick.current.close()}
+        >
+          <X />
+        </button>
+        {garment && (
+          <section>
+            <div className="at-quick-photo">
+              {photo(garment.images[0], garment.name)}
+            </div>
+            <div>
+              <small>{shop.name}</small>
+              <h2>{garment.name}</h2>
+              {price(chosen)}
+              {garment.variants.length > 0 && (
+                <>
+                  <h3>Choose an option</h3>
+                  <div className="at-options">
+                    {garment.variants.map((v) => (
+                      <button
+                        key={v.id}
+                        aria-pressed={chosen.id === v.id}
+                        disabled={!v.max}
+                        onClick={() => selectOption(v.id)}
+                      >
+                        {v.name}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              {!chosen.max ? (
+                <p>Sold out</p>
+              ) : (
+                shop.orders && (
+                  <button
+                    className="at-cta"
+                    disabled={!ready}
+                    onClick={() => {
+                      add(chosen, 1);
+                      quick.current.close();
+                    }}
+                  >
+                    Add to bag <ShoppingBag />
+                  </button>
+                )
+              )}
+              <a
+                className="at-under"
+                href={url(
+                  "products/" +
+                    encodeURIComponent(garment.slug) +
+                    "?option=" +
+                    chosen.id,
+                )}
+              >
+                View details <ArrowUpRight />
+              </a>
+            </div>
+          </section>
+        )}
+      </dialog>
       <dialog ref={drawer}>
         <button aria-label="Close" onClick={() => drawer.current.close()}>
           <X />

@@ -1,3 +1,4 @@
+import {displaySettings} from "./designs.mjs"
 import { baseUrl } from "./shopUrl";
 import { currentBuyer } from "./buyer";
 import { headers } from "next/headers";
@@ -71,19 +72,7 @@ function brandLogo(name) {
 export async function newlinePage(params, page) {
   const shop = await storefrontShop(params.slug);
   if (shop?.storefront_theme !== "newline") return null;
-  const ts = { ...shop.theme_settings };
-  if (ts.template === "atelier") {
-    const { bankName, accountName, accountNumber, branch } = ts.newline || {};
-    ts.newline = {
-      bankName,
-      accountName,
-      accountNumber,
-      branch,
-      courier: ts.atelier?.courier,
-      repairs: false,
-      business: false,
-    };
-  }
+  const ts=displaySettings(shop.theme_settings,true);
   ts.social = Object.fromEntries(
     ["facebook", "instagram", "youtube", "tiktok"].map((k) => [
       k,
@@ -140,7 +129,7 @@ export async function newlinePage(params, page) {
     ts,
     description: shop.description,
     tagline: shop.storefront_tagline,
-    announcement: shop.storefront_announcement || shop.storefront_banner_text,
+    announcement: shop.storefront_announcement || (ts.template==="atelier"?"":shop.storefront_banner_text),
     color: shop.storefront_primary_color,
     accent: shop.storefront_accent_color,
     phone: contact.phone || shop.phone || shop.whatsapp,

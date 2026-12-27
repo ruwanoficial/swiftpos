@@ -4,6 +4,9 @@ import { Store as UiStore, Receipt as UiReceipt, ChartColumn as UiChartColumn, G
 
 import { Keyboard } from "lucide-react";
 import { CategoriesTab } from "../storefront-admin/StorefrontAdminClient";
+import {switchDesign,designId} from "@/components/storefront/newline/designs.mjs"
+import ThemePreview from "@/components/storefront/newline/ThemePreview"
+import "./studio.css"
 import AtelierEditor from "@/components/storefront/newline/AtelierEditor";
 import { Editor } from "@/components/storefront/newline/Editor";
 
@@ -513,6 +516,8 @@ function TaxTab({ shop }) {
 /* ─────────────────────────────────────────────────── STOREFRONT TAB ─── */
 
 function StorefrontTab({ categories, shop,onSaved }) {
+  const [studio,setStudio]=useState(false)
+  const [viewing,setViewing]=useState(false)
   const currentThemeSettings = shop.theme_settings ?? {};
   const [form, setForm] = useState({
     seo_title:shop.seo_title??"",
@@ -610,11 +615,40 @@ function StorefrontTab({ categories, shop,onSaved }) {
   }
 
   const atelier=form.theme_settings.template==="atelier";
-  const primary = form.storefront_primary_color;
-  const accent = form.storefront_accent_color;
+
 
   return (
-    <form onSubmit={handleSave} className="flex flex-col gap-5">
+    <div className={studio?"studio-shell"+(viewing?" studio-viewing":""):""}>
+    {studio&&<div className="studio-controls studio-head">
+      <button type="button" onClick={()=>{setStudio(false);setViewing(false)}}>← Settings</button>
+      <strong>{atelier?"Atelier":"PC Mart"} editor</strong>
+      <button type="button" className="studio-toggle" onClick={()=>setViewing(!viewing)}>{viewing?"Edit":"Preview"}</button>
+      <button className="studio-publish" type="submit" form="store-design" disabled={loading}>{loading?"Saving…":saved?"Saved":form.storefront_enabled?"Save & publish":"Save design"}</button>
+    </div>}
+    <form id="store-design" onSubmit={handleSave} className="flex flex-col gap-5" onChange={()=>setSaved(false)}>
+      <SettingsCard title="Website Theme" description="Each theme keeps its own content. Choose a design to edit it. Inventory, contact and bank details stay connected.">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {STOREFRONT_THEMES.map((theme) => (
+            <button
+              key={theme.id}
+              type="button"
+              onClick={()=>{setForm(f=>switchDesign(f,theme.id));setSaved(false);setStudio(true);setViewing(false)}} aria-pressed={(atelier?"atelier":form.storefront_theme)===theme.id}
+              className={`text-left rounded-xl border p-4 transition-all ${
+                (atelier?"atelier":form.storefront_theme) === theme.id
+                  ? "border-violet-500 bg-violet-50 dark:bg-violet-500/10"
+                  : "border-gray-200 dark:border-white/10 hover:border-gray-300"
+              }`}
+            >
+              <img alt="" className="mb-3 aspect-[2/1] object-cover rounded-lg w-full" src={theme.id==="atelier"?"/themes/atelier/cover.webp":"/themes/newline/hero.webp"}/>
+              <p className="font-semibold text-sm text-gray-900 dark:text-white">{theme.name}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{theme.desc}</p><span className="block text-violet-600 dark:text-violet-300 text-xs mt-3">{designId(shop.theme_settings)===theme.id?(shop.storefront_enabled?"Live · ":"Saved · "):""}Customize →</span>
+            </button>
+          ))}
+        </div>
+      </SettingsCard>
+      {form.storefront_theme==="newline"&&<>
+        {atelier?<SettingsCard title="Atelier design" description="Upload campaign images up to 2 MB each. Save changes once uploads finish."><AtelierEditor shopId={shop.id} categories={categories} value={form.theme_settings.atelier} change={(k,v)=>updateTheme("atelier",k,v)}/></SettingsCard>:<Editor categories={categories} value={form.theme_settings.newline} change={(k,v)=>updateTheme("newline",k,v)}/>}
+      </>}
       {/* Enable toggle */}
       <SettingsCard title="Online Storefront" description="Let customers browse and order from your public shop page.">
         <div className="flex items-center justify-between">
@@ -628,26 +662,7 @@ function StorefrontTab({ categories, shop,onSaved }) {
         </div>
       </SettingsCard>
 
-      <SettingsCard title="Website Theme" description="Select a design and save to publish. Your inventory, bank details and orders stay connected.">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {STOREFRONT_THEMES.map((theme) => (
-            <button
-              key={theme.id}
-              type="button"
-              onClick={()=>setForm(f=>({...f,storefront_theme:"newline",theme_settings:{...f.theme_settings,template:theme.id}}))} aria-pressed={(atelier?"atelier":form.storefront_theme)===theme.id}
-              className={`text-left rounded-xl border p-4 transition-all ${
-                (atelier?"atelier":form.storefront_theme) === theme.id
-                  ? "border-violet-500 bg-violet-50 dark:bg-violet-500/10"
-                  : "border-gray-200 dark:border-white/10 hover:border-gray-300"
-              }`}
-            >
-              <img alt="" className="mb-3 aspect-[2/1] object-cover rounded-lg w-full" src={theme.id==="atelier"?"/themes/atelier/cover.webp":"/themes/newline/hero.webp"}/>
-              <p className="font-semibold text-sm text-gray-900 dark:text-white">{theme.name}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{theme.desc}</p>
-            </button>
-          ))}
-        </div>
-      </SettingsCard>
+
 
       {form.storefront_theme==="newline" && <>
         <SettingsCard title={atelier?"Atelier checkout":"PC Mart checkout"} description="Customers sign in and transfer the product total before packing. They pay the courier on arrival. Enter the shop account below to accept orders.">
@@ -655,7 +670,7 @@ function StorefrontTab({ categories, shop,onSaved }) {
         <div className="grid gap-4 sm:grid-cols-2">{Object.entries({bankName:"Bank",branch:"Branch",accountName:"Account holder",accountNumber:"Account number"}).map(([k,label])=><Field key={k} label={label} value={form.theme_settings.newline[k]||""} onChange={v=>updateTheme("newline",k,v)}/>)}</div>
         <Field label="Minimum order" type="number" value={form.storefront_min_order} onChange={v=>update("storefront_min_order",Math.max(0,Number(v)))}/>
         </SettingsCard>
-        {atelier?<SettingsCard title="Atelier design" description="Upload campaign images up to 2 MB each. Save changes once uploads finish."><AtelierEditor shopId={shop.id} categories={categories} value={form.theme_settings.atelier} change={(k,v)=>updateTheme("atelier",k,v)}/></SettingsCard>:<Editor categories={categories} value={form.theme_settings.newline} change={(k,v)=>updateTheme("newline",k,v)}/>}
+
       </>}
       <SettingsCard title="Search & sharing" description="Customize the browser tab, search results and link previews for this shop. Save changes to publish.">
         <div className="grid gap-5">
@@ -810,41 +825,6 @@ function StorefrontTab({ categories, shop,onSaved }) {
             </div>
           </div>
 
-          {/* Live mini-preview */}
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Preview</p>
-            <div className="rounded-2xl overflow-hidden border border-gray-200 dark:border-white/10 max-w-sm">
-              {/* Fake header */}
-              <div className="h-10 flex items-center px-4 gap-2" style={{ backgroundColor: primary }}>
-                <div className="w-5 h-5 rounded-md bg-white/20 flex items-center justify-center text-xs font-bold text-white">
-                  {shop.name[0]}
-                </div>
-                <span className="text-xs font-semibold text-white flex-1">{shop.name || "Your Shop"}</span>
-                <div className="text-white/60 text-xs"><UiShoppingCart aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/></div>
-              </div>
-              {/* Fake hero */}
-              <div className="p-4" style={{ background: `linear-gradient(135deg, ${primary}18, ${accent}10)` }}>
-                <div className="h-2 rounded w-2/3 mb-2" style={{ backgroundColor: `${primary}40` }} />
-                <div className="h-5 rounded w-4/5 mb-1" style={{ backgroundColor: primary }} />
-                <div className="h-2 rounded w-1/2 mb-4" style={{ backgroundColor: `${primary}30` }} />
-                <div className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white" style={{ backgroundColor: primary }}>
-                  Shop All →
-                </div>
-              </div>
-              {/* Fake product cards */}
-              <div className="grid grid-cols-3 gap-2 p-4 bg-white dark:bg-[#1a1a1a]">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="rounded-xl overflow-hidden border border-gray-100 dark:border-white/5">
-                    <div className="aspect-square" style={{ backgroundColor: `${accent}20` }} />
-                    <div className="p-2">
-                      <div className="h-1.5 rounded w-3/4 mb-1 bg-gray-200 dark:bg-white/10" />
-                      <div className="h-2 rounded w-1/2 font-bold" style={{ backgroundColor: `${primary}50` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
         </div>
       </SettingsCard>}
 
@@ -875,8 +855,10 @@ function StorefrontTab({ categories, shop,onSaved }) {
         </div>
       </SettingsCard>
 
-      <SaveBar loading={loading} saved={saved} />
+      {!studio&&<SaveBar loading={loading} saved={saved} />}
     </form>
+    {studio&&<ThemePreview shop={shop} form={form}/>}
+    </div>
   );
 }
 

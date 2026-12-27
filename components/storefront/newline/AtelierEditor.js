@@ -51,7 +51,14 @@ function Campaign({ shopId, name, value, change }) {
         alt={name + " preview"}
       />
       <label className="block">
-        {name === "cover" ? "Campaign cover · 2:1" : "Story photo · 3:2"}
+        {
+          {
+            cover: "Main campaign · 2:1",
+            evening: "Second campaign · 2:1",
+            linen: "Portrait · 4:5",
+            story: "Story photo · 3:2",
+          }[name]
+        }
         <input
           disabled={busy}
           type="file"
@@ -92,7 +99,7 @@ export default function AtelierEditor({
     wishlist: "Saved pieces",
     ...Object.fromEntries(categories.map((c) => ["category:" + c.id, c.name])),
   };
-  function select(current, onChange, label) {
+  function select(current, onChange, label, auto = false) {
     return (
       <select
         className={field + " dark:bg-slate-900"}
@@ -100,6 +107,7 @@ export default function AtelierEditor({
         aria-label={label}
         onChange={(e) => onChange(e.target.value)}
       >
+        {auto && <option value="">Automatic</option>}
         {Object.entries(targets).map(([id, title]) => (
           <option key={id} value={id}>
             {title}
@@ -115,59 +123,138 @@ export default function AtelierEditor({
   }
   return (
     <div className="space-y-6 text-sm">
-      <div className="grid sm:grid-cols-2 gap-4">
-        {["cover", "story"].map((name) => (
-          <Campaign
-            key={name}
-            {...{ name, shopId, change }}
-            value={value[name]}
-          />
-        ))}
-      </div>
-      <div className="grid sm:grid-cols-2 gap-4">
-        {Object.entries({
-          eyebrow: ["Campaign label", "The new collection"],
-          heading: ["Headline", "Ease in motion."],
-          copy: [
-            "Introduction",
-            "Relaxed silhouettes. Natural textures. Made for the everyday.",
-          ],
-          button: ["Button", "Shop the collection"],
-          latest: ["New arrivals heading", "New arrivals"],
-          picks: ["Featured heading", "The edit"],
-          storyTitle: ["Story heading", "In the details."],
-          storyCopy: ["Story description", "Introduce your collection"],
-          footer: ["Footer description", "Your store tagline"],
-          courier: ["Courier", "Our delivery service"],
-        }).map(([k, [label, hint]]) => (
-          <label key={k}>
-            {label}
+      <details open>
+        <summary className="font-semibold cursor-pointer mb-4">
+          Campaign photography
+        </summary>
+        <div className="grid sm:grid-cols-2 gap-4">
+          {["cover", "evening", "linen", "story"].map((name) => (
+            <Campaign
+              key={name}
+              {...{ name, shopId, change }}
+              value={value[name]}
+            />
+          ))}
+        </div>
+      </details>
+      <details open>
+        <summary className="font-semibold cursor-pointer mb-4">
+          Homepage & campaigns
+        </summary>
+        <div className="grid sm:grid-cols-2 gap-4">
+          {Object.entries({
+            eyebrow: ["Campaign label", "The new collection"],
+            heading: ["Headline", "Ease in motion."],
+            copy: [
+              "Introduction",
+              "Relaxed silhouettes. Natural textures. Made for the everyday.",
+            ],
+            button: ["Button", "Shop the collection"],
+            secondLabel: ["Second campaign label", "The evening edit"],
+            secondTitle: ["Second headline", "After hours."],
+            secondCopy: ["Second introduction", "Fluid lines and deeper tones"],
+            secondButton: ["Second button", "Explore the edit"],
+            latest: ["New arrivals heading", "New arrivals"],
+            picks: ["Featured heading", "The edit"],
+            storyTitle: ["Story heading", "In the details."],
+            storyCopy: ["Story description", "Introduce your collection"],
+            footer: ["Footer description", "Your store tagline"],
+            courier: ["Courier", "Our delivery service"],
+          }).map(([k, [label, hint]]) => (
+            <label key={k}>
+              {label}
+              <input
+                className={field}
+                value={value[k] || ""}
+                placeholder={hint}
+                onChange={(e) => change(k, e.target.value)}
+              />
+            </label>
+          ))}
+          <label>
+            Campaign destination
+            {select(
+              value.target || "products",
+              (v) => change("target", v),
+              "Campaign destination",
+            )}
+          </label>
+          <label>
+            Text and button colour · choose a dark shade
             <input
-              className={field}
-              value={value[k] || ""}
-              placeholder={hint}
-              onChange={(e) => change(k, e.target.value)}
+              type="color"
+              className="block h-10 w-24"
+              value={value.ink || "#28261f"}
+              onChange={(e) => change("ink", e.target.value)}
             />
           </label>
-        ))}
+        </div>
+        <div>
+          <label className="block mb-4">
+            Second campaign destination
+            {select(
+              value.secondTarget || "products",
+              (v) => change("secondTarget", v),
+              "Second campaign destination",
+            )}
+          </label>
+          {Object.entries({
+            second: "Rotate campaigns",
+            lookbook: "Show collection photography",
+            showStory: "Show journal",
+          }).map(([k, label]) => (
+            <label key={k} className="block my-3">
+              <input
+                type="checkbox"
+                checked={value[k] !== false}
+                onChange={(e) => change(k, e.target.checked)}
+              />{" "}
+              {label}
+            </label>
+          ))}
+        </div>
+      </details>
+      <details>
+        <summary className="font-semibold cursor-pointer">
+          Collection links
+        </summary>
+        <p className="my-3">
+          Choose where each photo leads. Automatic links match a category name
+          or open all products.
+        </p>
         <label>
-          Campaign destination
-          {select(
-            value.target || "products",
-            (v) => change("target", v),
-            "Campaign destination",
-          )}
-        </label>
-        <label>
-          Text and button colour · choose a dark shade
+          Section heading
           <input
-            type="color"
-            className="block h-10 w-24"
-            value={value.ink || "#28261f"}
-            onChange={(e) => change("ink", e.target.value)}
+            className={field}
+            value={value.lookHeading || ""}
+            onChange={(e) => change("lookHeading", e.target.value)}
+            placeholder="Shop the edit"
           />
         </label>
-      </div>
+        {Object.entries({
+          evening: "Dresses",
+          linen: "Linen",
+          story: "Accessories",
+        }).map(([k, title], i) => (
+          <div className="mt-4" key={k}>
+            <label>
+              Collection {i + 1}
+              <input
+                className={field}
+                placeholder={title}
+                value={value[k + "Title"] || ""}
+                onChange={(e) => change(k + "Title", e.target.value)}
+              />
+            </label>
+            {select(
+              value[k + "Link"] || "",
+              (v) => change(k + "Link", v),
+              "Collection " + (i + 1) + " destination",
+              true,
+            )}
+          </div>
+        ))}
+      </details>
       <div>
         <h3 className="font-semibold">Main menu</h3>
         <p>

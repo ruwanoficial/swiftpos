@@ -85,6 +85,7 @@ function icon(name) {
   );
 }
 export default function Store({
+  preview=false,
   shop,
   page,
   currentId,
@@ -107,6 +108,7 @@ export default function Store({
     search = useRef();
   const router = useRouter();
   useEffect(() => {
+    if(preview)return;
     let busy = false,
       stopped = false;
     async function check() {
@@ -130,7 +132,7 @@ export default function Store({
       window.removeEventListener("focus", check);
       window.removeEventListener("online", check);
     };
-  }, [router, shop.id, shop.version]);
+  }, [router, shop.id, shop.version,preview]);
   const storage = "swiftpos:newline:" + shop.id;
   const url = (path = "") =>
     shop.customDomain
@@ -211,6 +213,7 @@ export default function Store({
   const props = { shop, url };
   useEffect(() => {
     try {
+      if(preview){setReady(true);return}
       const stored = JSON.parse(localStorage.getItem(storage) || "{}");
       update(
         Object.fromEntries(
@@ -249,6 +252,7 @@ export default function Store({
     return () => clearTimeout(timer);
   }, [notice]);
   function persist(c, s) {
+    if(preview)return;
     update(c);
     save(s);
     try {
@@ -1012,7 +1016,7 @@ export default function Store({
           </button>
         </div>
       )}
-      <Reveal />
+      {!preview&&<Reveal />}
     </div>
   );
 }

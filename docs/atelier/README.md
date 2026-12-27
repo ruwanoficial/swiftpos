@@ -1,13 +1,13 @@
 # Atelier storefront
 
-[Desktop preview](desktop.jpg) · [Mobile preview](mobile.jpg)
+[Live editor](editor.jpg) · [Desktop preview](desktop.jpg) · [Mobile preview](mobile.jpg)
 
-The previews use a fictional shop. No sample products are inserted. The two original campaign images are included in the theme. Replace them with images of your actual merchandise before advertising specific pieces.
+The previews use a fictional shop. No sample products are inserted. The four original campaign images are included in the theme. Replace them with images of your actual merchandise before advertising specific pieces.
 
 ## Opening a boutique
 
 1. In Settings → Storefront select Atelier. Keep the storefront disabled while preparing a new shop. Saving a theme on an enabled shop changes the live design.
-2. Set the campaign image, headline, button destination, menu, size guide and exchange terms in Atelier design. The homepage uses the announcement, logo and section switches from the shared storefront settings. Check those fields, the description, About text, contact details and SEO preview for wording left over from any prior shop design.
+2. Set the campaign image, headline, button destination, menu, size guide and exchange terms in Atelier design. Each theme keeps its own announcement, About page, description, tagline, colours, SEO and homepage switches. Preview both phone and desktop layouts before selecting Save & publish. The logo and contact information apply to both themes.
 3. Create visible categories and products with photos. Portrait images around 4:5 suit the catalog. Flag products as featured for The edit. New arrivals follow creation order.
 4. To sell options, save the product with zero base stock, then open Products → Edit → Sizes, colours & options. Save each combination separately, for example Sand / M and Sand / L. Enter a price and available quantity for each. Enable stock tracking to enforce limits. Existing base stock is never automatically divided between sizes. A single product without variants uses its own stock.
 5. Add bank details and enable prices and ordering. Use a test shop to check the buyer sign-in, transfer receipt and order workflow. Cancel an unpaid test reservation to release the stock.
