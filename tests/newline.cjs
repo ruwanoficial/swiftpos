@@ -245,7 +245,10 @@ async function test() {
   }
   const startTriggers=schema.indexOf("CREATE OR REPLACE FUNCTION update_customer_stats")
   await db.exec(schema.slice(startTriggers,schema.indexOf("EXECUTE FUNCTION update_customer_stats();",startTriggers)+"EXECUTE FUNCTION update_customer_stats();".length))
-  await db.exec("alter table shops add column if not exists storefront_custom_domain text");
+  const domains = read("migrations/phase13_pos_custom_domains.sql");
+  await db.exec(domains);
+  await db.exec(domains);
+  await db.query("select storefront_custom_domain, pos_custom_domain from shops");
   const pcMart = read("migrations/phase17_pc_mart.sql");
   await db.exec(pcMart);
   await db.exec(pcMart);

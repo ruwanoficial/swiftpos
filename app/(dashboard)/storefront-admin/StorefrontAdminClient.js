@@ -64,7 +64,7 @@ const PALETTE_PRESETS = [
 
 const fmtAmt = (n) => `Rs. ${Number(n ?? 0).toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-import { normalizeDomainInput, domainError } from "@/lib/utils/domains.mjs";
+import { normalizeDomainInput, domainError, domainPatch } from "@/lib/utils/domains.mjs";
 
 function CopyBtn({ text }) {
   const [copied, setCopied] = useState(false);
@@ -611,8 +611,7 @@ function SettingsTab({ shop, onUpdate }) {
       storefront_show_prices: show_prices,
       ...(shop.storefront_theme==="newline"?{theme_settings:{...shop.theme_settings,newline:bank}}:{}),
       storefront_allow_orders: allow_orders, storefront_delivery_fee:Number(fee), storefront_min_order:Number(minimum),
-      storefront_custom_domain: normalizeDomainInput(storefrontDomain) || null,
-      pos_custom_domain: normalizeDomainInput(posDomain) || null,
+      ...domainPatch(shop, storefrontDomain, posDomain),
     }).eq("id", shop.id).select("id").single();
     if(saveError){setSaving(false);alert("Storefront settings were not saved. "+saveError.message);return;}
     const normalizedDomains = {

@@ -94,6 +94,9 @@ async function findShopByDomain(admin, column, host, options = {}) {
   }
 
   const { data, error } = await query.maybeSingle();
+  // Pre-phase-13 shops can still serve a public storefront.
+  if (column === "pos_custom_domain" && error?.code === "42703" &&
+      error.message?.includes("pos_custom_domain")) return null;
   if (error) throw new Error("Unable to resolve shop domain: " + error.code);
 
   return data ?? null;

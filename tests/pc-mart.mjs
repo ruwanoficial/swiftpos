@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { normalizeDomainInput, domainError } from "../lib/utils/domains.mjs";
+import { normalizeDomainInput, domainError, domainPatch } from "../lib/utils/domains.mjs";
+assert.deepEqual(domainPatch({}, "", ""), {});
+assert.deepEqual(domainPatch({}, "example.lk", ""), {storefront_custom_domain:"example.lk"});
+assert.deepEqual(domainPatch({pos_custom_domain:"pos.example.lk"}, "", ""), {pos_custom_domain:null});
 import { printLogo, printWhenReady } from "../lib/utils/print-logo.mjs";
 import { editions } from "../components/storefront/newline/catalog.mjs";
 

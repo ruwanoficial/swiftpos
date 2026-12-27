@@ -36,7 +36,7 @@ const DEFAULT_POS_SETTINGS = {
   keep_search_focused: true,
 };
 
-import { normalizeDomainInput, domainError } from "@/lib/utils/domains.mjs";
+import { normalizeDomainInput, domainError, domainPatch } from "@/lib/utils/domains.mjs";
 
 const PALETTE_PRESETS = [
   { name: "Violet",  primary: "#7C3AED", accent: "#A855F7" },
@@ -560,7 +560,9 @@ function StorefrontTab({ shop,onSaved }) {
       storefront_custom_domain: normalizeDomainInput(form.storefront_custom_domain) || null,
       pos_custom_domain: normalizeDomainInput(form.pos_custom_domain) || null,
     };
-    const { error } = await supabase.from("shops").update(payload).eq("id", shop.id).select("id").single();
+    const { storefront_custom_domain, pos_custom_domain, ...settings } = payload;
+    const changes = { ...settings, ...domainPatch(shop, storefront_custom_domain, pos_custom_domain) };
+    const { error } = await supabase.from("shops").update(changes).eq("id", shop.id).select("id").single();
     setLoading(false);
     if(error){alert("Settings were not saved. "+error.message);return;}
     if (!error) {

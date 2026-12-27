@@ -1,7 +1,10 @@
 -- Phase 13: tenant POS custom domains
 -- Allows shops to use a private admin/POS URL such as pos.example.com.
 
+begin;
+set local search_path = public, pg_catalog;
 ALTER TABLE shops
+  ADD COLUMN IF NOT EXISTS storefront_custom_domain TEXT,
   ADD COLUMN IF NOT EXISTS pos_custom_domain TEXT;
 
 UPDATE shops
@@ -29,7 +32,7 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1
     FROM pg_constraint
-    WHERE conname = 'shops_custom_domains_different'
+    WHERE conname = 'shops_custom_domains_different' AND conrelid = 'public.shops'::regclass
   ) THEN
     ALTER TABLE shops
       ADD CONSTRAINT shops_custom_domains_different
@@ -40,3 +43,5 @@ BEGIN
       );
   END IF;
 END $$;
+notify pgrst, 'reload schema';
+commit;
