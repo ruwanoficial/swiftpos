@@ -88,32 +88,32 @@ const settings = {
     [
       "Choose a storefront",
       "Select a design to open the editor. Each theme keeps its own content. Your catalogue comes from Products.",
-      "=Website Theme",
+      ".sf-overview .sf-primary, .sf-navigation select",
     ],
     [
       "Personalise your theme",
       "Edit the banners, menu and promotions available for this design. Sample items are for display only.",
-      "#store-design button[aria-pressed=true]",
+      "[data-destination=design], .sf-navigation select",
     ],
     [
       "Set your selling options",
-      "Check whether the website is enabled. Review ordering, prices and payment details where your theme supports them.",
-      "=Online Storefront",
+      "Enable the website under Themes. Open Checkout or Catalogue to review prices, ordering options and payment details.",
+      "[data-destination=sales], .sf-navigation select",
     ],
     [
       "Help people find you",
       "Set your search title, description and browser icon for pages shared with customers.",
-      "=Search & sharing",
+      "[data-destination=search], .sf-navigation select",
     ],
     [
       "Complete the inner pages",
       "Set the About story, contact details, opening hours and map. Check the phone number customers will use.",
-      "=Pages & Sections",
+      "[data-destination=pages], .sf-navigation select",
     ],
     [
       "Preview and publish",
       "Check the desktop and mobile views in the editor. Save the design when ready. Saving an enabled storefront updates the public website.",
-      ".studio-publish, #store-design button[type=submit]",
+      ".studio-publish, #store-design button[type=submit], .sf-overview .sf-primary",
     ],
   ],
   billing: [

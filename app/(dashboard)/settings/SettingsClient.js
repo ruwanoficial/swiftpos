@@ -3,7 +3,7 @@ import ShopGuide from "@/components/dashboard/ShopGuide";
 import {logoStyle,logoWidth} from "@/lib/utils/print-logo.mjs";
 import { Store as UiStore, Receipt as UiReceipt, ChartColumn as UiChartColumn, Globe as UiGlobe, CreditCard as UiCreditCard, Package as UiPackage, ShoppingCart as UiShoppingCart, CircleCheck as UiCircleCheck, Settings as UiSettings, Info as UiInfo, AlarmClock as UiAlarmClock } from "lucide-react";
 
-import { Keyboard } from "lucide-react";
+import { Keyboard, ArrowLeft,ArrowUpRight,ExternalLink,Image as ImageIcon,LayoutGrid,Paintbrush,PanelsTopLeft,Search,Tags } from "lucide-react";
 import { CategoriesTab } from "../storefront-admin/StorefrontAdminClient";
 import {switchDesign,designId} from "@/components/storefront/newline/designs.mjs"
 import ThemePreview from "@/components/storefront/newline/ThemePreview"
@@ -13,7 +13,7 @@ import { Editor } from "@/components/storefront/newline/Editor";
 
 import Transfers from "@/components/billing/Transfers";
 import { PLAN_LIMITS, TRIAL_DAYS } from "@/lib/billing-plans.mjs";
-import { useState, useRef } from "react";
+import { useState, useRef,useEffect } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
@@ -30,6 +30,7 @@ const TABS = [
 import FreshEditor from "@/components/storefront/newline/FreshEditor";
 import SignalEditor from "@/components/storefront/newline/SignalEditor";
 import CareEditor from "@/components/storefront/newline/CareEditor";
+function themeArt(id){return "/themes/"+id+"/"+({atelier:"cover",freshmart:"market",carepoint:"counter"}[id]||"hero")+".webp"}
 const STOREFRONT_THEMES = [
   {id:"torque",name:"Torque",desc:"Automotive spare parts and accessories"},
   {id:"soma",name:"Soma",desc:"Wellness, cosmetics and Ayurveda"},
@@ -82,7 +83,7 @@ export default function SettingsClient({ categories, shop:initialShop, initialTa
       {/* Tabs */}
       <div className="flex flex-wrap gap-1 p-1 rounded-xl mb-6 w-fit bg-gray-100 dark:bg-white/5">
         {TABS.map((t) => (
-          <button key={t.id} data-guide-tab={t.id} aria-pressed={tab===t.id} onClick={() => setTab(t.id)}
+          <button key={t.id} data-guide-tab={t.id} aria-pressed={tab===t.id} onClick={() => {if(tab!==t.id&&document.querySelector("#store-design[data-dirty=true]")&&!confirm("Leave Storefront and discard unsaved changes?"))return;setTab(t.id)}}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
               tab === t.id
                 ? "bg-white dark:bg-white/10 text-gray-900 dark:text-white shadow-sm"
@@ -97,7 +98,7 @@ export default function SettingsClient({ categories, shop:initialShop, initialTa
       {tab === "pos" && <PosTab shop={shop} onSaved={pos_settings=>setShop(prev=>({...prev,pos_settings}))} />}
       {tab === "receipt" && <ReceiptTab shop={shop} onSaved={payload=>setShop(prev=>({...prev,...payload}))} />}
       {tab === "tax" && <TaxTab shop={shop} />}
-      {tab === "storefront" && <><StorefrontTab categories={categories} shop={shop} onSaved={payload=>setShop(prev=>({...prev,...payload}))} /><CategoriesTab shop={shop}/></>}
+      {tab === "storefront" && <><StorefrontTab categories={categories} shop={shop} onSaved={payload=>setShop(prev=>({...prev,...payload}))} /></>}
       {tab === "payhere" && <PayHereTab shop={shop} />}
       {tab === "billing" && <BillingTab subscription={subscription} shop={shop} />}
     </div>
@@ -606,10 +607,11 @@ function StorefrontTab({ categories, shop,onSaved }) {
 
   async function handleSave(e) {
     e.preventDefault();
+    if(loading)return;
     setLoading(true);
     const supabase = createClient();
     const problem=domainError(form.storefront_custom_domain,form.pos_custom_domain);
-    if(problem){setLoading(false);alert(problem);return;}
+    if(problem){navigate("domains");setLoading(false);alert(problem);return;}
     const payload = {
       ...form,
       storefront_custom_domain: normalizeDomainInput(form.storefront_custom_domain) || null,
@@ -622,7 +624,7 @@ function StorefrontTab({ categories, shop,onSaved }) {
     if(error){alert("Settings were not saved. "+error.message);return;}
     if (!error) {
       onSaved(payload);
-      setForm({...payload,storefront_custom_domain:payload.storefront_custom_domain||"",pos_custom_domain:payload.pos_custom_domain||""});
+      const snapshot={...payload,storefront_custom_domain:payload.storefront_custom_domain||"",pos_custom_domain:payload.pos_custom_domain||""};setBaseline(snapshot);setForm(current=>current===form?snapshot:current);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }
@@ -636,80 +638,91 @@ function StorefrontTab({ categories, shop,onSaved }) {
   const atelier=form.theme_settings.template==="atelier";
 
 
+
+  const selected=designId(form.theme_settings)
+  const theme=STOREFRONT_THEMES.find(t=>t.id===selected)
+  const [section,setSection]=useState("themes")
+  const [categoriesOpened,setCategoriesOpened]=useState(false)
+  const [baseline,setBaseline]=useState(form)
+  const dirty=JSON.stringify(form)!==JSON.stringify(baseline)
+  const [previewPage,setPreviewPage]=useState("home")
+  const formRef=useRef(null)
+  const sections=[
+    ["themes","Themes",LayoutGrid],
+    ["design","Theme content",Paintbrush],
+    ["brand","Branding",ImageIcon],
+    ["pages","Pages & contact",PanelsTopLeft],
+    ["sales",care||fresh?"Catalogue":"Checkout",UiShoppingCart],
+    ["search","SEO & sharing",Search],
+    ["domains","Domains",UiGlobe],
+    ...studio?[]:[["categories","Categories",Tags]]
+  ]
+  useEffect(()=>{
+    if(!dirty)return
+    function guard(e){e.preventDefault();e.returnValue=""}
+    window.addEventListener("beforeunload",guard)
+    return ()=>window.removeEventListener("beforeunload",guard)
+  },[dirty])
+  function navigate(id){
+    if(id==="categories")setCategoriesOpened(true)
+    setSection(id)
+    if(studio){
+      if(id==="pages")setPreviewPage(form.theme_settings.about.enabled?"about":"contact");
+      setViewing(false)
+      if(id==="design"||id==="brand"||id==="themes")setPreviewPage("home")
+      formRef.current?.scrollTo(0,0)
+    }
+  }
+  function customize(id){
+    setForm(f=>switchDesign(f,id));setStudio(true);setViewing(false);setSaved(false)
+    setPreviewPage("home");setSection("design");formRef.current?.scrollTo(0,0)
+  }
+  const commit=<button className="studio-publish sf-primary" type="submit" form="store-design" disabled={loading}>{loading?"Saving…":saved&&!dirty?"Saved":dirty&&form.storefront_enabled?"Save & publish":"Save changes"}</button>
+  const status=<span role="status" className="sf-status">{dirty?"Unsaved changes":saved?"Changes saved":"Up to date"}</span>
   return (
-    <div className={studio?"studio-shell"+(viewing?" studio-viewing":""):""}>
-    {studio&&<div className="studio-controls studio-head">
-      <button type="button" onClick={()=>{setStudio(false);setViewing(false)}}>← Settings</button>
-      <strong>{torque?"Torque":soma?"Soma":signal?"Signal":care?"CarePoint":fresh?"FreshMart":atelier?"Atelier":"PC Mart"} editor</strong>
+    <div className={studio?"sf-panel studio-shell"+(viewing?" studio-viewing":""):"sf-panel"}>
+    {studio?<div className="studio-controls studio-head">
+      <button type="button" onClick={()=>{setStudio(false);setViewing(false);setSection("themes")}}><ArrowLeft size={15}/> Settings</button>
+      <strong>{theme.name} editor</strong>{status}
       <button type="button" className="studio-toggle" onClick={()=>setViewing(!viewing)}>{viewing?"Edit":"Preview"}</button>
-      <ShopGuide studio/>
-      <button className="studio-publish" type="submit" form="store-design" disabled={loading}>{loading?"Saving…":saved?"Saved":form.storefront_enabled?"Save & publish":"Save design"}</button>
-    </div>}
-    <form id="store-design" onSubmit={handleSave} className="flex flex-col gap-5" onChange={()=>setSaved(false)}>
-      <SettingsCard title="Website Theme" description="Each theme keeps its own content. Choose a design to edit it. Inventory, contact and bank details stay connected.">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {STOREFRONT_THEMES.map((theme) => (
-            <button
-              key={theme.id}
-              type="button"
-              onClick={()=>{setForm(f=>switchDesign(f,theme.id));setSaved(false);setStudio(true);setViewing(false)}} aria-pressed={(torque?"torque":soma?"soma":signal?"signal":care?"carepoint":fresh?"freshmart":atelier?"atelier":form.storefront_theme)===theme.id}
-              className={`text-left rounded-xl border p-4 transition-all ${
-                (torque?"torque":soma?"soma":signal?"signal":care?"carepoint":fresh?"freshmart":atelier?"atelier":form.storefront_theme) === theme.id
-                  ? "border-violet-500 bg-violet-50 dark:bg-violet-500/10"
-                  : "border-gray-200 dark:border-white/10 hover:border-gray-300"
-              }`}
-            >
-              <img alt="" className="mb-3 aspect-[2/1] object-cover rounded-lg w-full" src={theme.id==="torque"?"/themes/torque/hero.webp":theme.id==="soma"?"/themes/soma/hero.webp":theme.id==="signal"?"/themes/signal/hero.webp":theme.id==="carepoint"?"/themes/carepoint/counter.webp":theme.id==="freshmart"?"/themes/freshmart/market.webp":theme.id==="atelier"?"/themes/atelier/cover.webp":"/themes/newline/hero.webp"}/>
-              <p className="font-semibold text-sm text-gray-900 dark:text-white">{theme.name}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{theme.desc}</p><span className="block text-violet-600 dark:text-violet-300 text-xs mt-3">{designId(shop.theme_settings)===theme.id?(shop.storefront_enabled?"Live · ":"Saved · "):""}Customize →</span>
-            </button>
-          ))}
+      <ShopGuide studio/>{commit}
+    </div>:<section className="sf-overview">
+      <img src={themeArt(selected)} alt=""/>
+      <div><span className="sf-eyebrow">{dirty?"Editing":"Current design"}</span>
+      <h2>{theme.name}</h2>
+      <p>{shop.storefront_enabled?"Website enabled":"Website disabled"} · {shop.name}</p>
+      <div className="sf-actions"><button type="button" className="sf-primary" onClick={()=>{if(section==="themes"||section==="categories")customize(selected);else{setViewing(false);setStudio(true);navigate(section);setPreviewPage(section==="pages"?"about":"home")}}}><Paintbrush size={16}/>Customize</button>
+      {shop.storefront_enabled&&<a href={"/store/"+shop.slug} target="_blank" rel="noreferrer">View live shop <ExternalLink size={14}/></a>}</div></div>
+    </section>}
+    <form ref={formRef} id="store-design" data-dirty={dirty} onSubmit={handleSave} onInvalidCapture={e=>{const key=e.target.closest("[data-section]")?.dataset.section;if(key){navigate(key);requestAnimationFrame(()=>e.target.focus())}}} className="flex flex-col gap-4" onChange={()=>setSaved(false)}>
+    <div className="sf-navigation">
+    {studio?<select aria-label="Editor section" value={section} onChange={e=>navigate(e.target.value)}>{sections.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select>:
+    <nav aria-label="Storefront sections">{sections.map(([id,label,Icon])=><button type="button" key={id} data-destination={id} aria-pressed={section===id} onClick={()=>navigate(id)}><Icon size={16}/>{label}</button>)}</nav>}
+    </div>
+    <div className="sf-section" data-section="themes" hidden={section!=="themes"}>
+      <div className="sf-visibility">
+        <div><h2>Enable storefront</h2><a href={"/store/"+shop.slug} target="_blank" rel="noreferrer">/store/{shop.slug} <ExternalLink size={13}/></a></div>
+        <Toggle label="Enable storefront" checked={form.storefront_enabled} onChange={v=>update("storefront_enabled",v)}/>
+      </div>
+      <section className="sf-library"><h2>Website Theme</h2><p>Choose a design to preview and edit it. Your live website changes only when you save.</p>
+        <div className="sf-grid">
+        {STOREFRONT_THEMES.map(t=><button key={t.id} type="button" aria-pressed={selected===t.id} onClick={()=>customize(t.id)}>
+        <img alt="" src={themeArt(t.id)}/>
+        <span className="sf-card-name">{t.name}<ArrowUpRight size={17}/></span>
+        <span className="sf-card-desc">{t.desc}</span>
+        {selected===t.id&&<span className="sf-badge"><UiCircleCheck size={13}/>Selected</span>}
+        </button>)}
         </div>
-      </SettingsCard>
+      </section>
+    </div>
+<div className="sf-section" data-section="design" hidden={section!=="design"}>
       {form.storefront_theme==="newline"&&<>
         {torque?<SettingsCard title="Torque design" description="Spare parts and vehicle search"><SignalEditor torque categories={categories} value={form.theme_settings.torque} change={(k,v)=>updateTheme("torque",k,v)} shopId={shop.id}/></SettingsCard>:soma?<SettingsCard title="Soma design" description="Beauty, botanical care and wellness"><SignalEditor soma categories={categories} value={form.theme_settings.soma} change={(k,v)=>updateTheme("soma",k,v)} shopId={shop.id}/></SettingsCard>:signal?<SettingsCard title="Signal design" description="Mobile shop and comparison tools"><SignalEditor categories={categories} value={form.theme_settings.signal} change={(k,v)=>updateTheme("signal",k,v)} shopId={shop.id}/></SettingsCard>:care?<SettingsCard title="CarePoint design" description="In-store catalogue and pharmacy enquiries"><CareEditor categories={categories} value={form.theme_settings.carepoint} change={(k,v)=>updateTheme("carepoint",k,v)} shopId={shop.id}/></SettingsCard>:fresh?<SettingsCard title="FreshMart design" description="In-store shopping and optional collection. No shipping."><FreshEditor categories={categories} value={form.theme_settings.freshmart} change={(k,v)=>updateTheme("freshmart",k,v)} shopId={shop.id}/></SettingsCard>:atelier?<SettingsCard title="Atelier design" description="Upload campaign images up to 2 MB each. Save changes once uploads finish."><AtelierEditor shopId={shop.id} categories={categories} value={form.theme_settings.atelier} change={(k,v)=>updateTheme("atelier",k,v)}/></SettingsCard>:<Editor categories={categories} value={form.theme_settings.newline} change={(k,v)=>updateTheme("newline",k,v)}/>}
       </>}
-      {/* Enable toggle */}
-      <SettingsCard title="Online Storefront" description="Let customers browse and order from your public shop page.">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-semibold text-gray-900 dark:text-white">Enable storefront</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              Your public URL: <a href={"/store/"+shop.slug} target="_blank" rel="noreferrer" className="font-mono underline">/store/{shop.slug}</a>
-            </p>
-          </div>
-          <Toggle checked={form.storefront_enabled} onChange={(v) => update("storefront_enabled", v)} />
-        </div>
-      </SettingsCard>
-
-
-
-      {form.storefront_theme==="newline" && <>
-        {(care||fresh)?<SettingsCard title="Catalogue"><label><input type="checkbox" checked={form.storefront_show_prices} onChange={e=>update("storefront_show_prices",e.target.checked)}/> Show prices {fresh&&"(required for pickup)"}</label></SettingsCard>:<SettingsCard title={torque?"Torque checkout":soma?"Soma checkout":signal?"Signal checkout":atelier?"Atelier checkout":"PC Mart checkout"} description="Customers sign in and transfer the product total before packing. They pay the courier on arrival. Enter the shop account below to accept orders.">
-        {["storefront_show_prices","storefront_allow_orders"].map(k=><label key={k} className="flex justify-between py-2">{k==="storefront_show_prices"?"Show prices":"Accept orders"}<input type="checkbox" checked={form[k]} onChange={e=>update(k,e.target.checked)}/></label>)}
-        <div className="grid gap-4 sm:grid-cols-2">{Object.entries({bankName:"Bank",branch:"Branch",accountName:"Account holder",accountNumber:"Account number"}).map(([k,label])=><Field key={k} label={label} value={form.theme_settings.newline[k]||""} onChange={v=>updateTheme("newline",k,v)}/>)}</div>
-        <Field label="Minimum order" type="number" value={form.storefront_min_order} onChange={v=>update("storefront_min_order",Math.max(0,Number(v)))}/>
-        </SettingsCard>}
-
-      </>}
-      <SettingsCard title="Search & sharing" description="Customize the browser tab, search results and link previews for this shop. Save changes to publish.">
-        <div className="grid gap-5">
-          <LogoUpload favicon shopId={shop.id} logoUrl={form.theme_settings.seo?.favicon} onChange={v=>updateTheme("seo","favicon",v)}/>
-          <Field label="Homepage title" value={form.seo_title} onChange={v=>update("seo_title",v)} placeholder={shop.name}/>
-          <label className="grid gap-2 font-medium text-sm">SEO description
-            <textarea rows={3} value={form.seo_description} placeholder="Describe what you sell, where you are and what makes your shop different." onChange={e=>update("seo_description",e.target.value)} className="rounded-xl border border-gray-200 dark:border-white/15 bg-transparent p-3"/>
-            <span className="text-xs text-slate-500">{form.seo_description.length} characters · Aim for a clear sentence or two.</span>
-          </label>
-          <div className="rounded-xl border border-gray-200 dark:border-white/10 p-4 break-words">
-            <p className="text-xs text-slate-500">Search preview · Search engines may choose different text</p>
-            <div className="flex items-center gap-2 text-sm mt-3">{(form.theme_settings.seo?.favicon||form.logo_url)&&<img alt="" className="size-6 object-contain" src={form.theme_settings.seo?.favicon||form.logo_url}/>}{normalizeDomainInput(form.storefront_custom_domain)||"ceylonra.eu.cc/store/"+shop.slug}</div>
-            <p className="text-lg text-blue-700 dark:text-blue-300 mt-2">{form.seo_title.trim()||shop.name}</p>
-            <p className="text-sm">{form.seo_description.trim()||form.storefront_tagline||form.description||"Shop at "+shop.name}</p>
-          </div>
-        </div>
-      </SettingsCard>
+</div>
+<div className="sf-section" data-section="brand" hidden={section!=="brand"}>
       {/* Content */}
-      <SettingsCard title="Content" description="What customers see on your storefront.">
+      <SettingsCard title="Brand identity" description="Your logo, tagline and announcement.">
         <div className="flex flex-col gap-4">
           <p className="text-xs">Save after uploading. This logo appears on your website, invoices and receipts when Show Logo is enabled for receipts.</p>
           <LogoUpload shopId={shop.id} logoUrl={form.logo_url} onChange={(url) => update("logo_url", url)} />
@@ -728,6 +741,60 @@ function StorefrontTab({ categories, shop,onSaved }) {
         </div>
       </SettingsCard>
 
+      {!torque&&!soma&&!signal&&!care&&!fresh&&!atelier&&<SettingsCard title="Theme & Colors" description="Pick a palette or set your own brand colors.">
+        <div className="flex flex-col gap-5">
+          {/* Presets */}
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Preset Palettes</p>
+            <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+              {PALETTE_PRESETS.map((preset) => {
+                const isActive = form.storefront_primary_color === preset.primary;
+                return (
+                  <button key={preset.name} type="button" onClick={() => applyPreset(preset)}
+                    title={preset.name}
+                    className="flex flex-col items-center gap-1.5 group">
+                    <div className={`w-full aspect-square rounded-xl transition-all ${isActive ? "ring-2 ring-offset-2 ring-gray-900 dark:ring-white scale-105" : "hover:scale-105"}`}
+                      style={{ background: `linear-gradient(135deg, ${preset.primary}, ${preset.accent})` }} />
+                    <span className={`text-[10px] font-medium ${isActive ? "text-gray-900 dark:text-white" : "text-gray-400"}`}>
+                      {preset.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Custom pickers */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Primary Color</label>
+              <div className="flex items-center gap-2">
+                <input type="color" value={form.storefront_primary_color}
+                  onChange={(e) => update("storefront_primary_color", e.target.value)}
+                  className="w-10 h-10 rounded-lg border border-gray-200 dark:border-white/10 cursor-pointer p-0.5 bg-white dark:bg-white/5" />
+                <input type="text" value={form.storefront_primary_color}
+                  onChange={(e) => update("storefront_primary_color", e.target.value)}
+                  className="flex-1 h-10 px-3 rounded-lg text-sm font-mono border bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Accent Color</label>
+              <div className="flex items-center gap-2">
+                <input type="color" value={form.storefront_accent_color}
+                  onChange={(e) => update("storefront_accent_color", e.target.value)}
+                  className="w-10 h-10 rounded-lg border border-gray-200 dark:border-white/10 cursor-pointer p-0.5 bg-white dark:bg-white/5" />
+                <input type="text" value={form.storefront_accent_color}
+                  onChange={(e) => update("storefront_accent_color", e.target.value)}
+                  className="flex-1 h-10 px-3 rounded-lg text-sm font-mono border bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </SettingsCard>}
+
+</div>
+<div className="sf-section" data-section="pages" hidden={section!=="pages"}>
       <SettingsCard title="Pages & Sections" description="Edit reusable content for homepage, About, and Contact pages.">
         <div className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -801,58 +868,36 @@ function StorefrontTab({ categories, shop,onSaved }) {
       </SettingsCard>
 
       {/* Theme */}
-      {!torque&&!soma&&!signal&&!care&&!fresh&&!atelier&&<SettingsCard title="Theme & Colors" description="Pick a palette or set your own brand colors.">
-        <div className="flex flex-col gap-5">
-          {/* Presets */}
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Preset Palettes</p>
-            <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-              {PALETTE_PRESETS.map((preset) => {
-                const isActive = form.storefront_primary_color === preset.primary;
-                return (
-                  <button key={preset.name} type="button" onClick={() => applyPreset(preset)}
-                    title={preset.name}
-                    className="flex flex-col items-center gap-1.5 group">
-                    <div className={`w-full aspect-square rounded-xl transition-all ${isActive ? "ring-2 ring-offset-2 ring-gray-900 dark:ring-white scale-105" : "hover:scale-105"}`}
-                      style={{ background: `linear-gradient(135deg, ${preset.primary}, ${preset.accent})` }} />
-                    <span className={`text-[10px] font-medium ${isActive ? "text-gray-900 dark:text-white" : "text-gray-400"}`}>
-                      {preset.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+</div>
+<div className="sf-section" data-section="sales" hidden={section!=="sales"}>
+      {form.storefront_theme==="newline" && <>
+        {(care||fresh)?<SettingsCard title="Catalogue"><label><input type="checkbox" checked={form.storefront_show_prices} onChange={e=>update("storefront_show_prices",e.target.checked)}/> Show prices {fresh&&"(required for pickup)"}</label></SettingsCard>:<SettingsCard title={torque?"Torque checkout":soma?"Soma checkout":signal?"Signal checkout":atelier?"Atelier checkout":"PC Mart checkout"} description="Customers sign in and transfer the product total before packing. They pay the courier on arrival. Enter the shop account below to accept orders.">
+        {["storefront_show_prices","storefront_allow_orders"].map(k=><label key={k} className="flex justify-between py-2">{k==="storefront_show_prices"?"Show prices":"Accept orders"}<input type="checkbox" checked={form[k]} onChange={e=>update(k,e.target.checked)}/></label>)}
+        <div className="grid gap-4 sm:grid-cols-2">{Object.entries({bankName:"Bank",branch:"Branch",accountName:"Account holder",accountNumber:"Account number"}).map(([k,label])=><Field key={k} label={label} value={form.theme_settings.newline[k]||""} onChange={v=>updateTheme("newline",k,v)}/>)}</div>
+        <Field label="Minimum order" type="number" value={form.storefront_min_order} onChange={v=>update("storefront_min_order",Math.max(0,Number(v)))}/>
+        </SettingsCard>}
 
-          {/* Custom pickers */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Primary Color</label>
-              <div className="flex items-center gap-2">
-                <input type="color" value={form.storefront_primary_color}
-                  onChange={(e) => update("storefront_primary_color", e.target.value)}
-                  className="w-10 h-10 rounded-lg border border-gray-200 dark:border-white/10 cursor-pointer p-0.5 bg-white dark:bg-white/5" />
-                <input type="text" value={form.storefront_primary_color}
-                  onChange={(e) => update("storefront_primary_color", e.target.value)}
-                  className="flex-1 h-10 px-3 rounded-lg text-sm font-mono border bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Accent Color</label>
-              <div className="flex items-center gap-2">
-                <input type="color" value={form.storefront_accent_color}
-                  onChange={(e) => update("storefront_accent_color", e.target.value)}
-                  className="w-10 h-10 rounded-lg border border-gray-200 dark:border-white/10 cursor-pointer p-0.5 bg-white dark:bg-white/5" />
-                <input type="text" value={form.storefront_accent_color}
-                  onChange={(e) => update("storefront_accent_color", e.target.value)}
-                  className="flex-1 h-10 px-3 rounded-lg text-sm font-mono border bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
-              </div>
-            </div>
+      </>}
+</div>
+<div className="sf-section" data-section="search" hidden={section!=="search"}>
+      <SettingsCard title="Search & sharing" description="Customize the browser tab, search results and link previews for this shop. Save changes to publish.">
+        <div className="grid gap-5">
+          <LogoUpload favicon shopId={shop.id} logoUrl={form.theme_settings.seo?.favicon} onChange={v=>updateTheme("seo","favicon",v)}/>
+          <Field label="Homepage title" value={form.seo_title} onChange={v=>update("seo_title",v)} placeholder={shop.name}/>
+          <label className="grid gap-2 font-medium text-sm">SEO description
+            <textarea rows={3} value={form.seo_description} placeholder="Describe what you sell, where you are and what makes your shop different." onChange={e=>update("seo_description",e.target.value)} className="rounded-xl border border-gray-200 dark:border-white/15 bg-transparent p-3"/>
+            <span className="text-xs text-slate-500">{form.seo_description.length} characters · Aim for a clear sentence or two.</span>
+          </label>
+          <div className="rounded-xl border border-gray-200 dark:border-white/10 p-4 break-words">
+            <p className="text-xs text-slate-500">Search preview · Search engines may choose different text</p>
+            <div className="flex items-center gap-2 text-sm mt-3">{(form.theme_settings.seo?.favicon||form.logo_url)&&<img alt="" className="size-6 object-contain" src={form.theme_settings.seo?.favicon||form.logo_url}/>}{normalizeDomainInput(form.storefront_custom_domain)||"ceylonra.eu.cc/store/"+shop.slug}</div>
+            <p className="text-lg text-blue-700 dark:text-blue-300 mt-2">{form.seo_title.trim()||shop.name}</p>
+            <p className="text-sm">{form.seo_description.trim()||form.storefront_tagline||form.description||"Shop at "+shop.name}</p>
           </div>
-
         </div>
-      </SettingsCard>}
-
+      </SettingsCard>
+</div>
+<div className="sf-section" data-section="domains" hidden={section!=="domains"}>
       {/* Custom domain */}
       <SettingsCard title="Custom Domains" description="Point your customer website and private POS/admin URL to this shop.">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -880,13 +925,16 @@ function StorefrontTab({ categories, shop,onSaved }) {
         </div>
       </SettingsCard>
 
-      {!studio&&<SaveBar loading={loading} saved={saved} />}
+</div>
+    {!studio&&section!=="categories"&&(dirty||saved||loading)&&<div className="sf-save">{status}
+    {dirty&&<button type="button" disabled={loading} onClick={()=>{if(confirm("Discard all unsaved storefront changes?")){setForm(baseline);setSaved(false)}}}>Discard</button>}
+    {commit}</div>}
     </form>
-    {studio&&<ThemePreview shop={shop} form={form}/>}
+    {studio&&<ThemePreview page={previewPage} setPage={setPreviewPage} shop={shop} form={form}/>}
+    {categoriesOpened&&<div hidden={studio||section!=="categories"}><p className="mb-3 text-sm">Save each category separately. Category changes apply to all themes.</p><CategoriesTab shop={shop}/></div>}
     </div>
   );
 }
-
 /* ──────────────────────────────────────────────────────── BILLING TAB ─── */
 
 const PLANS = [
@@ -1226,9 +1274,9 @@ function Field({ label, type = "text", value, onChange, placeholder, required, p
   );
 }
 
-function Toggle({ checked, onChange }) {
+function Toggle({ checked, onChange,label }) {
   return (
-    <button type="button" onClick={() => onChange(!checked)}
+    <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}
       className={`relative w-12 h-6 rounded-full transition-colors ${checked ? "bg-violet-600" : "bg-gray-300 dark:bg-gray-600"}`}>
       <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${checked ? "translate-x-6" : "translate-x-0"}`} />
     </button>

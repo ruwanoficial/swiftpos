@@ -1,7 +1,7 @@
 "use client";
-import {torqueSamples} from "./torque.mjs";
-import {somaSamples} from "./soma.mjs";
-import {signalSamples} from "./signal.mjs";
+import { torqueSamples } from "./torque.mjs";
+import { somaSamples } from "./soma.mjs";
+import { signalSamples } from "./signal.mjs";
 import { carePreview } from "./carepoint.mjs";
 import { atelierSamples } from "./atelierSamples.mjs";
 import { useState, useEffect, useRef } from "react";
@@ -10,8 +10,10 @@ import { Monitor, Smartphone, RefreshCw } from "lucide-react";
 import { displaySettings } from "./designs.mjs";
 import { loadPreview } from "./previewAction";
 import Store from "./Store";
-export default function ThemePreview({ form, shop }) {
-  const [mobile, setMobile] = useState(false),
+export default function ThemePreview({ form, shop, page = "home", setPage }) {
+  const [mobile, setMobile] = useState(
+      () => typeof window !== "undefined" && window.innerWidth <= 600,
+    ),
     [data, setData] = useState(),
     [doc, setDoc] = useState(),
     [size, setSize] = useState(0),
@@ -76,6 +78,26 @@ export default function ThemePreview({ form, shop }) {
   const width = mobile ? 390 : 1280,
     scale = Math.min(1, size / width);
   const ts = displaySettings(form.theme_settings);
+  const options = Object.entries({
+    home: "Homepage",
+    products: "Products",
+    about: "About",
+    contact: "Contact",
+    faq: "FAQs",
+    delivery: "Delivery",
+    returns: "Returns",
+    privacy: "Privacy",
+    terms: "Terms",
+  }).filter(
+    ([key]) =>
+      ts[key]?.enabled !== false &&
+      ts.newline?.[key] !== false &&
+      !(key === "delivery" && ["carepoint", "freshmart"].includes(ts.template)),
+  );
+  const current = options.some(([k]) => k === page) ? page : "home";
+  useEffect(() => {
+    doc?.defaultView?.scrollTo(0, 0);
+  }, [current, doc]);
   const preview = {
     id: shop.id,
     slug: shop.slug,
@@ -86,7 +108,9 @@ export default function ThemePreview({ form, shop }) {
     announcement: form.storefront_announcement,
     phone: ts.contact.phone || shop.phone,
     email: ts.contact.email || shop.email,
-    address: ts.contact.address,
+    address:
+      ts.contact.address ||
+      [shop.address_line1, shop.city].filter(Boolean).join(", "),
     whatsapp: form.whatsapp,
     currency: shop.currency || "LKR",
     color: form.storefront_primary_color,
@@ -107,6 +131,19 @@ export default function ThemePreview({ form, shop }) {
     <div className="studio-preview">
       <div className="studio-controls">
         <strong>Live preview</strong>
+        {setPage && (
+          <select
+            aria-label="Preview page"
+            value={current}
+            onChange={(e) => setPage(e.target.value)}
+          >
+            {options.map(([k, v]) => (
+              <option value={k} key={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+        )}
         <button
           type="button"
           aria-label="Desktop preview"
@@ -154,23 +191,35 @@ export default function ThemePreview({ form, shop }) {
           data &&
           createPortal(
             <Store
-              key={ts.template || "newline"}
+              key={(ts.template || "newline") + current}
               preview
               shop={preview}
-              page="home"
-              {...(ts.template==="torque"&&ts.torque?.samples!==false&&data.empty?torqueSamples(preview,true):ts.template==="soma"&&ts.soma?.samples!==false&&data.empty?somaSamples(preview,true):ts.template==="signal"&&ts.signal?.samples!==false&&data.empty?signalSamples(preview,true):ts.template === "carepoint"
-                ? carePreview(preview, data)
-                : ts.template === "atelier" &&
-                    ts.atelier?.samples !== false &&
+              page={current}
+              {...(ts.template === "torque" &&
+              ts.torque?.samples !== false &&
+              data.empty
+                ? torqueSamples(preview, true)
+                : ts.template === "soma" &&
+                    ts.soma?.samples !== false &&
                     data.empty
-                  ? atelierSamples(preview, true)
-                  : data)}
+                  ? somaSamples(preview, true)
+                  : ts.template === "signal" &&
+                      ts.signal?.samples !== false &&
+                      data.empty
+                    ? signalSamples(preview, true)
+                    : ts.template === "carepoint"
+                      ? carePreview(preview, data)
+                      : ts.template === "atelier" &&
+                          ts.atelier?.samples !== false &&
+                          data.empty
+                        ? atelierSamples(preview, true)
+                        : data)}
             />,
             doc.body,
           )}
       </div>
       <p className="text-xs text-center py-2">
-        Scroll to inspect the homepage. Links and purchases are disabled.
+        Scroll to inspect this page. Links and purchases are disabled.
       </p>
     </div>
   );
