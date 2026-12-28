@@ -93,7 +93,7 @@
     .cp-brands,
     .cp-qty,
     .cp-social,
-    nav,
+    nav:is(.cp-wrap,.cp-dock),
     .cp-list article
   ) {
   display: flex;
@@ -107,7 +107,7 @@
     .cp-logo,
     .cp-add,
     .cp-top > a,
-    nav a,
+    nav:is(.cp-wrap,.cp-dock) a,
     .cp-call,
     .cp-hero small,
     .cp-hero aside,
@@ -186,7 +186,7 @@
   margin-left: auto;
   color: var(--cp);
 }
-.cp nav a:hover,
+.cp nav:where(.cp-wrap,.cp-dock) a:hover,
 .cp [aria-current="page"],
 .cp-card h3 a:hover {
   text-decoration: underline;

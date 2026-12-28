@@ -399,6 +399,7 @@
   .tq-finder form > * {
     grid-column: 1/-1;
   }
+  .tq-finder form:has(label:nth-of-type(4)) label,
   .tq-finder form label:not(:first-of-type) {
     grid-column: auto;
     min-width: 0;
@@ -424,4 +425,9 @@
   .torque .at-shot small {
     padding: 5px;
   }
+}
+
+.tq-finder select {
+  min-width: 0;
+  text-overflow: ellipsis;
 }

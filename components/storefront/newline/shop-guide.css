@@ -6,7 +6,8 @@
   --gr: 18px;
   --gl: color-mix(in srgb, var(--gi) 16%, transparent);
   width: min(100%, 1240px);
-  margin: 0 auto 70px;
+  margin: 0 auto;
+  padding-bottom: clamp(40px, 5vw, 70px);
   color: var(--gi);
   font-size: 16px;
   line-height: 1.55;

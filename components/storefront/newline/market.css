@@ -81,7 +81,7 @@
 }
 .fm-top,
 .fm header > div,
-.fm nav,
+.fm nav:where(.fm-wrap),
 .fm-row,
 .fm-perks,
 .fm-step,
@@ -148,19 +148,19 @@
   background: var(--sun);
   color: var(--pine);
 }
-.fm nav {
+.fm nav:where(.fm-wrap) {
   justify-content: flex-start;
   gap: 40px;
   padding: 8px 0;
 }
-.fm nav a {
+.fm nav:where(.fm-wrap) a {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 44px;
 }
-.fm nav a:hover,
+.fm nav:where(.fm-wrap) a:hover,
 .fm-row a:hover {
   text-decoration: underline;
 }
@@ -518,7 +518,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
-  .fm nav {
+  .fm nav:where(.fm-wrap) {
     gap: 18px;
   }
 }
@@ -536,7 +536,7 @@
     max-width: 55%;
     font-size: 20px;
   }
-  .fm nav {
+  .fm nav:where(.fm-wrap) {
     position: fixed;
     bottom: 0;
     left: 0;
@@ -549,7 +549,7 @@
     font-size: 12px;
     padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
   }
-  .fm nav a {
+  .fm nav:where(.fm-wrap) a {
     flex: 1;
     flex-direction: column;
     gap: 5px;

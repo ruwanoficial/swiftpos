@@ -17,7 +17,7 @@ import {
 import Atelier from "./Atelier";
 import { SignalHeader } from "./Signal";
 import { pages } from "./signal.mjs";
-import { art, defaults, applications, matchesPart } from "./torque.mjs";
+import { art, defaults, vehicleRows, matchesPart } from "./torque.mjs";
 import "./torque.css";
 function Header(props) {
   return (
@@ -89,7 +89,21 @@ function info(page, parts) {
 }
 const unique = (list) => [...new Set(list)].sort();
 function Finder({ products, grid, url, a }) {
-  const rows = useMemo(() => products.flatMap(applications), [products]);
+  const all = useMemo(
+    () => vehicleRows(products, a),
+    [products, a.vehicleTypes, a.legacyType],
+  );
+  const types = unique(all.map((r) => r.type));
+  return (
+    <VehicleForm
+      key={JSON.stringify(types)}
+      {...{ types, all, grid, url, a }}
+    />
+  );
+}
+function VehicleForm({ types, all, grid, url, a }) {
+  const [type, setType] = useState(types.length === 1 ? types[0] : "");
+  const rows = all.filter((r) => r.type === type);
   const [make, setMake] = useState(""),
     [model, setModel] = useState(""),
     [year, setYear] = useState(""),
@@ -126,7 +140,7 @@ function Finder({ products, grid, url, a }) {
   );
   return (
     <section className="tq-finder">
-      {rows.length ? (
+      {all.length ? (
         <>
           <form
             onSubmit={(e) => {
@@ -138,6 +152,13 @@ function Finder({ products, grid, url, a }) {
               <CarFront />
               {a.finderTitle || defaults.finderTitle}
             </h2>
+            {types.length > 1 &&
+              field("Vehicle type", type, types, (v) => {
+                setType(v);
+                setMake("");
+                setModel("");
+                setYear("");
+              })}
             {field("Make", make, unique(rows.map((r) => r.make)), (v) => {
               setMake(v);
               setModel("");
@@ -155,12 +176,13 @@ function Finder({ products, grid, url, a }) {
           {show && (
             <div aria-live="polite">
               <h3>
-                {make} {model} · {year} · {results.length} listed
+                {type} · {make} {model} · {year} · {results.length} listed
               </h3>
               <p>{a.note || defaults.note}</p>
               {grid(results)}
               <button
                 onClick={() => {
+                  setType(types.length === 1 ? types[0] : "");
                   setMake("");
                   setModel("");
                   setYear("");

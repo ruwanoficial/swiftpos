@@ -1,10 +1,123 @@
 "use client";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { defaults as torqueDefaults } from "./torque.mjs";
+import {
+  vehicleTypes,
+  typeKey,
+  defaults as torqueDefaults,
+} from "./torque.mjs";
 import { defaults as somaDefaults } from "./soma.mjs";
 import { defaults as signalDefaults, pages } from "./signal.mjs";
 
+function VehicleSettings({ f, set, style }) {
+  const [value, change] = useState("");
+  const types = f.vehicleTypes ?? vehicleTypes;
+  const name = value.trim(),
+    key = typeKey(name);
+  const invalid =
+    !key ||
+    /[|\r\n]/.test(name) ||
+    ["off", "unclassified"].includes(key) ||
+    types.some((t) => typeKey(t.name) === key);
+  const enabled = types.filter((t) => t.enabled);
+  return (
+    <details open>
+      <summary>Vehicle categories</summary>
+      <p className="my-2">
+        Only enabled categories with matching parts appear. A single category is
+        selected automatically.
+      </p>
+      <div className="grid grid-cols-2 gap-2">
+        {types.map((t, i) => (
+          <div key={t.name} className="flex items-center gap-1">
+            <label className="break-all">
+              <input
+                type="checkbox"
+                checked={t.enabled}
+                onChange={(e) =>
+                  set(
+                    "vehicleTypes",
+                    types.map((x, j) =>
+                      i === j ? { ...x, enabled: e.target.checked } : x,
+                    ),
+                  )
+                }
+              />{" "}
+              {t.name}
+            </label>
+            {t.custom && (
+              <button
+                type="button"
+                className="text-xs underline"
+                aria-label={"Remove " + t.name}
+                onClick={() =>
+                  set(
+                    "vehicleTypes",
+                    types.filter((x) => x !== t),
+                  )
+                }
+              >
+                Remove
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+      <label className="block mt-4">
+        New vehicle category
+        <input
+          className={style}
+          placeholder="e.g. Forklift"
+          maxLength={40}
+          value={value}
+          onChange={(e) => change(e.target.value)}
+        />
+      </label>
+      <button
+        className="rounded-lg bg-slate-800 text-white px-3 py-2 disabled:opacity-40"
+        type="button"
+        disabled={invalid}
+        onClick={() => {
+          set("vehicleTypes", [
+            ...types,
+            { name, custom: true, enabled: true },
+          ]);
+          change("");
+        }}
+      >
+        Add category
+      </button>
+      {name && invalid && <p>Enter a unique name without a vertical bar.</p>}
+      <label className="block mt-3">
+        Older entries without a category
+        <select
+          className={style}
+          value={f.legacyType || ""}
+          onChange={(e) => set("legacyType", e.target.value)}
+        >
+          <option value="">Show as Unclassified</option>
+          <option value="off">Hide from finder</option>
+          {types.map((t) => (
+            <option key={t.name} value={t.name}>
+              {t.name}
+              {t.enabled ? "" : " (disabled)"}
+            </option>
+          ))}
+          {f.legacyType &&
+            f.legacyType !== "off" &&
+            !types.some((t) => t.name === f.legacyType) && (
+              <option value={f.legacyType}>Removed category (hidden)</option>
+            )}
+        </select>
+      </label>
+      {!enabled.length && <p>The finder will use part-number search only.</p>}
+      <p>
+        These settings only filter the vehicle finder. Products stay visible in
+        the catalogue.
+      </p>
+    </details>
+  );
+}
 export default function SignalEditor({
   torque = false,
   soma = false,
@@ -126,7 +239,8 @@ export default function SignalEditor({
             Use the SKU as the part number. Add one line per vehicle in the
             product description using this format
           </p>
-          <code>Fits: Toyota | Corolla | 2014-2018</code>
+          <code>Fits: Car | Toyota | Corolla | 2014-2018</code>
+          <VehicleSettings {...{ f, set, style }} />
           <p>
             Use a single year or an inclusive range. Only list verified
             applications. Add engine and trim restrictions in the description.
