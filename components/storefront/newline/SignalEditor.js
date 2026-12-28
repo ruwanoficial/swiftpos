@@ -1,14 +1,17 @@
 "use client";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { defaults, pages } from "./signal.mjs";
+import { defaults as somaDefaults } from "./soma.mjs";
+import { defaults as signalDefaults, pages } from "./signal.mjs";
 
 export default function SignalEditor({
+  soma = false,
   value: f = {},
   categories,
   change: set,
   shopId,
 }) {
+  const defaults = soma ? somaDefaults : signalDefaults;
   const [status, warn] = useState("");
   const style =
     "block w-full my-2 rounded-lg border bg-transparent p-2 dark:bg-slate-900";
@@ -32,7 +35,7 @@ export default function SignalEditor({
             const bucket = createClient().storage.from("shop-logos"),
               key =
                 shopId +
-                "/signal-" +
+                (soma ? "/soma-" : "/signal-") +
                 crypto.randomUUID() +
                 "." +
                 file.type.split("/")[1];
@@ -111,12 +114,24 @@ export default function SignalEditor({
         "Show sample products until the first inventory item is added",
         true,
       )}
-      {flag("compare", "Enable comparison", true)}
-      <p>
-        For comparison rows, add one specification per line in product
-        descriptions, for example Display: 6.5 inches. Add colours and storage
-        as variants.
-      </p>
+      {soma ? (
+        <>
+          <p>
+            Add shades, scents and pack sizes as product variants. Use product
+            descriptions for ingredients and label details.
+          </p>
+          {field("note", "Product information note", 3)}
+        </>
+      ) : (
+        <>
+          {flag("compare", "Enable comparison", true)}
+          <p>
+            For comparison rows, add one specification per line in product
+            descriptions, for example Display: 6.5 inches. Add colours and
+            storage as variants.
+          </p>
+        </>
+      )}
       {flag("slider", "Second slide and automatic rotation", true)}
       {["", "2"].map((k) => (
         <details key={k} open={!k}>
@@ -145,15 +160,33 @@ export default function SignalEditor({
       <details>
         <summary>Product sections and promotions</summary>
         {field("featured", "Featured heading")}
-        {flag("budget", "Show budget finder for priced inventory", true)}
-        {field("budgetHeading", "Budget finder heading")}
+        {soma ? (
+          <>
+            {flag("ritual", "Show routine finder", true)}
+            {field("routine", "Routine heading")}
+            {field(
+              "rituals",
+              "One routine per line (Title | Category, Category). Use at least two matching routines or the finder will show collections.",
+              5,
+            )}
+            {field("collections", "Categories heading")}
+          </>
+        ) : (
+          <>
+            {flag("budget", "Show budget finder for priced inventory", true)}
+            {field("budgetHeading", "Budget finder heading")}
+          </>
+        )}
         {field("latest", "New arrivals heading")}
         {flag("promos", "Show spotlights", true)}
         {["", "2"].map((k) => (
           <div key={k}>
             {field("promo" + k, "Spotlight " + (k || 1))}
             {destination("link" + k)}
-            {upload("banner" + k, "Product photo on white")}
+            {upload(
+              "banner" + k,
+              soma ? "Spotlight photo" : "Product photo on white",
+            )}
           </div>
         ))}
       </details>

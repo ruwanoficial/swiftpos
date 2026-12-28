@@ -44,7 +44,7 @@ function photo(src, alt) {
   );
 }
 export default function Atelier({
-  signal,SocialIcon,shop,
+  theme,SocialIcon,shop,
   url,
   products,
   brands = [],
@@ -83,14 +83,14 @@ export default function Atelier({
   more,
   digits,
 }) {
-  const labels=signal?.pages||fashionLabels, a = (signal?shop.ts.signal:shop.ts.atelier) || {},
+  const labels=theme?.pages||fashionLabels, a = (theme?shop.ts[theme.id]:shop.ts.atelier) || {},
     sections = shop.ts.sections || {};
   const drawer = useRef(),
     finder = useRef();
   const [fit, setFit] = useState(""),
     [inStock, stock] = useState(false),
     [featured, feature] = useState(false);
-  const story = signal?(a.image||"/themes/signal/hero.webp"):a.story || "/themes/atelier/story.webp";
+  const story = theme?(a.image||"/themes/"+theme.id+"/hero.webp"):a.story || "/themes/atelier/story.webp";
   const route = (k) => resolveTarget(k, categories);
   const allowed = (k) =>
     shop.ts[k]?.enabled !== false && (k !== "deals" || shop.prices);
@@ -115,7 +115,7 @@ export default function Atelier({
   const items = (p) => (p.variants.length ? p.variants : [p]);
   const picks = products.filter((p) => p.featured && choice(p).max);
   const latest = products.slice(0, 8);
-  const customMenu=signal?[0,1,2,3,4,5].map(i=>({label:a["label"+i],target:a["nav"+i]})).filter(m=>m.target):[];
+  const customMenu=theme?[0,1,2,3,4,5].map(i=>({label:a["label"+i],target:a["nav"+i]})).filter(m=>m.target):[];
   const nav = customMenu.length?customMenu.filter(m=>allowed(m.target)&&route(m.target)!==null):(
     a.menu || [
       { target: "products" },
@@ -194,7 +194,7 @@ export default function Atelier({
                   {p.variants.length} option{p.variants.length > 1 ? "s" : ""}
                 </small>
               )}
-              {signal&&<signal.Compare p={p}/>}
+              {theme?.Compare&&<theme.Compare p={p}/>}
             </article>
           );
         })}
@@ -221,7 +221,7 @@ export default function Atelier({
     );
   }
   function home() {
- if(signal)return <signal.Home {...{a,grid,money,sections,products,picks,categories,url,href,shop,digits,preview,allowed}}/>;
+ if(theme)return <theme.Home {...{a,grid,money,sections,products,picks,categories,url,href,shop,digits,preview,allowed}}/>;
     return (
       <>
         <CampaignRail {...{ a, shop, href }} />
@@ -356,7 +356,7 @@ export default function Atelier({
 
           {(brand || brands.length > 1) && (
             <select
-              aria-label={signal?"Brand":"Fashion label"}
+              aria-label={theme?"Brand":"Fashion label"}
               value={brand}
               onChange={(e) => chooseBrand(e.target.value)}
             >
@@ -370,7 +370,7 @@ export default function Atelier({
           )}
           {!!sizes.length && (
             <select
-              aria-label={signal?"Option":"Size or colour"}
+              aria-label={theme?"Option":"Size or colour"}
               value={fit}
               onChange={(e) => setFit(e.target.value)}
             >
@@ -425,7 +425,7 @@ export default function Atelier({
           grid(filtered.slice(0, limit))
         ) : (
           <div className="at-empty">
-            {signal?<ShoppingBag/>:<Shirt />}
+            {theme?<ShoppingBag/>:<Shirt />}
             <h2>
               {page === "wishlist" ? "No saved items yet" : "No items found"}
             </h2>
@@ -544,7 +544,7 @@ export default function Atelier({
                 <p>{p.description}</p>
               </details>
             )}
-            {signal?<>{p.warranty&&<p>{p.warranty}</p>}<signal.Compare p={p}/></>:<><details>
+            {theme?<>{theme.Compare?<>{p.warranty&&<p>{p.warranty}</p>}<theme.Compare p={p}/></>:<theme.Details {...{a,p}}/>}</>:<><details>
               <summary>
                 Size & fit <ChevronDown />
               </summary>
@@ -576,7 +576,7 @@ export default function Atelier({
         </section>
         {!!related.length && (
           <>
-            <h2>{signal?"More to explore":"Wear it with"}</h2>
+            <h2>{theme?"More to explore":"Wear it with"}</h2>
             {grid(related)}
           </>
         )}
@@ -649,7 +649,8 @@ export default function Atelier({
   function info() {
     const [heading, ...parts] = infoPages(shop)[page] || [];
 
-    if (signal && page==="terms") parts[3]=["Models and options","Check the exact model, storage, colour and warranty details before placing an order."];
+    if(theme?.info)theme.info(page,parts);
+    else if (theme && page==="terms") parts[3]=["Models and options","Check the exact model, storage, colour and warranty details before placing an order."];
     else if (page === "terms")
       parts[3] = [
         "Size, colour & care",
@@ -665,8 +666,8 @@ export default function Atelier({
         "Staff can access order records in the shop database. This browser stores your bag and saved items. Recently viewed items stay in this tab until cleared or the session ends.",
       ];
     }
-    if(signal&&page==="faq")parts.unshift(["How can I check compatibility?","Send us your exact phone model and the accessory you want to use."]);
-    else if (page === "faq")
+    if(theme&&!theme.info&&page==="faq")parts.unshift(["How can I check compatibility?","Send us your exact phone model and the accessory you want to use."]);
+    else if (!theme && page === "faq")
       parts.unshift(
         [
           "How do I choose a size?",
@@ -681,7 +682,7 @@ export default function Atelier({
       );
     const custom =
       page === "about"
-        ? shop.ts.about?.body || shop.description || (signal?a.footer||"Explore our mobile phones and accessories. Get in touch for help choosing your next device.":"")
+        ? shop.ts.about?.body || shop.description || (theme?a.footer||theme.about||"Explore our mobile phones and accessories. Get in touch for help choosing your next device.":"")
         : a[page + "Text"];
     const text = custom
       ? custom.split(/\n\s*\n/).map((t) => {
@@ -698,7 +699,7 @@ export default function Atelier({
                 "Explore our collection of everyday favourites. Contact us for help choosing a piece or finding your size.",
             ],
           ]
-        : signal ? parts : page === "returns"
+        : theme ? parts : page === "returns"
           ? [
               [
                 "Before ordering",
@@ -754,7 +755,7 @@ export default function Atelier({
         </div>
         {photo(
           (page === "about" && shop.ts.about?.image_url) ||
-            (!signal&&["faq", "returns"].includes(page)
+            (!theme&&["faq", "returns"].includes(page)
               ? a.linen || "/themes/atelier/linen.webp"
               : story),
           "",
@@ -764,18 +765,18 @@ export default function Atelier({
   }
   return (
     <div
-      className={signal?"atelier signal":"atelier"}
-      style={{ "--ink": /^#[0-9a-f]{6}$/i.test(a.ink) ? a.ink : signal?"#10172a":"#28261f" }}
+      className={theme?"atelier "+theme.id:"atelier"}
+      style={{ "--ink": /^#[0-9a-f]{6}$/i.test(a.ink) ? a.ink : theme?theme.ink||"#10172a":"#28261f" }}
     >
       <div className="at-ann">
-        <span>{shop.announcement || (signal?"Compare devices · Explore the latest arrivals":"New arrivals · Explore the collection")}</span>
+        <span>{shop.announcement || (theme?theme.announcement||"Compare devices · Explore the latest arrivals":"New arrivals · Explore the collection")}</span>
       </div>
       {shop.sample && (
         <div className="at-sample">
           Sample collection · Preview only · These items are not for sale
         </div>
       )}
-      {signal?<signal.Header {...{shop,name,url,count,drawer,links,digits,products}}/>:<header className="at-bar">
+      {theme?<theme.Header {...{shop,name,url,count,drawer,links,digits,products}}/>:<header className="at-bar">
         <button
           className="at-hamb"
           aria-label="Menu"
@@ -828,7 +829,7 @@ export default function Atelier({
             <div>
               <small>{shop.name}</small>
               <h2>{garment.name}</h2>
-              {shop.sample && <p>{signal?"Sample item":"Sample piece"} · Preview only</p>}
+              {shop.sample && <p>{theme?"Sample item":"Sample piece"} · Preview only</p>}
               {price(chosen)}
               {garment.variants.length > 0 && (
                 <>
@@ -942,7 +943,7 @@ export default function Atelier({
       <footer className="at-foot">
         <div>
           <div className="at-word">{name}</div>
-          <p>{a.footer || shop.tagline || shop.description || (signal?"Phones, wearables and everyday accessories.":"")}</p>
+          <p>{a.footer || shop.tagline || shop.description || (theme?theme.about||"Phones, wearables and everyday accessories.":"")}</p>
         </div>
         <div>
           <small>Customer care</small>
@@ -969,7 +970,7 @@ export default function Atelier({
             ([k, v]) =>
               v && (
                 <a key={k} aria-label={k} href={v}>
-                  {signal?<SocialIcon name={k}/>:k+" ↗"}
+                  {theme?<SocialIcon name={k}/>:k+" ↗"}
                 </a>
               ),
           )}
@@ -988,7 +989,7 @@ export default function Atelier({
           </a>
         </div>
       </footer>
-      {signal?.tray}
+      {theme?.tray}
       {notice && (
         <div className="at-toast" role="status">
           {notice.message === "Added to cart" ? "Added to bag" : notice.message}

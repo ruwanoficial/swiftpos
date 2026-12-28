@@ -153,7 +153,7 @@ export default function Signal(props) {
     <Context.Provider value={enabled ? { list, set } : null}>
       <Atelier
         {...props}
-        signal={{
+        theme={{id:"signal",
           Home: SignalHome,
           Header: SignalHeader,
           Compare,
