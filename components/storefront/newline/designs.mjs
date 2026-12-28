@@ -83,6 +83,9 @@ export function switchDesign(form, next) {
 export function displaySettings(source, bank = false) {
   const {
     designs,
+    categorySetup,
+    themeLibrary,
+    editorVersion,
     previousOrders,
     torque,
     soma,

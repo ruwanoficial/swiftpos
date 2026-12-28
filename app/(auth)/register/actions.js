@@ -19,50 +19,7 @@ const BUSINESS_THEME = {
   general: { primary: "#7C3AED", accent: "#A855F7" },
 };
 
-const BUSINESS_CATEGORIES = {
-  grocery: [
-    "Vegetables & Fruits",
-    "Dairy & Eggs",
-    "Beverages",
-    "Cleaning & Household",
-    "Snacks & Confectionery",
-    "Rice & Grains",
-  ],
-  pharmacy: [
-    "Medicine",
-    "Vitamins & Supplements",
-    "Baby Care",
-    "Personal Care",
-    "Medical Devices",
-    "Wellness",
-  ],
-  phone: [
-    "Smartphones",
-    "Accessories",
-    "Laptops & Tablets",
-    "Spare Parts",
-    "Repairs",
-    "Smart Devices",
-  ],
-  clothing: ["Men", "Women", "Kids", "Footwear", "Accessories", "Sportswear"],
-  hardware: [
-    "Tools & Equipment",
-    "Plumbing",
-    "Electrical",
-    "Paint & Supplies",
-    "Safety",
-    "Building Materials",
-  ],
-  restaurant: [
-    "Food",
-    "Beverages",
-    "Desserts & Bakery",
-    "Specials",
-    "Combos",
-    "Snacks",
-  ],
-  general: ["General"],
-};
+import { BUSINESS_CATEGORIES } from "@/lib/storeCategories.mjs";
 
 export async function registerShop(formData) {
   const supabase = await createClient();

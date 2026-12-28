@@ -7,14 +7,15 @@ import { atelierSamples } from "./atelierSamples.mjs";
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Monitor, Smartphone, RefreshCw } from "lucide-react";
-import { displaySettings } from "./designs.mjs";
+import {recommendations,visibleCategories,starterSlug} from "@/lib/storeCategories.mjs"
+import { designId,displaySettings } from "./designs.mjs";
 import { loadPreview } from "./previewAction";
 import Store from "./Store";
-export default function ThemePreview({ form, shop, page = "home", setPage }) {
+export default function ThemePreview({ demo=false,categoryPlan,form, shop, page = "home", setPage }) {
   const [mobile, setMobile] = useState(
       () => typeof window !== "undefined" && window.innerWidth <= 600,
     ),
-    [data, setData] = useState(),
+    [raw, setData] = useState(),
     [doc, setDoc] = useState(),
     [size, setSize] = useState(0),
     [version, reload] = useState(0);
@@ -29,6 +30,7 @@ export default function ThemePreview({ form, shop, page = "home", setPage }) {
       : null;
   useEffect(() => {
     let active = true;
+    if(demo)return;
     loadPreview(false, departments ? JSON.parse(departments) : null)
       .then((v) => {
         if (active) setData(v);
@@ -39,7 +41,7 @@ export default function ThemePreview({ form, shop, page = "home", setPage }) {
     return () => {
       active = false;
     };
-  }, [version, departments]);
+  }, [version, departments,demo]);
   useEffect(() => {
     const el = frame.current;
     const observer = new ResizeObserver(() => setSize(el.clientWidth));
@@ -78,6 +80,11 @@ export default function ThemePreview({ form, shop, page = "home", setPage }) {
   const width = mobile ? 390 : 1280,
     scale = Math.min(1, size / width);
   const ts = displaySettings(form.theme_settings);
+  const hidden=categoryPlan?.hide??form.theme_settings.categorySetup?.[designId(form.theme_settings)]
+  const data=demo?{products:[],brands:[],empty:true,categories:recommendations[designId(ts)].map(name=>({id:starterSlug(name),slug:starterSlug(name),name}))}:raw&&{...raw,categories:[
+    ...visibleCategories(raw.categories,raw.populated?.map(category=>({category}))??raw.products,hidden),
+    ...(categoryPlan?.add||[]).filter(name=>!raw.categories.some(c=>c.name===name)).map(name=>({id:starterSlug(name),name,slug:starterSlug(name)}))
+  ]}
   const options = Object.entries({
     home: "Homepage",
     products: "Products",
@@ -130,7 +137,7 @@ export default function ThemePreview({ form, shop, page = "home", setPage }) {
   return (
     <div className="studio-preview">
       <div className="studio-controls">
-        <strong>Live preview</strong>
+        <strong>{demo?"Sample catalogue":"Live preview"}</strong>
         {setPage && (
           <select
             aria-label="Preview page"

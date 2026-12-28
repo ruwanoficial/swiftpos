@@ -471,3 +471,31 @@
     max-width: 122px;
   }
 }
+
+/* Library actions stay separate from preview and publish. */
+.sf-theme {
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  border:1px solid var(--sf-border);
+  border-radius:16px;
+  overflow:hidden;
+}
+.sf-theme[data-live="true"] {border-color:#8860ec;box-shadow:0 0 0 2px #8554ed22}
+.sf-theme .sf-cover {border:none;width:100%;border-radius:0}
+.sf-theme .sf-cover img {transition:transform .3s}
+@media (prefers-reduced-motion:no-preference) {
+  .sf-theme .sf-cover:hover img {transform:scale(1.035)}
+}
+.sf-theme .sf-card-name small {font-size:11px;color:#9670ee}
+.sf-theme-actions,.sf-restore {display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px}
+.sf-theme-actions {margin-top:auto;border-top:1px solid var(--sf-border)}
+.sf-theme-actions button,.sf-restore button {font-size:13px;font-weight:600;align-items:center;flex:1;padding:8px;border-radius:9px}
+.sf-theme-actions button:nth-child(2) {background:#7142da;color:white}
+.sf-theme-actions button:nth-child(3) {flex-basis:100%;background:#8761e51a}
+.sf-restore {margin-top:14px;background:#8761e510;font-size:13px;border-radius:12px;justify-content:space-between}
+.sf-restore button {flex:none;border:1px solid var(--sf-border);cursor:pointer}
+.sf-panel .sf-demo {grid-template-columns:minmax(0,1fr);z-index:145}
+.sf-panel .sf-demo .studio-preview {display:grid;min-height:0;grid-template-rows:auto minmax(0,1fr) auto}
+.sf-panel .sf-demo .studio-head strong {display:block}
+.sf-panel button:disabled {opacity:.6;cursor:default}

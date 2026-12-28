@@ -1,9 +1,10 @@
+import {visibleCategories} from "@/lib/storeCategories.mjs"
 import {torqueSamples} from "./torque.mjs";
 import {somaSamples} from "./soma.mjs";
 import {signalSamples} from "./signal.mjs";
 import {careSamples,careRange} from "./carepoint.mjs"
 import {atelierSamples} from "./atelierSamples.mjs";
-import {displaySettings} from "./designs.mjs"
+import {designId,displaySettings} from "./designs.mjs"
 import { baseUrl } from "./shopUrl";
 import { currentBuyer } from "./buyer";
 import { headers } from "next/headers";
@@ -14,6 +15,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { revision } from "./actions";
 import Store from "./Store";
 
+function publicShop(shop){
+  if(!shop?.theme_settings)return shop
+  const {themeLibrary,editorVersion,...theme_settings}=shop.theme_settings
+  return {...shop,theme_settings}
+}
 export const storefrontShop = cache(async (slug) => {
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -23,7 +29,7 @@ export const storefrontShop = cache(async (slug) => {
     .eq("storefront_enabled", true)
     .single();
   if (error && error.code !== "PGRST116") throw error;
-  if (data) return data;
+  if (data) return publicShop(data);
   // Anonymous visitors cannot read the shops table under the base RLS policy.
   // Limit the service-role fallback to enabled Newline shops and public columns.
   const fallback = await createAdminClient()
@@ -36,7 +42,7 @@ export const storefrontShop = cache(async (slug) => {
     .eq("storefront_enabled", true)
     .maybeSingle();
   if (fallback.error) throw fallback.error;
-  return fallback.data;
+  return publicShop(fallback.data);
 });
 async function rows(query) {
   const result = [];
@@ -200,7 +206,7 @@ function socialUrl(network, input) {
 export const publicCatalog = cache(async (shop) => {
   const db = createAdminClient();
   const prices = shop.storefront_show_prices !== false;
-  const [cats, products, brands, subscription] = await Promise.all([
+  const [rawCats, products, brands, subscription] = await Promise.all([
     rows(
       db
         .from("categories")
@@ -237,6 +243,7 @@ export const publicCatalog = cache(async (shop) => {
   const expiredTrial =
     subscription.data?.plan === "trial" &&
     Date.parse(subscription.data.trial_ends_at) <= Date.now();
+  const cats=visibleCategories(rawCats,products,shop.theme_settings?.categorySetup?.[designId(shop.theme_settings)])
   const ids = new Set(cats.map((c) => c.id));
   const list = products
     .filter((p) => !p.category_id || ids.has(p.category_id))

@@ -4,9 +4,11 @@ import {logoStyle,logoWidth} from "@/lib/utils/print-logo.mjs";
 import { Store as UiStore, Receipt as UiReceipt, ChartColumn as UiChartColumn, Globe as UiGlobe, CreditCard as UiCreditCard, Package as UiPackage, ShoppingCart as UiShoppingCart, CircleCheck as UiCircleCheck, Settings as UiSettings, Info as UiInfo, AlarmClock as UiAlarmClock } from "lucide-react";
 
 import DomainPanel from "@/components/DomainPanel";
-import { MessageCircle,Phone,Keyboard, ArrowLeft,ArrowUpRight,ExternalLink,Image as ImageIcon,LayoutGrid,Paintbrush,PanelsTopLeft,Search,Tags } from "lucide-react";
+import { MessageCircle,Phone,Keyboard, ArrowLeft,ExternalLink,Image as ImageIcon,LayoutGrid,Paintbrush,PanelsTopLeft,Search,Tags } from "lucide-react";
 import { CategoriesTab } from "../storefront-admin/StorefrontAdminClient";
-import {switchDesign,designId} from "@/components/storefront/newline/designs.mjs"
+import {capture,openTheme,publishLibrary,sharedChanged} from "@/components/storefront/newline/themeLibrary.mjs"
+import {designId} from "@/components/storefront/newline/designs.mjs"
+import CategorySetup,{createStarters} from "./CategorySetup"
 import ThemePreview from "@/components/storefront/newline/ThemePreview"
 import "./studio.css"
 import AtelierEditor from "@/components/storefront/newline/AtelierEditor";
@@ -526,7 +528,10 @@ function TaxTab({ shop }) {
 
 /* ─────────────────────────────────────────────────── STOREFRONT TAB ─── */
 
-function StorefrontTab({ categories, shop,onSaved }) {
+function StorefrontTab({ categories:initialCategories, shop,onSaved }) {
+  const [categories,setCategories]=useState(initialCategories)
+  const [categoryPlan,setCategoryPlan]=useState(null)
+  const [categoryVersion,setCategoryVersion]=useState(0)
   const [studio,setStudio]=useState(false)
   const [viewing,setViewing]=useState(false)
   const currentThemeSettings = shop.theme_settings ?? {};
@@ -606,29 +611,107 @@ function StorefrontTab({ categories, shop,onSaved }) {
     setForm((f) => ({ ...f, storefront_primary_color: preset.primary, storefront_accent_color: preset.accent }));
   }
 
-  async function handleSave(e) {
-    e.preventDefault();
-    if(loading)return;
-    setLoading(true);
-    const supabase = createClient();
-    const problem=domainError(form.storefront_custom_domain,form.pos_custom_domain);
-    if(problem){navigate("domains");setLoading(false);alert(problem);return;}
-    const payload = {
-      ...form,
-      storefront_custom_domain: normalizeDomainInput(form.storefront_custom_domain) || null,
-      pos_custom_domain: normalizeDomainInput(form.pos_custom_domain) || null,
-    };
-    const { storefront_custom_domain, pos_custom_domain, ...settings } = payload;
-    const changes = { ...settings, ...domainPatch(shop, storefront_custom_domain, pos_custom_domain) };
-    const { error } = await supabase.from("shops").update(changes).eq("id", shop.id).select("id").single();
-    setLoading(false);
-    if(error){alert("Settings were not saved. "+error.message);return;}
-    if (!error) {
-      onSaved(payload);
-      const snapshot={...payload,storefront_custom_domain:payload.storefront_custom_domain||"",pos_custom_domain:payload.pos_custom_domain||""};setBaseline(snapshot);setForm(current=>current===form?snapshot:current);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
+  const [library,setLibrary]=useState(currentThemeSettings.themeLibrary||{})
+  const [demo,setDemo]=useState(null)
+  const [workStart,setWorkStart]=useState(null)
+  const [editingDraft,setEditingDraft]=useState(false)
+  const [notice,setNotice]=useState("")
+  const nameOf=id=>STOREFRONT_THEMES.find(t=>t.id===id)?.name||"PC Mart"
+
+  async function persist(changes){
+    const db=createClient()
+    const previous=shop.theme_settings?.editorVersion
+    const theme_settings={...changes.theme_settings,editorVersion:crypto.randomUUID()}
+    const query=db.from("shops").update({...changes,theme_settings}).eq("id",shop.id)
+    const guard="theme_settings->>editorVersion"
+    const {error}=await (previous?query.eq(guard,previous):query.is(guard,null)).select("id").single()
+    if(error)throw Error(error.code==="PGRST116"?"This storefront changed in another session. Reload before saving.":error.message)
+    return theme_settings
+  }
+
+  function leaveEditor(){
+    if(loading)return
+    if(unsaved&&!confirm("Discard unsaved changes and return to your published settings? Saved drafts will remain available."))return
+    resetEditor()
+  }
+  function resetEditor(){
+    setWorkStart(null);setStudio(false);setViewing(false);setSection("themes");setEditingDraft(false)
+    setForm(baseline);setCategoryPlan(null);setSaved(false)
+  }
+  async function saveDraft(){
+    if(loading)return
+    if(sharedChanged(baseline,form)){
+      alert("Drafts store design changes only. Publish or revert edits to shared settings such as domains, contact details, logo, checkout and banking before saving a draft.")
+      return
     }
+    if(!editingDraft&&library.drafts?.[selected]&&!confirm("Replace the saved "+theme.name+" draft with these edits?"))return
+    const next={...library,drafts:{...library.drafts,[selected]:capture(form,categoryPlan)}}
+    setLoading(true)
+    try{
+      const theme_settings=await persist({theme_settings:{...shop.theme_settings,themeLibrary:next}})
+      setLibrary(next)
+      onSaved({theme_settings})
+      resetEditor()
+      setNotice(theme.name+" draft saved. Your published storefront is unchanged.")
+    }catch(error){alert("Draft was not saved. "+error.message)}
+    finally{setLoading(false)}
+  }
+  async function restorePrevious(){
+    const previous=library.previous
+    if(!previous||loading)return
+    if(!confirm("Restore the previous "+nameOf(previous.id)+" design now? This replaces the published design. Inventory and saved drafts stay in place."))return
+    const restored=openTheme(baseline,previous.id,previous)
+    await publish(restored,null,false)
+  }
+
+  async function handleSave(e) {
+    e.preventDefault()
+    if(loading)return
+    const problem=domainError(form.storefront_custom_domain,form.pos_custom_domain)
+    if(problem){navigate("domains");alert(problem);return}
+    const change=selected!==liveId
+    const message=change?"Replace "+nameOf(liveId)+" with "+theme.name+"?":"Publish changes to "+theme.name+"?"
+    if(!confirm(message+" "+(form.storefront_enabled?"Customers will see the published website.":"The website will be disabled.")+(change&&(fresh||care)?" Online checkout will be disabled for this theme.":"")+(editingDraft?" This will publish and clear this saved draft.":"")))return
+    if(categoryPlan?.add.length&&!confirm("Also create these categories in the shared POS catalogue?\n\n"+categoryPlan.add.join(", ")+"\n\nCancel to go back without publishing or adding categories."))return
+    await publish(form,categoryPlan,editingDraft)
+  }
+  async function publish(source,plan,consumeDraft){
+    setLoading(true)
+    const id=designId(source.theme_settings)
+    const payload = {
+      ...source,
+      storefront_custom_domain: normalizeDomainInput(source.storefront_custom_domain) || null,
+      pos_custom_domain: normalizeDomainInput(source.pos_custom_domain) || null,
+    }
+    let created=0
+    try{
+      if(plan){
+        const db=createClient()
+        if(plan.add.length){
+          const {data,error}=await db.from("shops").select("theme_settings").eq("id",shop.id).single()
+          if(error||data?.theme_settings?.editorVersion!==shop.theme_settings?.editorVersion)throw Error("Could not confirm the latest storefront version. Refresh before creating POS categories.")
+        }
+        const result=await createStarters(db,shop.id,id,plan)
+        created=result.created
+        setCategories(result.rows.filter(c=>c.is_active))
+        setCategoryVersion(v=>v+1)
+        payload.theme_settings={...payload.theme_settings,categorySetup:{...payload.theme_settings.categorySetup,[id]:result.hidden}}
+      }
+      const next=publishLibrary(baseline,payload,library,consumeDraft)
+      const {storefront_custom_domain,pos_custom_domain,...settings}=payload
+      const changes={...settings,...domainPatch(shop,storefront_custom_domain,pos_custom_domain)}
+      payload.theme_settings=await persist({...changes,theme_settings:{...payload.theme_settings,themeLibrary:next}})
+      setLibrary(next)
+      setWorkStart(null);setEditingDraft(false)
+      setCategoryPlan(null)
+      onSaved(payload)
+      const snapshot={...payload,storefront_custom_domain:payload.storefront_custom_domain||"",pos_custom_domain:payload.pos_custom_domain||""}
+      setBaseline(snapshot);setForm(snapshot)
+      setNotice(nameOf(id)+" settings published."+(created?" Added "+created+" POS categories.":""))
+      setSaved(true)
+      setTimeout(()=>setSaved(false),3000)
+    }catch(error){alert((created?created+" categories were added to POS. ":"")+"Storefront was not published. "+error.message)}
+    finally{setLoading(false)}
   }
 
   const torque=form.theme_settings.template==="torque";
@@ -645,9 +728,11 @@ function StorefrontTab({ categories, shop,onSaved }) {
   const [section,setSection]=useState("themes")
   const [categoriesOpened,setCategoriesOpened]=useState(false)
   const [baseline,setBaseline]=useState(form)
+  const liveId=designId(baseline.theme_settings)
   const [locks,setLocks]=useState({})
   const domainDraft=["storefront_custom_domain","pos_custom_domain"].some(key=>form[key]!==baseline[key])
-  const dirty=JSON.stringify(form)!==JSON.stringify(baseline)
+  const dirty=!!categoryPlan||JSON.stringify(form)!==JSON.stringify(baseline)
+  const unsaved=workStart?JSON.stringify([form,categoryPlan])!==workStart:dirty
   const [previewPage,setPreviewPage]=useState("home")
   const formRef=useRef(null)
   const sections=[
@@ -661,11 +746,11 @@ function StorefrontTab({ categories, shop,onSaved }) {
     ...studio?[]:[["categories","Categories",Tags]]
   ]
   useEffect(()=>{
-    if(!dirty)return
+    if(!unsaved)return
     function guard(e){e.preventDefault();e.returnValue=""}
     window.addEventListener("beforeunload",guard)
     return ()=>window.removeEventListener("beforeunload",guard)
-  },[dirty])
+  },[unsaved])
   function navigate(id){
     if(id==="categories")setCategoriesOpened(true)
     setSection(id)
@@ -676,28 +761,53 @@ function StorefrontTab({ categories, shop,onSaved }) {
       formRef.current?.scrollTo(0,0)
     }
   }
-  function customize(id){
-    setForm(f=>switchDesign(f,id));setStudio(true);setViewing(false);setSaved(false)
+  function customize(id,fromDraft=false){
+    if(loading)return
+    const keep=id===selected&&!fromDraft
+    if(!keep&&unsaved&&!confirm("Discard unsaved changes to open "+nameOf(id)+"?"))return
+    if(!keep){
+      const stored=fromDraft?library.drafts?.[id]:library.published?.[id]
+      const initial=openTheme(baseline,id,stored)
+      setWorkStart(JSON.stringify([initial,stored?.plan||null]))
+      setForm(initial)
+      setCategoryPlan(stored?.plan||null)
+      setEditingDraft(fromDraft)
+    }
+    setNotice("");setStudio(true);setViewing(false);setSaved(false)
     setPreviewPage("home");setSection("design");formRef.current?.scrollTo(0,0)
   }
-  const commit=<button className="studio-publish sf-primary" type="submit" form="store-design" disabled={loading}>{loading?"Saving…":saved&&!dirty?"Saved":dirty&&form.storefront_enabled?"Save & publish":"Save changes"}</button>
-  const status=<span role="status" className="sf-status">{dirty?"Unsaved changes":saved?"Changes saved":"Up to date"}</span>
+  function previewDesign(id){
+    const preview=openTheme(baseline,id,id===liveId?null:library.published?.[id])
+    setDemo({...preview,theme_settings:{...preview.theme_settings,[id]:{...preview.theme_settings[id],samples:true}}})
+    setPreviewPage("home")
+  }
+  const setup=<CategorySetup key={selected+categoryVersion} shopId={shop.id} id={selected} name={theme.name} disabled={loading} plan={categoryPlan} setPlan={setCategoryPlan} hidden={form.theme_settings.categorySetup?.[selected]}/>
+  const commit=<button className="studio-publish sf-primary" type="submit" form="store-design" disabled={loading}>{loading?"Saving…":saved&&!dirty?"Published":selected!==liveId?"Publish theme":"Publish changes"}</button>
+  const status=<span role="status" className="sf-status">{unsaved?"Unsaved changes":editingDraft?"Draft saved":selected!==liveId?"Unpublished":saved?"Changes saved":"Up to date"}</span>
   return (
     <div className={studio?"sf-panel studio-shell"+(viewing?" studio-viewing":""):"sf-panel"}>
     {studio?<div className="studio-controls studio-head">
-      <button type="button" onClick={()=>{setStudio(false);setViewing(false);setSection("themes")}}><ArrowLeft size={15}/> Settings</button>
-      <strong>{theme.name} editor</strong>{status}
+      <button type="button" disabled={loading} onClick={leaveEditor}><ArrowLeft size={15}/> Settings</button>
+      <strong>{theme.name} {editingDraft?"draft":"editor"}</strong>{status}
       <button type="button" className="studio-toggle" onClick={()=>setViewing(!viewing)}>{viewing?"Edit":"Preview"}</button>
-      <ShopGuide studio/>{commit}
+      <ShopGuide studio/><button type="button" disabled={loading} onClick={saveDraft}>Save draft</button>{commit}
     </div>:<section className="sf-overview">
       <img src={themeArt(selected)} alt=""/>
-      <div><span className="sf-eyebrow">{dirty?"Editing":"Current design"}</span>
+      <div><span className="sf-eyebrow">{shop.storefront_enabled?"Live theme":"Published design"}</span>
       <h2>{theme.name}</h2>
       <p>{shop.storefront_enabled?"Website enabled":"Website disabled"} · {shop.name}</p>
       <div className="sf-actions"><button type="button" className="sf-primary" onClick={()=>{if(section==="themes"||section==="categories")customize(selected);else{setViewing(false);setStudio(true);navigate(section);setPreviewPage(section==="pages"?"about":"home")}}}><Paintbrush size={16}/>Customize</button>
       {shop.storefront_enabled&&<a href={"/store/"+shop.slug} target="_blank" rel="noreferrer">View live shop <ExternalLink size={14}/></a>}</div></div>
     </section>}
-    <form ref={formRef} id="store-design" data-dirty={dirty} onSubmit={handleSave} onInvalidCapture={e=>{const key=e.target.closest("[data-section]")?.dataset.section;if(key){navigate(key);requestAnimationFrame(()=>e.target.focus())}}} className="flex flex-col gap-4" onChange={()=>setSaved(false)}>
+    {!studio&&notice&&<p role="status" className="my-3 text-sm font-medium">{notice}</p>}
+    {demo&&<div className="studio-shell studio-viewing sf-demo" role="dialog" aria-modal="true" aria-label="Theme demo">
+     <div className="studio-controls studio-head"><strong>{nameOf(designId(demo.theme_settings))} demo</strong>
+      <button type="button" onClick={()=>setDemo(null)}>Close preview</button>
+      <button type="button" className="sf-primary" onClick={()=>{setDemo(null);customize(designId(demo.theme_settings))}}>Customize</button>
+     </div>
+     <ThemePreview demo form={demo} shop={shop} page={previewPage} setPage={setPreviewPage}/>
+    </div>}
+    <form ref={formRef} id="store-design" data-dirty={unsaved} onSubmit={handleSave} onInvalidCapture={e=>{const key=e.target.closest("[data-section]")?.dataset.section;if(key){navigate(key);requestAnimationFrame(()=>e.target.focus())}}} className="flex flex-col gap-4" onChange={()=>setSaved(false)}>
     <div className="sf-navigation">
     {studio?<select aria-label="Editor section" value={section} onChange={e=>navigate(e.target.value)}>{sections.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select>:
     <nav aria-label="Storefront sections">{sections.map(([id,label,Icon])=><button type="button" key={id} data-destination={id} aria-pressed={section===id} onClick={()=>navigate(id)}><Icon size={16}/>{label}</button>)}</nav>}
@@ -707,18 +817,29 @@ function StorefrontTab({ categories, shop,onSaved }) {
         <div><h2>Enable storefront</h2><a href={"/store/"+shop.slug} target="_blank" rel="noreferrer">/store/{shop.slug} <ExternalLink size={13}/></a></div>
         <Toggle label="Enable storefront" checked={form.storefront_enabled} onChange={v=>update("storefront_enabled",v)}/>
       </div>
-      <section className="sf-library"><h2>Website Theme</h2><p>Choose a design to preview and edit it. Your live website changes only when you save.</p>
+      <section className="sf-library"><h2>Theme library</h2>
+        <p>Preview with sample categories or customize a design. Saving a draft leaves your published site unchanged. Domains, banking and shop identity are shared.</p>
+        {library.previous&&<div className="sf-restore"><span>Previous design · <strong>{nameOf(library.previous.id)}</strong></span>
+         <button type="button" disabled={dirty||loading} onClick={restorePrevious}>Restore previous design</button></div>}
         <div className="sf-grid">
-        {STOREFRONT_THEMES.map(t=><button key={t.id} type="button" aria-pressed={selected===t.id} onClick={()=>customize(t.id)}>
+        {STOREFRONT_THEMES.map(t=><article key={t.id} className="sf-theme" data-live={liveId===t.id}>
+        <button className="sf-cover" type="button" aria-label={"Preview "+t.name} onClick={()=>previewDesign(t.id)}>
         <img alt="" src={themeArt(t.id)}/>
-        <span className="sf-card-name">{t.name}<ArrowUpRight size={17}/></span>
+        {liveId===t.id&&<span className="sf-badge"><UiCircleCheck size={13}/>{shop.storefront_enabled?"Live":"Published"}</span>}
+        </button>
+        <span className="sf-card-name">{t.name}{library.drafts?.[t.id]&&<small>Draft saved</small>}</span>
         <span className="sf-card-desc">{t.desc}</span>
-        {selected===t.id&&<span className="sf-badge"><UiCircleCheck size={13}/>Selected</span>}
-        </button>)}
+        <div className="sf-theme-actions">
+          <button type="button" disabled={loading} onClick={()=>previewDesign(t.id)}>Preview</button>
+          <button type="button" disabled={loading} onClick={()=>customize(t.id)}>Customize</button>
+          {library.drafts?.[t.id]&&<button type="button" disabled={loading} onClick={()=>customize(t.id,true)}>Resume draft</button>}
+        </div>
+        </article>)}
         </div>
       </section>
     </div>
 <div className="sf-section" data-section="design" hidden={section!=="design"}>
+      {section==="design"&&setup}
       {form.storefront_theme==="newline"&&<>
         {torque?<SettingsCard title="Torque design" description="Spare parts and vehicle search"><SignalEditor torque categories={categories} value={form.theme_settings.torque} change={(k,v)=>updateTheme("torque",k,v)} shopId={shop.id}/></SettingsCard>:soma?<SettingsCard title="Soma design" description="Beauty, botanical care and wellness"><SignalEditor soma categories={categories} value={form.theme_settings.soma} change={(k,v)=>updateTheme("soma",k,v)} shopId={shop.id}/></SettingsCard>:signal?<SettingsCard title="Signal design" description="Mobile shop and comparison tools"><SignalEditor categories={categories} value={form.theme_settings.signal} change={(k,v)=>updateTheme("signal",k,v)} shopId={shop.id}/></SettingsCard>:care?<SettingsCard title="CarePoint design" description="In-store catalogue and pharmacy enquiries"><CareEditor categories={categories} value={form.theme_settings.carepoint} change={(k,v)=>updateTheme("carepoint",k,v)} shopId={shop.id}/></SettingsCard>:fresh?<SettingsCard title="FreshMart design" description="In-store shopping and optional collection. No shipping."><FreshEditor categories={categories} value={form.theme_settings.freshmart} change={(k,v)=>updateTheme("freshmart",k,v)} shopId={shop.id}/></SettingsCard>:atelier?<SettingsCard title="Atelier design" description="Upload campaign images up to 2 MB each. Save changes once uploads finish."><AtelierEditor shopId={shop.id} categories={categories} value={form.theme_settings.atelier} change={(k,v)=>updateTheme("atelier",k,v)}/></SettingsCard>:<Editor categories={categories} value={form.theme_settings.newline} change={(k,v)=>updateTheme("newline",k,v)}/>}
       </>}
@@ -935,12 +1056,13 @@ function StorefrontTab({ categories, shop,onSaved }) {
       </SettingsCard>
 
 </div>
-    {!studio&&section!=="categories"&&(dirty||saved||loading)&&<div className="sf-save">{status}
-    {dirty&&<button type="button" disabled={loading} onClick={()=>{if(confirm("Discard all unsaved storefront changes?")){setForm(baseline);setSaved(false)}}}>Discard</button>}
-    {commit}</div>}
+    {!studio&&section==="categories"&&setup}
+    {!studio&&(section!=="categories"||categoryPlan||saved)&&(dirty||saved||loading)&&<div className="sf-save">{status}
+    {dirty&&<button type="button" disabled={loading} onClick={()=>{if(confirm("Discard all unsaved storefront changes?")){setForm(baseline);setCategoryPlan(null);setSaved(false)}}}>Discard</button>}
+    {dirty&&<button type="button" disabled={loading} onClick={saveDraft}>Save draft</button>}{commit}</div>}
     </form>
-    {studio&&<ThemePreview page={previewPage} setPage={setPreviewPage} shop={shop} form={form}/>}
-    {categoriesOpened&&<div hidden={studio||section!=="categories"}><p className="mb-3 text-sm">Save each category separately. Category changes apply to all themes.</p><CategoriesTab shop={shop}/></div>}
+    {studio&&<ThemePreview key={categoryVersion} categoryPlan={categoryPlan} page={previewPage} setPage={setPreviewPage} shop={shop} form={form}/>}
+    {categoriesOpened&&<div hidden={studio||section!=="categories"}><p className="mb-3 text-sm">Save each visibility change below separately. These switches apply to all themes. Theme-specific hiding applies only to empty starters.</p><CategoriesTab key={categoryVersion} shop={shop}/></div>}
     </div>
   );
 }
@@ -1343,7 +1465,7 @@ function LogoUpload({ shopId, logoUrl, onChange, favicon=false }) {
         if(!valid){setError("Use a square PNG at least 48 pixels wide.");return;}
       }
       const ext = file.type.split("/")[1].split("+")[0];
-      const path = favicon ? shopId+"/favicon.png" : `${shopId}/logo.${ext}`;
+      const path = shopId+"/"+(favicon?"favicon":"logo")+"-"+crypto.randomUUID()+"."+ext;
 
       const { error: upErr } = await supabase.storage
         .from("shop-logos")

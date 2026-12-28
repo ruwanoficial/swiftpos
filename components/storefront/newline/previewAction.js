@@ -26,6 +26,7 @@ export async function loadPreview(all = false, departments = null) {
   return {
     empty,
     categories: cats,
+    populated: [...new Set(list.map(p=>p.category).filter(Boolean))],
     products: all
       ? list.map(({ id, name, category }) => ({ id, name, category }))
       : visible.slice(0, 80),
