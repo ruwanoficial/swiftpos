@@ -2,6 +2,7 @@
 // Only creative fields are copied. Never duplicate bank, domain or customer data.
 const inStore = (id) => ["freshmart", "carepoint"].includes(id);
 export function designId(settings) {
+  if(settings?.template==="signal")return "signal";
   if (settings?.template === "carepoint") return "carepoint";
   if (settings?.template === "freshmart") return "freshmart";
   return settings?.template === "atelier" ? "atelier" : "newline";
@@ -81,6 +82,7 @@ export function displaySettings(source, bank = false) {
   const {
     designs,
     previousOrders,
+    signal,
     carepoint,
     freshmart,
     atelier,
@@ -99,14 +101,14 @@ export function displaySettings(source, bank = false) {
       freshmart: freshmart || {},
       newline: { business: false, repairs: false },
     };
-  if (designId(source) === "atelier") {
+  if (["signal","atelier"].includes(designId(source))) {
     const { bankName, accountName, accountNumber, branch } = newline || {};
     return {
       ...common,
-      atelier,
+      ...(designId(source)==="signal"?{signal:signal||{}}:{atelier}),
       newline: {
         ...(bank ? { bankName, accountName, accountNumber, branch } : {}),
-        courier: atelier?.courier,
+        courier: (designId(source)==="signal"?signal:atelier)?.courier,
         repairs: false,
         business: false,
       },

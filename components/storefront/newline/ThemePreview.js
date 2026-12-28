@@ -1,4 +1,5 @@
 "use client";
+import {signalSamples} from "./signal.mjs";
 import { carePreview } from "./carepoint.mjs";
 import { atelierSamples } from "./atelierSamples.mjs";
 import { useState, useEffect, useRef } from "react";
@@ -155,7 +156,7 @@ export default function ThemePreview({ form, shop }) {
               preview
               shop={preview}
               page="home"
-              {...(ts.template === "carepoint"
+              {...(ts.template==="signal"&&ts.signal?.samples!==false&&data.empty?signalSamples(preview,true):ts.template === "carepoint"
                 ? carePreview(preview, data)
                 : ts.template === "atelier" &&
                     ts.atelier?.samples !== false &&

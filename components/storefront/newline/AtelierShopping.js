@@ -35,7 +35,7 @@ export function GalleryTools({ p, image, view, option }) {
             <ZoomIn />
           </button>
         )}
-        <button aria-label="Share piece" onClick={share}>
+        <button aria-label="Share product" onClick={share}>
           <Share2 />
         </button>
         {feedback && (

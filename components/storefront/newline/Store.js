@@ -44,6 +44,7 @@ import "./theme.css";
 import "./store.css";
 import CarePoint from "./CarePoint";
 import FreshMart from "./FreshMart";
+import Signal from "./Signal";
 import Atelier from "./Atelier";
 import {
   blockOrder,
@@ -478,7 +479,7 @@ export default function Store({
         (!brand || brand === p.brand) &&
         (page !== "wishlist" || saved.includes(p.id)) &&
         (page !== "deals" ||
-          (ts.template === "atelier"
+          (["atelier","signal"].includes(ts.template)
             ? (p.variants.length ? p.variants : [p]).some(
                 (v) => v.old > v.price,
               )
@@ -514,9 +515,10 @@ export default function Store({
     .replace(/^0(?=\d{9}$)/, "94");
   if(ts.template==="carepoint")return <CarePoint SocialIcon={SocialIcon} {...{shop,url,page,products,categories,brands,currentId,money,preview}}/>;
   if(ts.template==="freshmart")return <FreshMart SocialIcon={SocialIcon} {...{shop,url,page,products,categories,brands,currentId,money,preview}}/>;
-  if (ts.template === "atelier")
+  const Commerce=ts.template==="signal"?Signal:Atelier;
+  if(["signal","atelier"].includes(ts.template))
     return (
-      <Atelier
+      <Commerce SocialIcon={SocialIcon}
         brands={brands} brand={brand} setBrand={setBrand} preview={preview} {...{
           shop,
           url,
