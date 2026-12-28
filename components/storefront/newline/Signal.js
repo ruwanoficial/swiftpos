@@ -13,6 +13,13 @@ import {
   Boxes,
   MessageCircle,
   Radio,
+  Menu,
+  Search,
+  Heart,
+  ShoppingBag,
+  UserRound,
+  Signal as Bars,
+  SlidersHorizontal,
 } from "lucide-react";
 import Atelier from "./Atelier";
 import { art, defaults, pages } from "./signal.mjs";
@@ -148,6 +155,7 @@ export default function Signal(props) {
         {...props}
         signal={{
           Home: SignalHome,
+          Header: SignalHeader,
           Compare,
           pages,
           tray: enabled && <Comparison {...props} list={list} set={set} />,
@@ -157,6 +165,7 @@ export default function Signal(props) {
   );
 }
 function SignalHome({
+  money,
   a,
   grid,
   sections,
@@ -327,6 +336,9 @@ function SignalHome({
               ? products
               : [],
         )}
+      {shop.prices && a.budget !== false && (
+        <Budget {...{ products, categories, url, money, a }} />
+      )}
       {a.support !== false && (
         <section className="sg-help">
           <div>
@@ -353,5 +365,181 @@ function SignalHome({
         </section>
       )}
     </div>
+  );
+}
+
+function SignalHeader({
+  shop,
+  name,
+  url,
+  count,
+  drawer,
+  links,
+  digits,
+  products,
+}) {
+  const [query, set] = useState("");
+  const matches = query.trim()
+    ? products
+        .filter((p) =>
+          p.name.toLowerCase().includes(query.trim().toLowerCase()),
+        )
+        .slice(0, 5)
+    : [];
+  return (
+    <header className="sg-header">
+      <div className="sg-top">
+        <button
+          className="sg-menu"
+          aria-label="Menu"
+          onClick={() => drawer.current.showModal()}
+        >
+          <Menu />
+        </button>
+        <a className="sg-logo" href={url("")}>
+          {!shop.logo && <Bars />}
+          {name}
+        </a>
+        <form
+          action={url("products")}
+          role="search"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") set("");
+          }}
+        >
+          <Search />
+          <input
+            name="q"
+            aria-label="Search shop"
+            placeholder="Search phones, brands and accessories"
+            value={query}
+            onChange={(e) => set(e.target.value)}
+            autoComplete="off"
+          />
+          <button aria-label="Submit search">
+            <ArrowRight />
+          </button>
+          {!!matches.length && (
+            <div>
+              {matches.map((p) => (
+                <a
+                  key={p.id}
+                  href={url("products/" + encodeURIComponent(p.slug))}
+                >
+                  {p.images[0] && <img src={p.images[0]} alt="" />}
+                  {p.name}
+                  <ArrowRight />
+                </a>
+              ))}
+            </div>
+          )}
+        </form>
+        <div className="sg-actions">
+          <a href={url("account")} aria-label="My account">
+            <UserRound />
+            <span>Account</span>
+          </a>
+          <a href={url("wishlist")} aria-label="Saved items">
+            <Heart />
+          </a>
+          <a href={url("cart")} aria-label={"Bag " + count}>
+            <ShoppingBag />
+            <b>{count}</b>
+          </a>
+        </div>
+      </div>
+      <nav aria-label="Main navigation">
+        {links}
+        {digits && (
+          <a className="sg-chat" href={"https://wa.me/" + digits}>
+            <MessageCircle />
+            Chat on WhatsApp
+          </a>
+        )}
+      </nav>
+    </header>
+  );
+}
+function Budget({ products, categories, url, money, a }) {
+  const [limit, set] = useState(null);
+  const phones = new Set(
+    categories
+      .filter((c) =>
+        /^(smarts*phones?|mobile( phones?)?|phones?|iphones?|android)(s|$|s*[-/])/i.test(
+          c.name.trim(),
+        ),
+      )
+      .map((c) => c.id),
+  );
+  const offers = products
+    .filter((p) => !phones.size || phones.has(p.category))
+    .map((p) => {
+      const v = (p.variants.length ? p.variants : [p])
+        .filter((v) => v.max > 0 && v.price > 0)
+        .sort((x, y) => x.price - y.price)[0];
+      return { p, v };
+    })
+    .filter((x) => x.v)
+    .sort((x, y) => x.v.price - y.v.price);
+  const prices = [...new Set(offers.map((x) => x.v.price))];
+  if (prices.length < 2) return null;
+  const index = Math.min(
+    limit ?? Math.floor(prices.length / 2),
+    prices.length - 1,
+  );
+  const options = offers.filter((x) => x.v.price <= prices[index]).reverse();
+  return (
+    <section className="sg-budget">
+      <div>
+        <small>
+          <SlidersHorizontal /> Budget finder
+        </small>
+        <h2>
+          {a.budgetHeading ||
+            (phones.size ? "Find a phone in your budget" : "Shop by budget")}
+        </h2>
+        <label>
+          Spend up to <strong>{money(prices[index])}</strong>
+          <input
+            type="range"
+            min="0"
+            max={prices.length - 1}
+            value={index}
+            aria-label="Maximum price"
+            aria-valuetext={money(prices[index])}
+            onChange={(e) => set(Number(e.target.value))}
+          />
+        </label>
+        <div>
+          <span>{money(prices[0])}</span>
+          <span>{money(prices.at(-1))}</span>
+        </div>
+      </div>
+      <div>
+        <strong>
+          {options.length} {options.length === 1 ? "match" : "matches"}
+        </strong>
+        <div>
+          {options.map(({ p, v }) => (
+            <a
+              key={p.id}
+              href={url(
+                "products/" +
+                  encodeURIComponent(p.slug) +
+                  (p === v ? "" : "?option=" + encodeURIComponent(v.id)),
+              )}
+            >
+              {p.images[0] && <img src={p.images[0]} alt="" />}
+              <span>
+                {p.name}
+                {p !== v && <em>{v.name}</em>}
+              </span>
+              <strong>{money(v.price)}</strong>
+              <ArrowRight />
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

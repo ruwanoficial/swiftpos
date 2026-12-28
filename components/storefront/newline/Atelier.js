@@ -221,7 +221,7 @@ export default function Atelier({
     );
   }
   function home() {
- if(signal)return <signal.Home {...{a,grid,sections,products,picks,categories,url,href,shop,digits,preview,allowed}}/>;
+ if(signal)return <signal.Home {...{a,grid,money,sections,products,picks,categories,url,href,shop,digits,preview,allowed}}/>;
     return (
       <>
         <CampaignRail {...{ a, shop, href }} />
@@ -775,7 +775,7 @@ export default function Atelier({
           Sample collection · Preview only · These items are not for sale
         </div>
       )}
-      <header className="at-bar">
+      {signal?<signal.Header {...{shop,name,url,count,drawer,links,digits,products}}/>:<header className="at-bar">
         <button
           className="at-hamb"
           aria-label="Menu"
@@ -785,7 +785,7 @@ export default function Atelier({
         </button>
         <nav>{links}</nav>
         <a className="at-word" href={url("")}>
-          {signal&&!shop.logo&&<i className="sg-mark"/>}{name}
+          {name}
         </a>
         <div>
           <button
@@ -805,7 +805,7 @@ export default function Atelier({
             <span>{count}</span>
           </a>
         </div>
-      </header>
+      </header>}
       <dialog
         className="at-quick-dialog"
         aria-label="Quick view"

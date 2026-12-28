@@ -145,6 +145,8 @@ export default function SignalEditor({
       <details>
         <summary>Product sections and promotions</summary>
         {field("featured", "Featured heading")}
+        {flag("budget", "Show budget finder for priced inventory", true)}
+        {field("budgetHeading", "Budget finder heading")}
         {field("latest", "New arrivals heading")}
         {flag("promos", "Show spotlights", true)}
         {["", "2"].map((k) => (
