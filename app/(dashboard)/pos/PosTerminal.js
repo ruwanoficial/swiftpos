@@ -199,7 +199,7 @@ export default function PosTerminal({ products, linkedInventory, categories, sho
               </button>
 
               {/* Mobile cart toggle */}
-              <button onClick={() => setShowCart(true)}
+              <button data-guide="cart" onClick={() => setShowCart(true)}
                 className="relative lg:hidden flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 px-2 py-1 rounded-lg hover:bg-gray-100">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
@@ -225,7 +225,7 @@ export default function PosTerminal({ products, linkedInventory, categories, sho
         </div>
 
         {/* Right — cart (desktop) */}
-        <div className="w-80 xl:w-96 hidden lg:flex flex-col bg-white shrink-0">
+        <div data-guide="cart" className="w-80 xl:w-96 hidden lg:flex flex-col bg-white shrink-0">
           <Cart shopId={shopId} onOrderComplete={refreshStock} isOnline={isOnline} queueCheckout={queueCheckout} loyaltyProgram={loyaltyProgram} />
         </div>
 

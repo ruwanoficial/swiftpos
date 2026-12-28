@@ -1,4 +1,5 @@
 "use client";
+import ShopGuide from "@/components/dashboard/ShopGuide";
 import {logoStyle,logoWidth} from "@/lib/utils/print-logo.mjs";
 import { Store as UiStore, Receipt as UiReceipt, ChartColumn as UiChartColumn, Globe as UiGlobe, CreditCard as UiCreditCard, Package as UiPackage, ShoppingCart as UiShoppingCart, CircleCheck as UiCircleCheck, Settings as UiSettings, Info as UiInfo, AlarmClock as UiAlarmClock } from "lucide-react";
 
@@ -81,7 +82,7 @@ export default function SettingsClient({ categories, shop:initialShop, initialTa
       {/* Tabs */}
       <div className="flex flex-wrap gap-1 p-1 rounded-xl mb-6 w-fit bg-gray-100 dark:bg-white/5">
         {TABS.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)}
+          <button key={t.id} data-guide-tab={t.id} aria-pressed={tab===t.id} onClick={() => setTab(t.id)}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
               tab === t.id
                 ? "bg-white dark:bg-white/10 text-gray-900 dark:text-white shadow-sm"
@@ -641,6 +642,7 @@ function StorefrontTab({ categories, shop,onSaved }) {
       <button type="button" onClick={()=>{setStudio(false);setViewing(false)}}>← Settings</button>
       <strong>{torque?"Torque":soma?"Soma":signal?"Signal":care?"CarePoint":fresh?"FreshMart":atelier?"Atelier":"PC Mart"} editor</strong>
       <button type="button" className="studio-toggle" onClick={()=>setViewing(!viewing)}>{viewing?"Edit":"Preview"}</button>
+      <ShopGuide studio/>
       <button className="studio-publish" type="submit" form="store-design" disabled={loading}>{loading?"Saving…":saved?"Saved":form.storefront_enabled?"Save & publish":"Save design"}</button>
     </div>}
     <form id="store-design" onSubmit={handleSave} className="flex flex-col gap-5" onChange={()=>setSaved(false)}>

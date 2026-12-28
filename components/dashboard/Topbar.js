@@ -1,4 +1,5 @@
 "use client";
+import ShopGuide from "./ShopGuide";
 import { Menu, TriangleAlert as UiTriangleAlert, ShoppingBag as UiShoppingBag, CreditCard as UiCreditCard, Info as UiInfo, Bell as UiBell } from "lucide-react";
 
 
@@ -65,7 +66,7 @@ function NotificationBell() {
 
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen(o => !o)}
+      <button data-guide="alerts" aria-label="Notifications" onClick={() => setOpen(o => !o)}
         className="relative p-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 rounded-full transition-colors">
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -190,7 +191,7 @@ export default function Topbar({ user, subscription }) {
 
       <div className="h-14 flex items-center justify-between px-2 sm:px-6">
         <div className="flex items-center gap-2"><button className="lg:hidden p-2" aria-label="Open navigation" onClick={()=>document.getElementById("dashboard-menu")?.showModal()}><Menu size={20}/></button>
-        <Link href="/pos"
+        <Link data-guide="register" href="/pos"
           className="flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
@@ -200,6 +201,7 @@ export default function Topbar({ user, subscription }) {
 
         {/* Right */}
         <div className="flex items-center gap-1 sm:gap-3 relative">
+          <ShopGuide user={user}/>
           {/* Notification Bell */}
           <NotificationBell />
 
@@ -222,7 +224,7 @@ export default function Topbar({ user, subscription }) {
 
           {/* Plan badge */}
           {subscription && subscription.plan !== "trial" && (
-            <span className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300">
+            <span className="hidden lg:flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300">
               ✦ {subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1)}
             </span>
           )}
@@ -242,7 +244,7 @@ export default function Topbar({ user, subscription }) {
             <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center">
               <span className="text-white text-xs font-bold">{initials}</span>
             </div>
-            <span className="text-sm font-medium text-gray-700 dark:text-gray-200 hidden sm:block">
+            <span className="text-sm font-medium text-gray-700 dark:text-gray-200 hidden max-w-36 truncate sm:block">
               {user?.full_name ?? "Account"}
             </span>
             <svg className="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
