@@ -1,4 +1,5 @@
 "use client";
+import { PLATFORM_URL } from "@/lib/utils/domains.mjs";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -16,7 +17,7 @@ export default function ForgotPasswordPage() {
     setLoading(true);
     setError(null);
     const supabase = createClient();
-    const origin = window.location.origin || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const origin = window.location.origin || PLATFORM_URL;
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
       redirectTo: `${origin}/auth/callback/recovery`,
     });

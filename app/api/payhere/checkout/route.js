@@ -1,3 +1,4 @@
+import { PLATFORM_URL } from "@/lib/utils/domains.mjs";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import crypto from "crypto";
@@ -44,7 +45,7 @@ export async function POST(request) {
       shop.payhere_merchant_secret
     );
 
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+    const baseUrl = process.env.NODE_ENV === "production" ? PLATFORM_URL : (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000");
     const payHereUrl = shop.payhere_sandbox
       ? "https://sandbox.payhere.lk/pay/checkout"
       : "https://www.payhere.lk/pay/checkout";

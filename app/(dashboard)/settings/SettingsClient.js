@@ -59,7 +59,7 @@ const DEFAULT_POS_SETTINGS = {
   keep_search_focused: true,
 };
 
-import { normalizeDomainInput, domainError, domainPatch } from "@/lib/utils/domains.mjs";
+import { PLATFORM_HOST, normalizeDomainInput, domainError, domainPatch } from "@/lib/utils/domains.mjs";
 
 const PALETTE_PRESETS = [
   { name: "Violet",  primary: "#7C3AED", accent: "#A855F7" },
@@ -1014,7 +1014,7 @@ function StorefrontTab({ categories:initialCategories, shop,onSaved }) {
           </label>
           <div className="rounded-xl border border-gray-200 dark:border-white/10 p-4 break-words">
             <p className="text-xs text-slate-500">Search preview · Search engines may choose different text</p>
-            <div className="flex items-center gap-2 text-sm mt-3">{(form.theme_settings.seo?.favicon||form.logo_url)&&<img alt="" className="size-6 object-contain" src={form.theme_settings.seo?.favicon||form.logo_url}/>}{normalizeDomainInput(form.storefront_custom_domain)||"ceylonra.eu.cc/store/"+shop.slug}</div>
+            <div className="flex items-center gap-2 text-sm mt-3">{(form.theme_settings.seo?.favicon||form.logo_url)&&<img alt="" className="size-6 object-contain" src={form.theme_settings.seo?.favicon||form.logo_url}/>}{normalizeDomainInput(form.storefront_custom_domain)||PLATFORM_HOST+"/store/"+shop.slug}</div>
             <p className="text-lg text-blue-700 dark:text-blue-300 mt-2">{form.seo_title.trim()||shop.name}</p>
             <p className="text-sm">{form.seo_description.trim()||form.storefront_tagline||form.description||"Shop at "+shop.name}</p>
           </div>

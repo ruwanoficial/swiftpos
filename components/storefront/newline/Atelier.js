@@ -1,3 +1,4 @@
+import { PLATFORM_URL } from "@/lib/utils/domains.mjs";
 import ShopGuide from "./ShopGuide";
 import { CampaignRail, Lookbook, Services } from "./AtelierFeatures";
 import { useRef, useState } from "react";
@@ -936,7 +937,7 @@ export default function Atelier({
               {labels[k]}
             </a>
           ))}
-          <a href="https://ceylonra.eu.cc/">
+          <a href={PLATFORM_URL + "/"}>
             POS with a Built-in Website by Ceylonra
           </a>
         </div>

@@ -8,15 +8,15 @@ Password login for confirmed accounts works without sending mail. Welcome messag
 
 ## Supabase Auth
 
-Use https://ceylonra.eu.cc as the production Site URL. Under Authentication → URL Configuration, allow these exact redirects.
+Use https://ceylonra.com as the production Site URL. Under Authentication → URL Configuration, allow these exact redirects.
 
-- https://ceylonra.eu.cc/auth/callback/signup
-- https://ceylonra.eu.cc/auth/callback/login
-- https://ceylonra.eu.cc/auth/callback/recovery
+- https://ceylonra.com/auth/callback/signup
+- https://ceylonra.com/auth/callback/login
+- https://ceylonra.com/auth/callback/recovery
 
 Keep any required existing redirects. If staff use a separate POS hostname, repeat the three paths for that trusted hostname. Use the same browser and hostname to request and open a link. Supabase's standard ConfirmationURL templates use the code exchange flow. Keep the email provider enabled. Enable email confirmation to require verification before first sign-in.
 
-Before public signups, configure a verified sender under Authentication → SMTP Settings. You can use another domain you own for sending and keep ceylonra.eu.cc for the website and callbacks. Use the credentials in the email provider dashboard. Disable link tracking for authentication mail. Check [Supabase SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp) and [redirect URL settings](https://supabase.com/docs/guides/auth/redirect-urls).
+Before public signups, configure a verified sender under Authentication → SMTP Settings. You can use another domain you own for sending and keep ceylonra.com for the website and callbacks. Use the credentials in the email provider dashboard. Disable link tracking for authentication mail. Check [Supabase SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp) and [redirect URL settings](https://supabase.com/docs/guides/auth/redirect-urls).
 
 ## Application mail
 
@@ -24,8 +24,8 @@ Set these production variables in Vercel and redeploy. Keep credentials out of s
 
 | Variable | Value |
 | --- | --- |
-| NEXT_PUBLIC_APP_URL | https://ceylonra.eu.cc |
-| NEXT_PUBLIC_APP_DOMAIN | ceylonra.eu.cc |
+| NEXT_PUBLIC_APP_URL | https://ceylonra.com |
+| NEXT_PUBLIC_APP_DOMAIN | ceylonra.com |
 | RESEND_API_KEY | Server-side Resend sending key |
 | EMAIL_FROM | SwiftPOS sender address on a verified sending domain |
 | EMAIL_REPLY_TO | Optional monitored support mailbox |

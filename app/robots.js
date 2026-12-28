@@ -1,3 +1,4 @@
+import { PLATFORM_URL } from "@/lib/utils/domains.mjs";
 export default function robots() {
   return {
     rules: [
@@ -7,6 +8,6 @@ export default function robots() {
         disallow: ["/dashboard", "/pos", "/settings", "/api/"],
       },
     ],
-    sitemap: "https://ceylonra.eu.cc/sitemap.xml",
+    sitemap: PLATFORM_URL + "/sitemap.xml",
   };
 }

@@ -1,4 +1,5 @@
 "use client";
+import { PLATFORM_URL } from "@/lib/utils/domains.mjs";
 import { useRouter } from "next/navigation";
 import { revision } from "./actions";
 import { Fragment, useEffect, useState, useRef } from "react";
@@ -976,7 +977,7 @@ export default function Store({
           <b className="creator-credit">
             POS with a Built-in Website by{" "}
             <a
-              href="https://ceylonra.eu.cc/"
+              href={PLATFORM_URL + "/"}
               target="_blank"
               rel="noopener noreferrer"
             >

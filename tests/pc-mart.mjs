@@ -23,9 +23,9 @@ assert.equal(
   "www.example.lk",
 );
 assert.equal(domainError("example.lk", "pos.example.lk"), null);
-assert.ok(domainError("ceylonra.eu.cc", ""));
-assert.ok(domainError("", "www.ceylonra.eu.cc"));
-assert.ok(domainError("shop.ceylonra.eu.cc", ""));
+assert.ok(domainError("ceylonra.com", ""));
+assert.ok(domainError("", "www.ceylonra.com"));
+assert.ok(domainError("shop.ceylonra.com", ""));
 assert.equal(domainError("newline.example.lk", "pos.newline.example.lk"), null);
 assert.equal(domainError("", ""), null);
 assert.ok(domainError("www.example.lk", "example.lk"));

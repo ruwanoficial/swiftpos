@@ -1,5 +1,6 @@
+import { PLATFORM_URL } from "@/lib/utils/domains.mjs";
 export default function sitemap() {
-  const base = "https://ceylonra.eu.cc";
+  const base = PLATFORM_URL;
 
   return [
     { url: base,              changeFrequency: "weekly",  priority: 1 },

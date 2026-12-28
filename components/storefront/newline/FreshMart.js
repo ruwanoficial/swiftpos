@@ -1,3 +1,4 @@
+import { PLATFORM_URL } from "@/lib/utils/domains.mjs";
 import ShopGuide from "./ShopGuide";
 import { campaigns, kitchen, spotlight } from "./marketCampaigns";
 import { departmentIcon } from "@/components/DepartmentIcon";
@@ -898,7 +899,7 @@ export default function FreshMart({
             </span>
             <a href={url("privacy")}>Privacy policy</a>
             <a href={url("terms")}>Terms</a>
-            <a href="https://ceylonra.eu.cc/">
+            <a href={PLATFORM_URL + "/"}>
               POS with a Built-in Website by <b>Ceylonra</b>
             </a>
           </div>
