@@ -75,7 +75,7 @@ export default function AboutPage() {
               <h2 className="text-2xl font-bold">What we built</h2>
             </div>
             <p className="text-white/60 leading-relaxed mb-4">
-              SwiftPOS is a fully cloud-based platform built on modern technology — Next.js, Supabase (PostgreSQL), and deployed globally on Vercel. It's multi-tenant from day one, meaning your data is completely isolated and protected.
+              SwiftPOS runs in the cloud, so you can manage sales, stock and your online shop from a browser.
             </p>
             <p className="text-white/60 leading-relaxed">
               We designed every feature around real Sri Lankan shop workflows: WhatsApp as the primary communication channel, LKR pricing, bank transfer payments, multi-staff with flexible roles, and an online storefront that works on the mobile-first Sri Lankan internet.
@@ -172,10 +172,10 @@ export default function AboutPage() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
             {[
-              { name: "Next.js 15", role: "Frontend & API" },
+              { name: "Next.js", role: "Frontend & API" },
               { name: "Supabase", role: "Database & Auth" },
               { name: "PostgreSQL", role: "Data storage" },
-              { name: "Vercel", role: "Hosting & CDN" },
+              { name: "Cloud hosting", role: "Website delivery" },
             ].map(t => (
               <div key={t.name} className="bg-white/5 border border-white/8 rounded-xl p-3 text-center">
                 <p className="font-bold text-white text-sm">{t.name}</p>
@@ -184,7 +184,7 @@ export default function AboutPage() {
             ))}
           </div>
           <p className="text-white/50 text-sm leading-relaxed">
-            Multi-tenant from day one — your data is completely isolated from every other shop via row-level security policies at the database level. Hosted on AWS infrastructure through Supabase, deployed globally via Vercel's edge network for the fastest load times in Sri Lanka.
+            Each shop has its own workspace. Your team can manage the register and storefront from the same account, and Ceylonra can help connect your own domain.
           </p>
         </div>
       </section>

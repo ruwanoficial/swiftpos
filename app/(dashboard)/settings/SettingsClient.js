@@ -3,7 +3,8 @@ import ShopGuide from "@/components/dashboard/ShopGuide";
 import {logoStyle,logoWidth} from "@/lib/utils/print-logo.mjs";
 import { Store as UiStore, Receipt as UiReceipt, ChartColumn as UiChartColumn, Globe as UiGlobe, CreditCard as UiCreditCard, Package as UiPackage, ShoppingCart as UiShoppingCart, CircleCheck as UiCircleCheck, Settings as UiSettings, Info as UiInfo, AlarmClock as UiAlarmClock } from "lucide-react";
 
-import { Keyboard, ArrowLeft,ArrowUpRight,ExternalLink,Image as ImageIcon,LayoutGrid,Paintbrush,PanelsTopLeft,Search,Tags } from "lucide-react";
+import DomainPanel from "@/components/DomainPanel";
+import { MessageCircle,Phone,Keyboard, ArrowLeft,ArrowUpRight,ExternalLink,Image as ImageIcon,LayoutGrid,Paintbrush,PanelsTopLeft,Search,Tags } from "lucide-react";
 import { CategoriesTab } from "../storefront-admin/StorefrontAdminClient";
 import {switchDesign,designId} from "@/components/storefront/newline/designs.mjs"
 import ThemePreview from "@/components/storefront/newline/ThemePreview"
@@ -644,6 +645,8 @@ function StorefrontTab({ categories, shop,onSaved }) {
   const [section,setSection]=useState("themes")
   const [categoriesOpened,setCategoriesOpened]=useState(false)
   const [baseline,setBaseline]=useState(form)
+  const [locks,setLocks]=useState({})
+  const domainDraft=["storefront_custom_domain","pos_custom_domain"].some(key=>form[key]!==baseline[key])
   const dirty=JSON.stringify(form)!==JSON.stringify(baseline)
   const [previewPage,setPreviewPage]=useState("home")
   const formRef=useRef(null)
@@ -899,28 +902,34 @@ function StorefrontTab({ categories, shop,onSaved }) {
 </div>
 <div className="sf-section" data-section="domains" hidden={section!=="domains"}>
       {/* Custom domain */}
-      <SettingsCard title="Custom Domains" description="Point your customer website and private POS/admin URL to this shop.">
+      <SettingsCard title="Custom Domains" description="Choose your customer website address and an optional staff login address.">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field
-            label="Storefront domain"
+            label={locks.storefront?"Storefront domain · Locked":"Storefront domain"} disabled={locks.storefront}
             value={form.storefront_custom_domain}
             onChange={(v) => update("storefront_custom_domain", v)}
             placeholder="myshop.lk or www.myshop.lk"
           />
           <Field
-            label="POS/admin domain"
+            label={locks.pos?"POS/admin domain · Locked":"POS/admin domain"} disabled={locks.pos}
             value={form.pos_custom_domain}
             onChange={(v) => update("pos_custom_domain", v)}
             placeholder="pos.myshop.lk"
           />
         </div>
-        <div className="mt-4 rounded-xl p-4 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20">
-          <p className="text-sm font-semibold text-blue-900 dark:text-blue-300 mb-3">DNS Setup Instructions</p>
-          <div className="space-y-2 text-xs text-blue-800 dark:text-blue-300">
-            <p className="font-semibold">Connect your shop domain</p>
-          <p>Save the customer domain here and enable the storefront. Leave POS blank to keep using SwiftPOS for staff.</p>
-          <p>In Vercel, add the root domain and www to this production project under Settings → Domains. Add the POS address separately if needed.</p>
-          <p>At your DNS provider, use the exact records Vercel displays for each address. Wait for Valid Configuration and HTTPS, then test both addresses.</p>
+        <div className="mt-5 rounded-xl border border-violet-200 bg-violet-50 p-5 text-sm text-slate-800 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-slate-200">
+          <h3 className="font-semibold">Connect your domain with Ceylonra</h3>
+          <ol className="my-4 list-decimal space-y-3 pl-5">
+            <li>Enter the domain you own for your website, such as <strong>myshop.lk</strong>. For a separate staff login, use a different address such as <strong>pos.myshop.lk</strong>. Leave either field blank to keep the standard address.</li>
+            <li>Save your changes. For a public website, turn on <strong>Enable storefront</strong> under Themes. Saving the address alone does not connect it.</li>
+            <li>Request DNS setup below. Return here for your records, add them at your domain provider, then ask us to verify the connection.</li>
+          </ol>
+          {domainDraft && <p className="mb-3 font-semibold">Save changes first. Replacing or removing a domain cancels its request and clears its records.</p>}
+          {section==="domains" && !domainDraft && <DomainPanel key={JSON.stringify([baseline.storefront_custom_domain,baseline.pos_custom_domain])} saved={baseline} shop={shop} setLocks={setLocks}/>}
+          <div className="mt-5 flex flex-wrap items-center gap-4">
+            Need help?
+            <a className="inline-flex items-center gap-2 font-semibold" href="https://wa.me/94773705634" target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/>WhatsApp</a>
+            <a href="tel:+94773705634" className="inline-flex items-center gap-2 font-semibold"><Phone size={16}/>077 370 5634</a>
           </div>
         </div>
       </SettingsCard>
@@ -1255,7 +1264,7 @@ function SettingsCard({ title, description, children }) {
   );
 }
 
-function Field({ label, type = "text", value, onChange, placeholder, required, prefix, step, className = "" }) {
+function Field({ disabled, label, type = "text", value, onChange, placeholder, required, prefix, step, className = "" }) {
   return (
     <div className={className}>
       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
@@ -1266,7 +1275,7 @@ function Field({ label, type = "text", value, onChange, placeholder, required, p
           <span className="absolute left-3 text-sm text-gray-400 pointer-events-none">{prefix}</span>
         )}
         <input type={type} value={value} onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder} required={required} step={step}
+          disabled={disabled} placeholder={placeholder} required={required} step={step}
           className={`w-full h-10 px-3 rounded-xl text-sm border bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 transition-shadow ${prefix ? "pl-7" : ""}`}
         />
       </div>

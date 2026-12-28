@@ -48,7 +48,7 @@ export default async function Email({ searchParams }) {
           ))}
         </dl>
         <p className="text-slate-300 text-sm">
-          Set EMAIL_FROM to a verified Resend sender in Vercel. Test messages go
+          Set EMAIL_FROM to a verified Resend sender in the application environment. Test messages go
           only to {email}.
         </p>
         <form action={test}>
