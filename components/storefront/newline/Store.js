@@ -870,7 +870,7 @@ export default function Store({
           </>
         ) : page === "account" ? (
           <Account products={products} {...props} money={money} />
-        ) : ["checkout", "contact", "business", "repairs"].includes(page) ? (
+        ) : ["checkout", "business", "repairs"].includes(page) ? (
           ready && (
             <Forms
               {...props}
@@ -923,7 +923,7 @@ export default function Store({
             </section>
           </div>
         ) : (
-          <Info {...props} page={page} />
+          <Info {...props} page={page} categories={categories} SocialIcon={SocialIcon} />
         )}
       </main>
       <footer>

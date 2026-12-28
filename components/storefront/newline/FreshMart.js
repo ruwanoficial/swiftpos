@@ -1,3 +1,4 @@
+import ShopGuide from "./ShopGuide";
 import { campaigns, kitchen, spotlight } from "./marketCampaigns";
 import { departmentIcon } from "@/components/DepartmentIcon";
 import { useState, useEffect } from "react";
@@ -627,29 +628,6 @@ export default function FreshMart({
       return <MarketAccount {...{ shop, f, pack, money, url }} />;
     if (["wishlist", "cart"].includes(page)) return shopping();
     if (page === "brands") return brandLinks();
-    if (page === "contact")
-      return (
-        <section className="fm-band">
-          <h1>Visit {shop.name}</h1>
-          {(shop.ts.contact?.map_query || shop.address) && (
-            <iframe
-              style={{
-                width: "100%",
-                height: 360,
-                borderRadius: 22,
-                marginTop: 24,
-              }}
-              loading="lazy"
-              title="Store location"
-              src={
-                "https://www.google.com/maps?q=" +
-                encodeURIComponent(shop.ts.contact?.map_query || shop.address) +
-                "&output=embed"
-              }
-            />
-          )}
-        </section>
-      );
     if (page === "product") {
       const p = products.find((p) => p.id === currentId);
       return (
@@ -724,6 +702,7 @@ export default function FreshMart({
           shop.description ||
           "Explore our shelves online and choose your groceries in store.",
       ],
+      contact:["Get in touch",""],
       terms: [
         "Terms of use",
         f.terms ||
@@ -744,22 +723,9 @@ export default function FreshMart({
       ],
       faq: ["Common questions", ""],
     }[page] || ["Store pickup", "Pickup is currently unavailable."];
-    return (
-      <section className="fm-paper">
-        <h1>{title}</h1>
-        <p>{body}</p>
-        {page === "faq" &&
-          split(
-            f.faq ||
-              "How do I save a list?|Select Add to list on any product. Your list stays in this browser.\nWhere do I pay?|Pay at the supermarket counter.",
-          ).map(([q, a]) => (
-            <details key={q}>
-              <summary>{q}</summary>
-              <p>{a}</p>
-            </details>
-          ))}
-      </section>
-    );
+    const questions=split(f.faq||("How do I save a list?|Select Add to list on any product. Your list stays in this browser.\nWhere do I pay?|Pay at the supermarket counter."+(pickup?"\nHow does pickup work?|Request eligible items from your list, then check My pickups for updates.":"")))
+    const entries=body?.split(/\n\s*\n/).map(p=>["",p])||[]
+    return <ShopGuide {...{shop,url,page,categories,SocialIcon,title}} rows={page==="faq"?questions:entries}/>
   }
   const nav = [
     ["", "Home", Home],
@@ -826,7 +792,7 @@ export default function FreshMart({
           </button>
         )}
         {content()}
-        {visit}
+        {["home","products","product","category","deals","wishlist","brands"].includes(page)&&visit}
       </main>
       <footer>
         <div className="fm-wrap">

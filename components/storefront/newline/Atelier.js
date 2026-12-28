@@ -1,3 +1,4 @@
+import ShopGuide from "./ShopGuide";
 import { CampaignRail, Lookbook, Services } from "./AtelierFeatures";
 import { useRef, useState } from "react";
 import {
@@ -711,57 +712,7 @@ export default function Atelier({
               ],
             ]
           : parts;
-    return (
-      <section className="at-wrap at-band at-info">
-        <div>
-          <small>{shop.name}</small>
-          <h1>
-            {page === "about"
-              ? shop.ts.about?.title || labels.about
-              : labels[page] || heading}
-          </h1>
-          {text.map(([h, p], i) =>
-            page === "faq" && h ? (
-              <details className="at-question" key={i}>
-                <summary>
-                  {h}
-                  <ChevronDown />
-                </summary>
-                <p>{p}</p>
-              </details>
-            ) : (
-              <article
-                key={i}
-                className={page === "delivery" && !custom ? "at-stage" : ""}
-              >
-                {page === "delivery" && !custom && <small>Step 0{i + 1}</small>}
-                {h && <h3>{h.replace(/^0\d +/, "")}</h3>}
-                <p>{p}</p>
-              </article>
-            ),
-          )}
-
-          <nav className="at-help-nav" aria-label="Explore the shop">
-            {["products", "account", "delivery", "returns", "faq", "contact"]
-              .filter((k) => k !== page && allowed(k))
-              .map((k) => (
-                <a className="at-under" key={k} href={url(k)}>
-                  {k === "account" ? "Track my order" : labels[k]}{" "}
-                  <ArrowUpRight />
-                </a>
-              ))}
-          </nav>
-          <BuyerHelp shop={shop} />
-        </div>
-        {photo(
-          (page === "about" && shop.ts.about?.image_url) ||
-            (!theme&&["faq", "returns"].includes(page)
-              ? a.linen || "/themes/atelier/linen.webp"
-              : story),
-          "",
-        )}
-      </section>
-    );
+    return <ShopGuide {...{shop,url,page,categories,SocialIcon}} title={labels[page]||heading} rows={text}/>;
   }
   return (
     <div
@@ -917,7 +868,7 @@ export default function Atelier({
           <div className="nl at-shared">
             <Account shop={shop} url={url} products={products} money={money} />
           </div>
-        ) : ["checkout", "contact"].includes(page) ? (
+        ) : page === "checkout" ? (
           ready && (
             <div className="nl at-shared">
               <Forms
@@ -947,7 +898,7 @@ export default function Atelier({
         </div>
         <div>
           <small>Customer care</small>
-          {["delivery", "returns", "faq", "contact", "account"]
+          {["about","delivery", "returns", "faq", "contact", "account"]
             .filter(allowed)
             .map((k) => (
               <a key={k} href={url(k)}>
@@ -979,7 +930,7 @@ export default function Atelier({
           <span>
             © {new Date().getFullYear()} {shop.name}
           </span>
-          {["privacy", "terms"].map((k) => (
+          {["privacy", "terms"].filter(allowed).map((k) => (
             <a key={k} href={url(k)}>
               {labels[k]}
             </a>

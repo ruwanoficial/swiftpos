@@ -125,57 +125,12 @@ export default function Forms({ shop, url, page, cart, total, clear, money }) {
         <Details shop={shop} />
       </section>
     );
-  const location = shop.ts.contact?.map_query?.trim() || shop.address;
-  const maps = shop.ts.contact?.maps_url?.trim();
-  const directions = /^https:\/\//i.test(maps)
-    ? maps
-    : location
-      ? "https://www.google.com/maps/search/?api=1&query=" +
-        encodeURIComponent(location)
-      : null;
   return (
     <>
-      {page === "contact" && (
-        <section className="visit">
-          <div>
-            <span className="visit-label">{shop.name}</span>
-            <h1>Get in touch</h1>
-            <p>
-              Need help choosing a product or checking an order? Call us, send a message or visit the shop.
-            </p>
-            <Details shop={shop} />
-            <nav>
-              {directions && (
-                <a
-                  target="_blank"
-                  rel="noreferrer"
-                  className="link"
-                  href={directions}
-                >
-                  Get directions ↗
-                </a>
-              )}
-            </nav>
-          </div>
-          {location && (
-            <iframe
-              title={"Map of " + shop.name}
-              loading="lazy"
-              allowFullScreen
-              referrerPolicy="no-referrer-when-downgrade"
-              src={
-                "https://www.google.com/maps?q=" +
-                encodeURIComponent(location) +
-                "&z=16&output=embed"
-              }
-            />
-          )}
-        </section>
-      )}
       {(business || repair) && (
         <Story shop={shop} url={url} business={business} full />
       )}
-      {page !== "contact" && (
+
         <form id="customer" className="two service" onSubmit={send}>
           <div className="panel fields">
             <h1>
@@ -316,7 +271,7 @@ export default function Forms({ shop, url, page, cart, total, clear, money }) {
             </section>
           ) : (
             <section className="panel summary">
-              <h2>{page === "contact" ? "Shop details" : "Visit or call"}</h2>
+              <h2>Visit or call</h2>
               <Details shop={shop} />
               {repair && (
                 <p>
@@ -327,7 +282,6 @@ export default function Forms({ shop, url, page, cart, total, clear, money }) {
             </section>
           )}
         </form>
-      )}
     </>
   );
 }

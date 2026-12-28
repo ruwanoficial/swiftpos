@@ -1,3 +1,4 @@
+import ShopGuide from "./ShopGuide";
 import { useEffect, useRef, useState } from "react";
 import {
   HeartPulse,
@@ -731,63 +732,9 @@ export default function CarePoint({
           )}
         </section>
       );
-    return (
-      <section className="cp-section cp-info">
-        <h1>
-          {page === "about" ? shop.ts.about?.title || pages.about : pages[page]}
-        </h1>
-        {page === "brands" ? (
-          labels
-        ) : page === "faq" ? (
-          faq
-        ) : page === "contact" ? (
-          <div className="cp-location">
-            <div>
-              <h2>{shop.name}</h2>
-              {contacts}
-              <a className="cp-action" href={directions}>
-                Get directions <MapPin />
-              </a>
-            </div>
-            {map && (
-              <iframe
-                loading="lazy"
-                title="Pharmacy location"
-                src={
-                  "https://www.google.com/maps?q=" +
-                  encodeURIComponent(map) +
-                  "&output=embed"
-                }
-              />
-            )}
-          </div>
-        ) : page === "about" ? (
-          <>
-            <div className="cp-location">
-              <p>
-                {f.about ||
-                  shop.ts.about?.body ||
-                  shop.description ||
-                  defaults.about}
-              </p>
-              <img
-                src={
-                  f.aboutPhoto ||
-                  shop.ts.about?.image_url ||
-                  f.cover ||
-                  art + "counter.webp"
-                }
-                alt=""
-              />
-            </div>
-            {services}
-          </>
-        ) : (
-          <p>{text(page)}</p>
-        )}
-        {page !== "contact" && pharmacist}
-      </section>
-    );
+
+    if(page==="brands")return <section className="cp-section cp-info"><h1>{pages.brands}</h1>{labels}</section>
+    return <ShopGuide {...{shop,url,page,categories,SocialIcon}} title={pages[page]} rows={page==="faq"?pairs(text("faq")):(text(page)||"").split(/\n\s*\n/).map(p=>["",p])}>{services}</ShopGuide>
   }
   const links = nav.map((k) => (
     <a key={k} href={url(k)} aria-current={page === k ? "page" : undefined}>

@@ -1,3 +1,4 @@
+import ShopGuide from "./ShopGuide";
 import { resolveTarget } from "./catalog.mjs";
 import { useState, useRef } from "react";
 import {
@@ -11,7 +12,7 @@ import {
   Mail,
   MessageCircle,
   Quote,
-  Plus,
+
   Building2,
   Wrench,
 } from "lucide-react";
@@ -421,8 +422,8 @@ export function Feedback({ shop, url }) {
     </section>
   );
 }
-export function Info({ page, shop, url }) {
-  const [heading, ...parts] = infoPages(shop)[page],
+export function Info({ page, shop, url, categories, SocialIcon }) {
+  const [heading, ...parts] = infoPages(shop)[page]||[],
     about = shop.ts.about || {},
     n = shop.ts.newline || {};
   const body =
@@ -436,57 +437,8 @@ export function Info({ page, shop, url }) {
           return lines.length ? [h, lines.join("\n")] : ["", h];
         })
     : parts;
-  const image =
-    (page === "about" && about.image_url) ||
-    "/themes/newline/" +
-      (["returns", "faq"].includes(page)
-        ? "repair"
-        : page === "delivery"
-          ? "laptop"
-          : "office") +
-      ".webp";
-  return (
-    <>
-      <section
-        className="pageIntro"
-        style={{ "--photo": "url(" + JSON.stringify(image) + ")" }}
-      >
-        <div className="kicker">{shop.name}</div>
-        <h1>
-          {page === "about" ? about.title || "About " + shop.name : heading}
-        </h1>
-      </section>
-      <div className="reading">
-        <div>
-          {sections.map(([h, p], i) =>
-            page === "faq" && h ? (
-              <details key={i}>
-                <summary>
-                  {h}
-                  <Plus />
-                </summary>
-                <p>{p}</p>
-              </details>
-            ) : (
-              <section key={i}>
-                <span>{String(i + 1).padStart(2, "0")}</span>
-                <div>
-                  <h2>{h.replace(/^0\d +/, "")}</h2>
-                  <p>{p}</p>
-                </div>
-              </section>
-            ),
-          )}
-        </div>
-        <aside>
-          <h3>Talk to our team</h3>
-          <Details shop={shop} />
-          <a className="link" href={url("products")}>
-            Shop all products <ArrowRight />
-          </a>
-        </aside>
-      </div>
-      {page === "about" && <Story shop={shop} url={url} />}
-    </>
-  );
+
+return <ShopGuide {...{shop,url,page,categories,SocialIcon}} title={heading} rows={sections}>
+{page==="about"&&<Story shop={shop} url={url}/>}
+</ShopGuide>
 }

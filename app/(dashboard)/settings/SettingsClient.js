@@ -559,11 +559,16 @@ function StorefrontTab({ categories, shop,onSaved }) {
       },
       about: {
         enabled: currentThemeSettings.about?.enabled ?? true,
+        highlights: currentThemeSettings.about?.highlights??"",
+        showHighlights: currentThemeSettings.about?.showHighlights??true,
         title: currentThemeSettings.about?.title ?? "About Us",
         body: currentThemeSettings.about?.body ?? shop.description ?? "",
         image_url: currentThemeSettings.about?.image_url ?? "",
       },
       contact: {
+        image_url: currentThemeSettings.contact?.image_url??"",
+        title: currentThemeSettings.contact?.title ?? "",
+        intro: currentThemeSettings.contact?.intro ?? "",
         enabled: currentThemeSettings.contact?.enabled ?? true,
         phone: currentThemeSettings.contact?.phone ?? shop.phone ?? "",
         email: currentThemeSettings.contact?.email ?? shop.email ?? "",
@@ -750,6 +755,8 @@ function StorefrontTab({ categories, shop,onSaved }) {
                 placeholder="Tell customers your story..."
                 className="w-full rounded-xl px-3 py-2.5 text-sm border bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none"
               />
+              <label className="block text-sm"><input type="checkbox" checked={form.theme_settings.about.showHighlights!==false} onChange={e=>updateTheme("about","showHighlights",e.target.checked)}/> Show About highlights</label>
+              <label className="block text-sm">About highlights, one per line (Heading | Description)<textarea className="block w-full p-3 rounded-lg bg-transparent border" rows={4} placeholder="Leave blank to use the theme defaults" value={form.theme_settings.about.highlights||""} onChange={e=>updateTheme("about","highlights",e.target.value)}/></label>
               <Field label="About Image URL" value={form.theme_settings.about.image_url} onChange={(v) => updateTheme("about", "image_url", v)} />
             </div>
 
@@ -758,6 +765,9 @@ function StorefrontTab({ categories, shop,onSaved }) {
                 <p className="font-semibold text-sm text-gray-900 dark:text-white">Contact page</p>
                 <Toggle checked={form.theme_settings.contact.enabled} onChange={(v) => updateTheme("contact", "enabled", v)} />
               </div>
+              <Field label="Contact image URL" value={form.theme_settings.contact.image_url||""} onChange={v=>updateTheme("contact","image_url",v)}/>
+              <Field label="Contact page heading" value={form.theme_settings.contact.title||""} onChange={v=>updateTheme("contact","title",v)} placeholder="Get in touch"/>
+              <Field label="Contact introduction" value={form.theme_settings.contact.intro||""} onChange={v=>updateTheme("contact","intro",v)} placeholder="Leave blank for the theme introduction"/>
               <Field label="Contact Phone" value={form.theme_settings.contact.phone} onChange={(v) => updateTheme("contact", "phone", v)} />
               <Field label="Contact Email" value={form.theme_settings.contact.email} onChange={(v) => updateTheme("contact", "email", v)} />
               <Field label="Contact Address" value={form.theme_settings.contact.address} onChange={(v) => updateTheme("contact", "address", v)} />
