@@ -28,7 +28,7 @@ export const pages = {
 export function visible(shop, k) {
   if(shop.theme_settings?.template==="carepoint")return (k!=="deals"||shop.theme_settings.carepoint?.offers!==false&&shop.storefront_show_prices!==false)&&!["account","repairs","business","delivery","checkout","cart"].includes(k)&&shop.theme_settings?.[k]?.enabled!==false;
   if(shop.theme_settings?.template==="freshmart")return !["repairs","business","delivery","checkout","cart"].includes(k)&&shop.theme_settings?.[k]?.enabled!==false;
-  if(["signal","soma"].includes(shop.theme_settings?.template))return !["repairs","business"].includes(k)&&shop.theme_settings?.[k]?.enabled!==false;
+  if(["signal","soma","torque"].includes(shop.theme_settings?.template))return !["repairs","business"].includes(k)&&shop.theme_settings?.[k]?.enabled!==false;
   if(shop.theme_settings?.template==="atelier")return !["repairs","business","brands"].includes(k)&&shop.theme_settings?.[k]?.enabled!==false;
   return (
     shop.theme_settings?.newline?.[k] !== false &&

@@ -1,17 +1,23 @@
 "use client";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { defaults as torqueDefaults } from "./torque.mjs";
 import { defaults as somaDefaults } from "./soma.mjs";
 import { defaults as signalDefaults, pages } from "./signal.mjs";
 
 export default function SignalEditor({
+  torque = false,
   soma = false,
   value: f = {},
   categories,
   change: set,
   shopId,
 }) {
-  const defaults = soma ? somaDefaults : signalDefaults;
+  const defaults = torque
+    ? torqueDefaults
+    : soma
+      ? somaDefaults
+      : signalDefaults;
   const [status, warn] = useState("");
   const style =
     "block w-full my-2 rounded-lg border bg-transparent p-2 dark:bg-slate-900";
@@ -35,7 +41,7 @@ export default function SignalEditor({
             const bucket = createClient().storage.from("shop-logos"),
               key =
                 shopId +
-                (soma ? "/soma-" : "/signal-") +
+                (torque ? "/torque-" : soma ? "/soma-" : "/signal-") +
                 crypto.randomUUID() +
                 "." +
                 file.type.split("/")[1];
@@ -114,7 +120,20 @@ export default function SignalEditor({
         "Show sample products until the first inventory item is added",
         true,
       )}
-      {soma ? (
+      {torque ? (
+        <>
+          <p>
+            Use the SKU as the part number. Add one line per vehicle in the
+            product description using this format
+          </p>
+          <code>Fits: Toyota | Corolla | 2014-2018</code>
+          <p>
+            Use a single year or an inclusive range. Only list verified
+            applications. Add engine and trim restrictions in the description.
+          </p>
+          {field("note", "Product fitment reminder", 2)}
+        </>
+      ) : soma ? (
         <>
           <p>
             Add shades, scents and pack sizes as product variants. Use product
@@ -160,7 +179,13 @@ export default function SignalEditor({
       <details>
         <summary>Product sections and promotions</summary>
         {field("featured", "Featured heading")}
-        {soma ? (
+        {torque ? (
+          <>
+            {flag("finder", "Show vehicle finder", true)}
+            {field("finderTitle", "Finder heading")}
+            {field("collections", "Category heading")}
+          </>
+        ) : soma ? (
           <>
             {flag("ritual", "Show routine finder", true)}
             {field("routine", "Routine heading")}
@@ -185,7 +210,7 @@ export default function SignalEditor({
             {destination("link" + k)}
             {upload(
               "banner" + k,
-              soma ? "Spotlight photo" : "Product photo on white",
+              soma || torque ? "Spotlight photo" : "Product photo on white",
             )}
           </div>
         ))}

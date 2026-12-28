@@ -62,6 +62,7 @@ const highlights = {
       "Review the warranty details for your model or ask the team to confirm them.",
     ],
   ],
+  torque:[[Search,"Start with the number","Look for the reference stamped on your original part or its packaging."],[Layers,"Match the specification","Compare the engine, trim and production year before selecting a variant."],[MessageCircle,"Check with the shop","Send a clear photo of the old part and its reference if you are unsure."]],
   soma: [
     [
       Palette,
@@ -116,6 +117,7 @@ const profiles = {
     "Explore phones, wearables and accessories. Choose a colour and storage capacity, then check the warranty on the exact model.",
     "Tell us your phone model or budget for help with storage, compatibility and availability.",
   ],
+  torque:["hero","Parts for your next repair","Explore replacement parts and service essentials. Search by part number or browse by department, then confirm the application with our team.","Include your vehicle make, model, year, engine and the part number when contacting us."],
   soma: [
     "hero",
     "A closer look at our collection",

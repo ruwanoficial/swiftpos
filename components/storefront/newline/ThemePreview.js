@@ -1,4 +1,5 @@
 "use client";
+import {torqueSamples} from "./torque.mjs";
 import {somaSamples} from "./soma.mjs";
 import {signalSamples} from "./signal.mjs";
 import { carePreview } from "./carepoint.mjs";
@@ -157,7 +158,7 @@ export default function ThemePreview({ form, shop }) {
               preview
               shop={preview}
               page="home"
-              {...(ts.template==="soma"&&ts.soma?.samples!==false&&data.empty?somaSamples(preview,true):ts.template==="signal"&&ts.signal?.samples!==false&&data.empty?signalSamples(preview,true):ts.template === "carepoint"
+              {...(ts.template==="torque"&&ts.torque?.samples!==false&&data.empty?torqueSamples(preview,true):ts.template==="soma"&&ts.soma?.samples!==false&&data.empty?somaSamples(preview,true):ts.template==="signal"&&ts.signal?.samples!==false&&data.empty?signalSamples(preview,true):ts.template === "carepoint"
                 ? carePreview(preview, data)
                 : ts.template === "atelier" &&
                     ts.atelier?.samples !== false &&

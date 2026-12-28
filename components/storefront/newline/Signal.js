@@ -368,7 +368,7 @@ function SignalHome({
   );
 }
 
-function SignalHeader({
+export function SignalHeader({Icon=Bars,placeholder="Search phones, brands and accessories",match,
   shop,
   name,
   url,
@@ -382,7 +382,7 @@ function SignalHeader({
   const matches = query.trim()
     ? products
         .filter((p) =>
-          p.name.toLowerCase().includes(query.trim().toLowerCase()),
+          match?match(p,query):p.name.toLowerCase().includes(query.trim().toLowerCase()),
         )
         .slice(0, 5)
     : [];
@@ -397,7 +397,7 @@ function SignalHeader({
           <Menu />
         </button>
         <a className="sg-logo" href={url("")}>
-          {!shop.logo && <Bars />}
+          {!shop.logo && <Icon />}
           {name}
         </a>
         <form
@@ -411,7 +411,7 @@ function SignalHeader({
           <input
             name="q"
             aria-label="Search shop"
-            placeholder="Search phones, brands and accessories"
+            placeholder={placeholder}
             value={query}
             onChange={(e) => set(e.target.value)}
             autoComplete="off"

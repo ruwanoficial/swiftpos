@@ -195,6 +195,7 @@ export default function Atelier({
                   {p.variants.length} option{p.variants.length > 1 ? "s" : ""}
                 </small>
               )}
+              {theme?.Code&&<theme.Code p={p}/>}
               {theme?.Compare&&<theme.Compare p={p}/>}
             </article>
           );
@@ -521,7 +522,7 @@ export default function Atelier({
                 </button>
               </div>
             )}
-            {!shop.sample && digits && (
+            {!theme?.Code && !shop.sample && digits && (
               <a
                 className="at-under"
                 target="_blank"
@@ -545,7 +546,7 @@ export default function Atelier({
                 <p>{p.description}</p>
               </details>
             )}
-            {theme?<>{theme.Compare?<>{p.warranty&&<p>{p.warranty}</p>}<theme.Compare p={p}/></>:<theme.Details {...{a,p}}/>}</>:<><details>
+            {theme?<>{theme.Compare?<>{p.warranty&&<p>{p.warranty}</p>}<theme.Compare p={p}/></>:<theme.Details {...{a,p,digits,shop,option}}/>}</>:<><details>
               <summary>
                 Size & fit <ChevronDown />
               </summary>
@@ -716,7 +717,7 @@ export default function Atelier({
   }
   return (
     <div
-      className={theme?"atelier "+theme.id:"atelier"}
+      className={theme?"atelier "+(theme.classes||theme.id):"atelier"}
       style={{ "--ink": /^#[0-9a-f]{6}$/i.test(a.ink) ? a.ink : theme?theme.ink||"#10172a":"#28261f" }}
     >
       <div className="at-ann">
