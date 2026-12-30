@@ -120,6 +120,8 @@ function rewriteToStorefront(request, shopSlug, host) {
 export async function proxy(request) {
   const { nextUrl } = request;
   const pathname = nextUrl.pathname;
+  // Email clients and sandboxed previews fetch the logo without a session.
+  if (pathname === "/ceylonra-mail.png") return NextResponse.next();
   if (pathname.startsWith("/themes/haven/") || pathname.startsWith("/themes/torque/") || pathname.startsWith("/themes/soma/") || pathname.startsWith("/themes/signal/") || pathname.startsWith("/themes/carepoint/") || pathname.startsWith("/themes/newline/") || pathname.startsWith("/themes/atelier/") || pathname.startsWith("/themes/freshmart/")) return NextResponse.next();
   const host = normalizeHost(
     request.headers.get("x-forwarded-host") ?? request.headers.get("host"),

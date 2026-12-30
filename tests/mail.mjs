@@ -99,3 +99,9 @@ assert(
   order.html.includes("Tea &amp; coffee") && !order.html.includes("<Test>"),
 );
 assert(order.text.includes("Bank transfer") && order.text.includes("200.00"));
+
+for (const { html } of [...authTemplates, welcome, otp]) {
+  assert.ok(html.includes('bgcolor="#193fb9"'));
+  assert.ok(html.includes('bgcolor="#ee5e22"'));
+  assert.doesNotMatch(html, /<img\b/i);
+}
