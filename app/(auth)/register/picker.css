@@ -1,0 +1,112 @@
+.reg-option {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid #dedfe6;
+  border-radius: 14px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.reg-option[data-selected="true"] {
+  background: #eff6ff;
+  border-color: #4676cd;
+}
+.reg-option button,
+.reg-preview button {
+  cursor: pointer;
+}
+.reg-select {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  flex: 1;
+  padding: 10px;
+  min-width: 0;
+}
+.reg-select img {
+  width: clamp(50px, 13vw, 82px);
+  height: 76px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.reg-select strong {
+  display: block;
+  font-size: 14px;
+}
+.reg-select small {
+  font-size: 11px;
+  font-weight: 600;
+  color: #1757ba;
+  display: block;
+}
+.reg-select span span {
+  display: block;
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.35;
+  margin-top: 4px;
+}
+.reg-view {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #1d4ed8;
+  padding: 10px;
+}
+.reg-preview {
+  width: min(94vw, 1250px);
+  height: 92dvh;
+  margin: auto;
+  background: white;
+  color: #193431;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.reg-preview[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.reg-preview::backdrop {
+  background: #071f20ba;
+}
+.reg-preview .studio-preview {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: #f4f5f6;
+}
+.reg-preview .studio-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+}
+.reg-preview .studio-controls strong {
+  margin-right: auto;
+}
+.reg-preview .studio-controls button {
+  padding: 6px;
+  border-radius: 6px;
+}
+.reg-preview .studio-controls button[aria-pressed="true"] {
+  background: #dce8ff;
+  color: #164dbb;
+}
+.reg-preview .studio-window {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+.reg-preview iframe {
+  position: absolute;
+  inset: 0;
+  border: none;
+  background: white;
+  transform-origin: top left;
+}
+body:has(.reg-preview[open]) {
+  overflow: hidden;
+}

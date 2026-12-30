@@ -1,4 +1,5 @@
 "use client";
+import { havenSamples } from "./haven.mjs"
 import { torqueSamples } from "./torque.mjs";
 import { somaSamples } from "./soma.mjs";
 import { signalSamples } from "./signal.mjs";
@@ -202,7 +203,7 @@ export default function ThemePreview({ demo=false,categoryPlan,form, shop, page 
               preview
               shop={preview}
               page={current}
-              {...(ts.template === "torque" &&
+              {...(ts.template==="haven"&&ts.haven?.samples!==false&&data.empty?havenSamples(preview,true):ts.template === "torque" &&
               ts.torque?.samples !== false &&
               data.empty
                 ? torqueSamples(preview, true)

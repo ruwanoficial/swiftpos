@@ -1,3 +1,4 @@
+import {havenSamples} from "./haven.mjs"
 import {visibleCategories} from "@/lib/storeCategories.mjs"
 import {torqueSamples} from "./torque.mjs";
 import {somaSamples} from "./soma.mjs";
@@ -104,7 +105,7 @@ export async function newlinePage(params, page) {
 
   const inventory=await publicCatalog(shop)
  const {prices,expiredTrial,subscription}=inventory
- const samples={torque:torqueSamples,soma:somaSamples,signal:signalSamples,carepoint:careSamples,atelier:atelierSamples}
+ const samples={haven:havenSamples,torque:torqueSamples,soma:somaSamples,signal:signalSamples,carepoint:careSamples,atelier:atelierSamples}
  const demo=inventory.empty&&Object.hasOwn(samples,ts.template)&&ts[ts.template]?.samples!==false&&["home","products","product","category","deals","brands"].includes(page)?samples[ts.template]({ts,prices}):null
  const list=demo?.products??inventory.list,cats=demo?.categories??inventory.cats,brands=demo?.brands??inventory.brands
   const current =
@@ -148,7 +149,7 @@ export async function newlinePage(params, page) {
     ts,
     description: shop.description,
     tagline: shop.storefront_tagline,
-    announcement: shop.storefront_announcement || (care||fresh||ts.template==="torque"||ts.template==="soma"||ts.template==="signal"||ts.template==="atelier"?"":shop.storefront_banner_text),
+    announcement: shop.storefront_announcement || (care||fresh||ts.template==="haven"||ts.template==="torque"||ts.template==="soma"||ts.template==="signal"||ts.template==="atelier"?"":shop.storefront_banner_text),
     color: shop.storefront_primary_color,
     accent: shop.storefront_accent_color,
     phone: contact.phone || shop.phone || shop.whatsapp,
@@ -283,7 +284,7 @@ export const publicCatalog = cache(async (shop) => {
       };
     });
   // Hidden inventory still belongs to an established shop.
- const empty=(["torque","soma","signal","atelier","carepoint"].includes(shop.theme_settings?.template)||shop.checkSamples===true)&&!products.length && (await db.from("products").select("id",{head:true,count:"exact"}).eq("shop_id",shop.id)).count===0
+ const empty=(["haven","torque","soma","signal","atelier","carepoint"].includes(shop.theme_settings?.template)||shop.checkSamples===true)&&!products.length && (await db.from("products").select("id",{head:true,count:"exact"}).eq("shop_id",shop.id)).count===0
   if(shop.theme_settings?.template==="carepoint"){const range=careRange(shop.theme_settings.carepoint,cats,list,brands);return {prices,cats:range.categories,list:range.products,brands:range.brands,expiredTrial,subscription,empty}}
   return { prices, cats, list, brands, expiredTrial, subscription, empty };
 });

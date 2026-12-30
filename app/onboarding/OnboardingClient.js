@@ -29,11 +29,11 @@ const QUICK_STARTS = [
   },
   {
     icon: Globe,
-    title: "Choose a storefront theme",
-    desc: "Choose PC Mart and customize your homepage.",
+    title: "Customize your storefront",
+    desc: "Your theme is ready. Add your logo, review your categories and personalize your homepage.",
     href: "/settings?tab=storefront",
     color: "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400",
-    action: "Choose theme",
+    action: "Customize website",
   },
   {
     icon: Settings,

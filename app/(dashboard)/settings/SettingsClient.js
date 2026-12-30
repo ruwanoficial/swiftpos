@@ -33,16 +33,7 @@ const TABS = [
 import FreshEditor from "@/components/storefront/newline/FreshEditor";
 import SignalEditor from "@/components/storefront/newline/SignalEditor";
 import CareEditor from "@/components/storefront/newline/CareEditor";
-function themeArt(id){return "/themes/"+id+"/"+({atelier:"cover",freshmart:"market",carepoint:"counter"}[id]||"hero")+".webp"}
-const STOREFRONT_THEMES = [
-  {id:"torque",name:"Torque",desc:"Automotive spare parts and accessories"},
-  {id:"soma",name:"Soma",desc:"Wellness, cosmetics and Ayurveda"},
-  {id:"signal",name:"Signal",desc:"Mobile phones, wearables and accessories"},
-  {id:"carepoint",name:"CarePoint",desc:"Pharmacy, personal care and in-store enquiries"},
-  {id:"freshmart",name:"FreshMart",desc:"Groceries, shopping lists and optional store pickup"},
-  {id:"atelier",name:"Atelier",desc:"Fashion, footwear and accessories"},
-  {id:"newline",name:"PC Mart",desc:"Electronics, repairs and business quotes"},
-];
+import {themeArt,STOREFRONT_THEMES} from "@/lib/storeThemes.mjs"
 
 const DEFAULT_POS_SETTINGS = {
   search_key: "F1",
@@ -714,6 +705,7 @@ function StorefrontTab({ categories:initialCategories, shop,onSaved }) {
     finally{setLoading(false)}
   }
 
+  const haven=form.theme_settings.template==="haven";
   const torque=form.theme_settings.template==="torque";
   const soma=form.theme_settings.template==="soma";
   const signal=form.theme_settings.template==="signal";
@@ -841,7 +833,7 @@ function StorefrontTab({ categories:initialCategories, shop,onSaved }) {
 <div className="sf-section" data-section="design" hidden={section!=="design"}>
       {section==="design"&&setup}
       {form.storefront_theme==="newline"&&<>
-        {torque?<SettingsCard title="Torque design" description="Spare parts and vehicle search"><SignalEditor torque categories={categories} value={form.theme_settings.torque} change={(k,v)=>updateTheme("torque",k,v)} shopId={shop.id}/></SettingsCard>:soma?<SettingsCard title="Soma design" description="Beauty, botanical care and wellness"><SignalEditor soma categories={categories} value={form.theme_settings.soma} change={(k,v)=>updateTheme("soma",k,v)} shopId={shop.id}/></SettingsCard>:signal?<SettingsCard title="Signal design" description="Mobile shop and comparison tools"><SignalEditor categories={categories} value={form.theme_settings.signal} change={(k,v)=>updateTheme("signal",k,v)} shopId={shop.id}/></SettingsCard>:care?<SettingsCard title="CarePoint design" description="In-store catalogue and pharmacy enquiries"><CareEditor categories={categories} value={form.theme_settings.carepoint} change={(k,v)=>updateTheme("carepoint",k,v)} shopId={shop.id}/></SettingsCard>:fresh?<SettingsCard title="FreshMart design" description="In-store shopping and optional collection. No shipping."><FreshEditor categories={categories} value={form.theme_settings.freshmart} change={(k,v)=>updateTheme("freshmart",k,v)} shopId={shop.id}/></SettingsCard>:atelier?<SettingsCard title="Atelier design" description="Upload campaign images up to 2 MB each. Save changes once uploads finish."><AtelierEditor shopId={shop.id} categories={categories} value={form.theme_settings.atelier} change={(k,v)=>updateTheme("atelier",k,v)}/></SettingsCard>:<Editor categories={categories} value={form.theme_settings.newline} change={(k,v)=>updateTheme("newline",k,v)}/>}
+        {haven?<SettingsCard title="Haven design" description="Multipurpose storefront"><SignalEditor haven categories={categories} value={form.theme_settings.haven} change={(k,v)=>updateTheme("haven",k,v)} shopId={shop.id}/></SettingsCard>:torque?<SettingsCard title="Torque design" description="Spare parts and vehicle search"><SignalEditor torque categories={categories} value={form.theme_settings.torque} change={(k,v)=>updateTheme("torque",k,v)} shopId={shop.id}/></SettingsCard>:soma?<SettingsCard title="Soma design" description="Beauty, botanical care and wellness"><SignalEditor soma categories={categories} value={form.theme_settings.soma} change={(k,v)=>updateTheme("soma",k,v)} shopId={shop.id}/></SettingsCard>:signal?<SettingsCard title="Signal design" description="Mobile shop and comparison tools"><SignalEditor categories={categories} value={form.theme_settings.signal} change={(k,v)=>updateTheme("signal",k,v)} shopId={shop.id}/></SettingsCard>:care?<SettingsCard title="CarePoint design" description="In-store catalogue and pharmacy enquiries"><CareEditor categories={categories} value={form.theme_settings.carepoint} change={(k,v)=>updateTheme("carepoint",k,v)} shopId={shop.id}/></SettingsCard>:fresh?<SettingsCard title="FreshMart design" description="In-store shopping and optional collection. No shipping."><FreshEditor categories={categories} value={form.theme_settings.freshmart} change={(k,v)=>updateTheme("freshmart",k,v)} shopId={shop.id}/></SettingsCard>:atelier?<SettingsCard title="Atelier design" description="Upload campaign images up to 2 MB each. Save changes once uploads finish."><AtelierEditor shopId={shop.id} categories={categories} value={form.theme_settings.atelier} change={(k,v)=>updateTheme("atelier",k,v)}/></SettingsCard>:<Editor categories={categories} value={form.theme_settings.newline} change={(k,v)=>updateTheme("newline",k,v)}/>}
       </>}
 </div>
 <div className="sf-section" data-section="brand" hidden={section!=="brand"}>
@@ -851,7 +843,7 @@ function StorefrontTab({ categories:initialCategories, shop,onSaved }) {
           <p className="text-xs">Save after uploading. This logo appears on your website, invoices and receipts when Show Logo is enabled for receipts.</p>
           <LogoUpload shopId={shop.id} logoUrl={form.logo_url} onChange={(url) => update("logo_url", url)} />
           <Field label="Tagline" value={form.storefront_tagline} onChange={(v) => update("storefront_tagline", v)} placeholder="Fresh products, delivered fast" />
-          {!torque&&!soma&&!signal&&!care&&!fresh&&!atelier&&<><Field label="Hero Heading" value={form.theme_settings.hero.heading} onChange={(v) => updateTheme("hero", "heading", v)} placeholder={shop.name} />
+          {!haven&&!torque&&!soma&&!signal&&!care&&!fresh&&!atelier&&<><Field label="Hero Heading" value={form.theme_settings.hero.heading} onChange={(v) => updateTheme("hero", "heading", v)} placeholder={shop.name} />
           <Field label="Hero Subheading" value={form.theme_settings.hero.subheading} onChange={(v) => updateTheme("hero","subheading",v)} />
           <Field label="Hero Button Label" value={form.theme_settings.hero.cta_label} onChange={(v) => updateTheme("hero", "cta_label", v)} placeholder="Shop All Products" />
           <Field label="Hero Background Image URL" value={form.theme_settings.hero.bg_image_url} onChange={(v) => updateTheme("hero", "bg_image_url", v)} placeholder="https://..." /></>}
@@ -865,7 +857,7 @@ function StorefrontTab({ categories:initialCategories, shop,onSaved }) {
         </div>
       </SettingsCard>
 
-      {!torque&&!soma&&!signal&&!care&&!fresh&&!atelier&&<SettingsCard title="Theme & Colors" description="Pick a palette or set your own brand colors.">
+      {!haven&&!torque&&!soma&&!signal&&!care&&!fresh&&!atelier&&<SettingsCard title="Theme & Colors" description="Pick a palette or set your own brand colors.">
         <div className="flex flex-col gap-5">
           {/* Presets */}
           <div>

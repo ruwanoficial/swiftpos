@@ -28,6 +28,7 @@ import {
 import "./shop-guide.css";
 
 const highlights = {
+ haven:[[ShoppingBag,"Explore our range","See what’s available and compare your options."],[Heart,"Make a shortlist","Save items on this device and come back to them later."],[MessageCircle,"Talk to our team","Ask for a closer photo or check availability before you visit."]],
   atelier: [
     [
       Ruler,
@@ -99,6 +100,7 @@ const highlights = {
   ],
 };
 const profiles = {
+ haven:["hero","Meet your local shop","Our online shelves are a way to explore the shop before you visit. Browse by category, save your favourites and ask our team about the details.","Tell us which item you’re interested in so we can check the right option."],
   newline: [
     "office",
     "Technology for home and work",
@@ -196,7 +198,7 @@ export default function ShopGuide({
           : id === "newline"
             ? null
             : a.image) ||
-    "/themes/" + id + "/" + photo + ".webp";
+    (id==="haven"?"/themes/haven/hero.svg":"/themes/" + id + "/" + photo + ".webp");
   const location = contact.map_query?.trim() || shop.address?.trim();
   const maps = /^https:\/\//i.test(contact.maps_url?.trim())
     ? contact.maps_url.trim()

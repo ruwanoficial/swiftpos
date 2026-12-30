@@ -1,4 +1,5 @@
 "use client";
+import {defaults as havenDefaults} from "./haven.mjs"
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -119,6 +120,7 @@ function VehicleSettings({ f, set, style }) {
   );
 }
 export default function SignalEditor({
+  haven = false,
   torque = false,
   soma = false,
   value: f = {},
@@ -126,7 +128,7 @@ export default function SignalEditor({
   change: set,
   shopId,
 }) {
-  const defaults = torque
+  const defaults = haven?havenDefaults:torque
     ? torqueDefaults
     : soma
       ? somaDefaults
@@ -154,7 +156,7 @@ export default function SignalEditor({
             const bucket = createClient().storage.from("shop-logos"),
               key =
                 shopId +
-                (torque ? "/torque-" : soma ? "/soma-" : "/signal-") +
+                (haven ? "/haven-" : torque ? "/torque-" : soma ? "/soma-" : "/signal-") +
                 crypto.randomUUID() +
                 "." +
                 file.type.split("/")[1];
@@ -233,7 +235,7 @@ export default function SignalEditor({
         "Show sample products until the first inventory item is added",
         true,
       )}
-      {torque ? (
+      {haven?<>{field("note","Product information",2)}<label>Brand colour<input type="color" value={f.ink||"#142b4f"} onChange={e=>set("ink",e.target.value)}/></label>{flag("heroVisible","Show homepage banner",true)}{flag("autoPhotos","Use inventory photos for empty banner slots",true)}</>:torque ? (
         <>
           <p>
             Use the SKU as the part number. Add one line per vehicle in the
@@ -293,7 +295,7 @@ export default function SignalEditor({
       <details>
         <summary>Product sections and promotions</summary>
         {field("featured", "Featured heading")}
-        {torque ? (
+        {haven?<>{field("collections","Categories heading")}{field("visit","Store visit heading")}{field("voices","Review heading")}{flag("brands","Show brands from inventory",true)}{field("brandTitle","Brands heading")}{flag("budget","Show budget filter",true)}{field("budgetHeading","Budget filter label")}</>:torque ? (
           <>
             {flag("finder", "Show vehicle finder", true)}
             {field("finderTitle", "Finder heading")}
@@ -324,7 +326,7 @@ export default function SignalEditor({
             {destination("link" + k)}
             {upload(
               "banner" + k,
-              soma || torque ? "Spotlight photo" : "Product photo on white",
+              haven || soma || torque ? "Spotlight photo" : "Product photo on white",
             )}
           </div>
         ))}

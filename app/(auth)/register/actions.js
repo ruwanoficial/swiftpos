@@ -10,7 +10,11 @@ import { later,platformAlert } from "@/lib/email/events";
 import { sendEmail, platformUrl } from "@/lib/email/send";
 import { welcomeEmail } from "@/lib/email/templates/welcome";
 
+import {initialStorefront} from "@/lib/storeThemes.mjs"
 const BUSINESS_THEME = {
+  computer:{primary:"#102439",accent:"#63CEFF"},
+  parts:{primary:"#20252B",accent:"#F97316"},
+  wellness:{primary:"#315E49",accent:"#C89566"},
   grocery: { primary: "#15803D", accent: "#22C55E" },
   pharmacy: { primary: "#0F766E", accent: "#14B8A6" },
   phone: { primary: "#334155", accent: "#64748B" },
@@ -35,6 +39,8 @@ export async function registerShop(formData) {
   const phone = formData.get("phone");
   const businessType = formData.get("businessType") || "general";
 
+  const storefront=initialStorefront(businessType,formData.get("design"))
+  if(!storefront)return {error:"Choose a website theme before creating your shop."}
   if (
     !fullName ||
     !shopName ||
@@ -66,7 +72,7 @@ export async function registerShop(formData) {
     phone: phone || null,
     storefront_primary_color: theme.primary,
     storefront_accent_color: theme.accent,
-    storefront_enabled: true,
+    ...storefront,
   };
 
   const { data: shop, error: shopError } = await admin

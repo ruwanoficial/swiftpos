@@ -2,15 +2,20 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ShoppingBasket, Pill, Smartphone, Shirt, Hammer, Utensils, Eye, EyeOff, Mail, Lock, User, Phone, Store, ArrowRight, Check } from "lucide-react";
+import ThemePicker from "./ThemePicker"
+import {shopDesigns,STOREFRONT_THEMES} from "@/lib/storeThemes.mjs"
+import { Monitor,Car,Leaf,ShoppingBasket, Pill, Smartphone, Shirt, Hammer, Utensils, Eye, EyeOff, Mail, Lock, User, Phone, Store, ArrowRight, Check } from "lucide-react";
 import SignupCheck from "@/components/SignupCheck"
 import { registerShop } from "./actions";
 
 const BUSINESS_TYPES = [
   { id: "grocery",   label: "Grocery / Supermarket", icon: <ShoppingBasket size={22} strokeWidth={1.7}/>, color: "#15803D", accent: "#22C55E" },
   { id: "pharmacy",  label: "Pharmacy / Medical",     icon: <Pill size={22} strokeWidth={1.7}/>, color: "#0F766E", accent: "#14B8A6" },
-  { id: "phone",     label: "Phone / IT Store",       icon: <Smartphone size={22} strokeWidth={1.7}/>, color: "#334155", accent: "#64748B" },
+  { id: "phone",     label: "Mobile Phone Store",       icon: <Smartphone size={22} strokeWidth={1.7}/>, color: "#334155", accent: "#64748B" },
   { id: "clothing",  label: "Clothing / Fashion",     icon: <Shirt size={22} strokeWidth={1.7}/>, color: "#BE123C", accent: "#F43F5E" },
+  {id:"computer",label:"Computers / IT",icon:<Monitor size={22}/>,color:"#102439"},
+  {id:"parts",label:"Vehicle Spare Parts",icon:<Car size={22}/>,color:"#20252B"},
+  {id:"wellness",label:"Beauty / Ayurveda",icon:<Leaf size={22}/>,color:"#315E49"},
   { id: "hardware",  label: "Hardware Store",          icon: <Hammer size={22} strokeWidth={1.7}/>, color: "#B45309", accent: "#F59E0B" },
   { id: "restaurant",label: "Restaurant / Bakery",    icon: <Utensils size={22} strokeWidth={1.7}/>, color: "#92400E", accent: "#D97706" },
   { id: "general",   label: "General Shop",           icon: <Store size={22} strokeWidth={1.7}/>, color: "#7C3AED", accent: "#A855F7" },
@@ -44,7 +49,7 @@ export default function RegisterPage() {
   const [error, setError] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
   const [fields, setFields] = useState({
-    businessType: "",
+    businessType: "",design:"",
     shopName: "",
     phone: "",
     fullName: "",
@@ -63,6 +68,7 @@ export default function RegisterPage() {
     setError(null);
     if (step === 0 && !fields.businessType) return setError("Please pick your business type.");
     if (step === 1 && !fields.shopName.trim()) return setError("Shop name is required.");
+    if(step===1&&!fields.design)return setError("Choose a website theme to continue.")
     if (step === 2) {
       if (!fields.fullName.trim()) return setError("Your name is required.");
       if (!fields.email.trim()) return setError("Email is required.");
@@ -114,11 +120,11 @@ export default function RegisterPage() {
         <div className="space-y-4">
           <div>
             <h2 className="text-base font-semibold text-gray-900">What type of shop do you run?</h2>
-            <p className="text-xs text-gray-500 mt-0.5">This sets your theme and default categories.</p>
+            <p className="text-xs text-gray-500 mt-0.5">We’ll suggest a website theme and set up starter categories.</p>
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             {BUSINESS_TYPES.map((bt) => (
-              <button key={bt.id} type="button" onClick={() => update("businessType", bt.id)}
+              <button key={bt.id} type="button" onClick={() => {setError(null);setFields(f=>f.businessType===bt.id?f:{...f,businessType:bt.id,design:shopDesigns[bt.id]||""})}}
                 className={`flex items-center gap-3 p-3.5 rounded-xl border-2 text-left transition-all hover:scale-[1.01] ${
                   fields.businessType === bt.id
                     ? "border-blue-500 bg-blue-50"
@@ -154,6 +160,7 @@ export default function RegisterPage() {
           <InputField icon={<Phone className="w-4 h-4" />} label="Phone number" name="phone"
             type="tel" placeholder="+94 77 123 4567" value={fields.phone}
             onChange={(v) => update("phone", v)} />
+          <ThemePicker type={fields.businessType} selected={fields.design} shopName={fields.shopName} onChange={id=>{update("design",id);setError(null)}}/>
           {error && <ErrorBox>{error}</ErrorBox>}
           <div className="flex gap-3 pt-1">
             <BackBtn onClick={() => { setStep(0); setError(null); }} />
@@ -251,6 +258,7 @@ export default function RegisterPage() {
               {[
                 ["Shop name", fields.shopName],
                 ["Business type", selectedType?.label],
+                ["Website theme", STOREFRONT_THEMES.find(t=>t.id===fields.design)?.name],
                 ["Your name", fields.fullName],
                 ["Email", fields.email],
                 fields.phone ? ["Phone", fields.phone] : null,

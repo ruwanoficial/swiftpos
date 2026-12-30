@@ -2,6 +2,7 @@
 // Only creative fields are copied. Never duplicate bank, domain or customer data.
 const inStore = (id) => ["freshmart", "carepoint"].includes(id);
 export function designId(settings) {
+  if(settings?.template==="haven")return "haven";
   if(settings?.template==="torque")return "torque";
   if(settings?.template==="soma")return "soma";
   if(settings?.template==="signal")return "signal";
@@ -87,6 +88,7 @@ export function displaySettings(source, bank = false) {
     themeLibrary,
     editorVersion,
     previousOrders,
+    haven,
     torque,
     soma,
     signal,
@@ -109,7 +111,7 @@ export function displaySettings(source, bank = false) {
       newline: { business: false, repairs: false },
     };
   const active=designId(source);
-  if (["torque","soma","signal","atelier"].includes(active)) {
+  if (["haven","torque","soma","signal","atelier"].includes(active)) {
     const design=source[active]||{};
     const { bankName, accountName, accountNumber, branch } = newline || {};
     return {

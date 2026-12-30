@@ -45,6 +45,7 @@ import "./theme.css";
 import "./store.css";
 import CarePoint from "./CarePoint";
 import FreshMart from "./FreshMart";
+import Haven from "./Haven";
 import Torque from "./Torque";
 import Soma from "./Soma";
 import Signal from "./Signal";
@@ -482,7 +483,7 @@ export default function Store({
         (!brand || brand === p.brand) &&
         (page !== "wishlist" || saved.includes(p.id)) &&
         (page !== "deals" ||
-          (["atelier","signal","soma","torque"].includes(ts.template)
+          (["haven","atelier","signal","soma","torque"].includes(ts.template)
             ? (p.variants.length ? p.variants : [p]).some(
                 (v) => v.old > v.price,
               )
@@ -519,8 +520,8 @@ export default function Store({
     .replace(/^0(?=\d{9}$)/, "94");
   if(ts.template==="carepoint")return <CarePoint SocialIcon={SocialIcon} {...{shop,url,page,products,categories,brands,currentId,money,preview}}/>;
   if(ts.template==="freshmart")return <FreshMart SocialIcon={SocialIcon} {...{shop,url,page,products,categories,brands,currentId,money,preview}}/>;
-  const Commerce=ts.template==="torque"?Torque:ts.template==="soma"?Soma:ts.template==="signal"?Signal:Atelier;
-  if(["torque","soma","signal","atelier"].includes(ts.template))
+  const Commerce=ts.template==="haven"?Haven:ts.template==="torque"?Torque:ts.template==="soma"?Soma:ts.template==="signal"?Signal:Atelier;
+  if(["haven","torque","soma","signal","atelier"].includes(ts.template))
     return (
       <Commerce SocialIcon={SocialIcon}
         brands={brands} brand={brand} setBrand={setBrand} preview={preview} {...{

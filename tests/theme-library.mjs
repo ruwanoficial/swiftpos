@@ -67,12 +67,12 @@ for (let round = 0; round < 3; round++) {
     live = next;
   }
 }
-assert.equal(Object.keys(library.published).length, 7);
+assert.equal(Object.keys(library.published).length, ids.length);
 const previous = library.previous;
 const restored = openTheme(live, previous.id, previous);
 assert.equal(restored.description, previous.id);
 assert.equal(restored.storefront_allow_orders, true);
 assert.equal(restored.storefront_custom_domain, "example.lk");
 console.log(
-  "All seven designs retained independent drafts, settings and category preferences over three cycles",
+  "All designs retained independent drafts, settings and category preferences over three cycles",
 );

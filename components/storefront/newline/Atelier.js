@@ -224,7 +224,7 @@ export default function Atelier({
     );
   }
   function home() {
- if(theme)return <theme.Home {...{a,grid,money,sections,products,picks,categories,url,href,shop,digits,preview,allowed}}/>;
+ if(theme)return <theme.Home {...{a,grid,money,sections,products,picks,categories,brands,url,href,shop,digits,preview,allowed}}/>;
     return (
       <>
         <CampaignRail {...{ a, shop, href }} />
@@ -652,7 +652,7 @@ export default function Atelier({
   function info() {
     const [heading, ...parts] = infoPages(shop)[page] || [];
 
-    if(theme?.info)theme.info(page,parts);
+    if(theme?.info)theme.info(page,parts,shop);
     else if (theme && page==="terms") parts[3]=["Models and options","Check the exact model, storage, colour and warranty details before placing an order."];
     else if (page === "terms")
       parts[3] = [
