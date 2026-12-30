@@ -2,7 +2,7 @@ import { Brand, display } from "@/components/marketing/CeylonraBrand";
 import { getPlatformSetting } from "@/lib/platform";
 import illustration from "../ceylonra-shop.webp";
 import "../ceylonra.css";
-export const metadata = { title: { absolute: "Ceylonra | Shop account" } };
+export const metadata = {robots:{index:false,follow:false}, title: { absolute: "Ceylonra | Shop account" } };
 export default async function AuthLayout({ children }) {
   const logo = await getPlatformSetting("marketing_logo_url");
   return (

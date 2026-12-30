@@ -179,7 +179,7 @@ export default function Topbar({ user, subscription }) {
         }`}>
           <span>
             {trial.expired
-              ? "Your trial has ended. Upgrade to continue using SwiftPOS."
+              ? "Your trial has ended. Upgrade to continue using Ceylonra."
               : `Your free trial ends in ${trial.daysLeft} day${trial.daysLeft !== 1 ? "s" : ""}.`}
           </span>
           <Link href="/billing"

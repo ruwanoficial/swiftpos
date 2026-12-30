@@ -5,7 +5,8 @@ import MarketingNav from "@/components/marketing/MarketingNavServer";
 import MarketingFooter from "@/components/marketing/MarketingFooterServer";
 
 export const metadata = {
-  title: "About — SwiftPOS",
+  alternates:{canonical:"/about"},
+  title: "About our Sri Lankan POS platform",
   description: "Built by a Sri Lankan team to give every local shop owner a fair shot at competing in the digital age.",
 };
 
@@ -39,7 +40,7 @@ export default function AboutPage() {
       <section className="py-12 px-4 sm:px-6 border-y border-white/5">
         <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
           {[
-            { val: "500+", label: "Businesses", sub: "Shops live on SwiftPOS" },
+            { val: "500+", label: "Businesses", sub: "Shops live on Ceylonra" },
             { val: "2021", label: "Founded", sub: "4 years of building" },
             { val: "Rs. 2M+", label: "Daily volume", sub: "Processed every day" },
             { val: "9", label: "Provinces", sub: "Across Sri Lanka" },
@@ -75,7 +76,7 @@ export default function AboutPage() {
               <h2 className="text-2xl font-bold">What we built</h2>
             </div>
             <p className="text-white/60 leading-relaxed mb-4">
-              SwiftPOS runs in the cloud, so you can manage sales, stock and your online shop from a browser.
+              Ceylonra runs in the cloud, so you can manage sales, stock and your online shop from a browser.
             </p>
             <p className="text-white/60 leading-relaxed">
               We designed every feature around real Sri Lankan shop workflows: WhatsApp as the primary communication channel, LKR pricing, bank transfer payments, multi-staff with flexible roles, and an online storefront that works on the mobile-first Sri Lankan internet.
@@ -95,7 +96,7 @@ export default function AboutPage() {
             {[
               {
                 icon: <UiStore aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Every shop deserves a beautiful website",
-                body: "Not just big brands. A corner grocery shop should have the same online presence as a mall retailer. SwiftPOS ships a storefront with every account — at no extra cost on any plan.",
+                body: "Not just big brands. A corner grocery shop should have the same online presence as a mall retailer. Ceylonra ships a storefront with every account — at no extra cost on any plan.",
               },
               {
                 icon: <UiWaves aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>, title: "Software should be invisible",
@@ -142,7 +143,7 @@ export default function AboutPage() {
             <div className="space-y-8">
               {[
                 { year: "2021", title: "The idea", desc: "A simple observation: Sri Lankan shops were stuck with outdated, expensive POS software. We started building an alternative in evenings and weekends." },
-                { year: "2022", title: "First customers", desc: "The first 10 shops started using SwiftPOS. We learned more from those first users than from all our planning combined. Daily feedback loops shaped the product." },
+                { year: "2022", title: "First customers", desc: "The first 10 shops started using Ceylonra. We learned more from those first users than from all our planning combined. Daily feedback loops shaped the product." },
                 { year: "2023", title: "Storefront launch", desc: "We shipped the online storefront feature — giving every shop owner a real e-commerce presence. The response was beyond what we expected." },
                 { year: "2024", title: "500 shops", desc: "Passed 500 active businesses across 9 provinces. Launched invoicing, loyalty programs, and the hardware bundle program." },
                 { year: "2025", title: "Today", desc: "5 premium storefront themes, custom domain support, PayHere card payments, and a full theme builder live. We're just getting started." },
@@ -202,7 +203,7 @@ export default function AboutPage() {
               className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-violet-600 to-indigo-600 rounded-2xl font-bold text-lg hover:opacity-90 transition-all shadow-xl shadow-violet-500/20">
               Get started →
             </Link>
-            <a href={`https://wa.me/${WA}?text=Hi! I want to know more about SwiftPOS.`}
+            <a href={`https://wa.me/${WA}?text=Hi! I want to know more about Ceylonra.`}
               target="_blank" rel="noopener noreferrer"
               className="w-full sm:w-auto px-8 py-4 bg-white/5 border border-white/10 rounded-2xl font-bold text-lg hover:bg-white/10 transition-all">
               Ask us on WhatsApp

@@ -83,7 +83,7 @@ export default function OnboardingClient({ shop, userName, daysLeft }) {
       <div className="bg-white dark:bg-[#18181B] border-b border-gray-200 dark:border-white/10 px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center font-bold text-white text-sm">S</div>
-          <span className="font-bold text-gray-900 dark:text-white">SwiftPOS</span>
+          <span className="font-bold text-gray-900 dark:text-white">Ceylonra</span>
         </div>
         <button onClick={() => setDismissed(true)}
           className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">

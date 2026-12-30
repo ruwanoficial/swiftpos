@@ -140,7 +140,7 @@ export default function MobileProfileClient({ user, shop }) {
         />
       </Section>
 
-      <p className="text-center text-xs text-gray-700 pb-2">SwiftPOS · Mobile Companion</p>
+      <p className="text-center text-xs text-gray-700 pb-2">Ceylonra · Mobile Companion</p>
     </div>
   );
 }

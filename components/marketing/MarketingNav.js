@@ -22,13 +22,13 @@ export default function MarketingNav({ logoUrl = null }) {
 
   const LogoMark = ({ className = "" }) => (
     logoUrl
-      ? <img src={logoUrl} alt="SwiftPOS" className={`h-8 w-auto object-contain ${className}`} />
+      ? <img src={logoUrl} alt="Ceylonra" className={`h-8 w-auto object-contain ${className}`} />
       : (
         <div className={`flex items-center gap-2.5 ${className}`}>
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center font-bold text-sm shadow-lg shadow-violet-500/30">
             S
           </div>
-          <span className="font-bold text-lg text-white">SwiftPOS</span>
+          <span className="font-bold text-lg text-white">Ceylonra</span>
         </div>
       )
   );
@@ -80,8 +80,8 @@ export default function MarketingNav({ logoUrl = null }) {
           <div className="fixed inset-y-0 right-0 z-50 w-72 bg-[#0F0F17] border-l border-white/10 flex flex-col shadow-2xl">
             <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
               {logoUrl
-                ? <img src={logoUrl} alt="SwiftPOS" className="h-7 w-auto object-contain" />
-                : <span className="font-bold text-white">SwiftPOS</span>
+                ? <img src={logoUrl} alt="Ceylonra" className="h-7 w-auto object-contain" />
+                : <span className="font-bold text-white">Ceylonra</span>
               }
               <button onClick={() => setMobileOpen(false)} className="p-1 text-white/50 hover:text-white">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

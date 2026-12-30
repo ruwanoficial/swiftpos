@@ -1,3 +1,6 @@
+import { MARKETING_ORIGIN } from "@/lib/utils/domains.mjs";
+import AuthTemplates from "./AuthTemplates";
+import { message } from "@/lib/email/templates/message.mjs";
 import { createClient } from "@/lib/supabase/server";
 import { sendEmail, sender, platformUrl } from "@/lib/email/send";
 import { redirect } from "next/navigation";
@@ -15,8 +18,12 @@ async function test() {
   const to = await recipient();
   const { error } = await sendEmail({
     to,
-    subject: "SwiftPOS email test",
-    html: "<p>SwiftPOS successfully reached your inbox.</p><p>Welcome messages and billing reminders use this sender.</p>",
+    ...message({
+      title: "Test email received",
+      body: "Your application mail connection is working. Test signup and recovery separately in Supabase.",
+      url: platformUrl + "/admin/email",
+      label: "Review email settings",
+    }),
   });
   redirect("/admin/email?test=" + (error ? "failed" : "accepted"));
 }
@@ -27,9 +34,7 @@ export default async function Email({ searchParams }) {
     <main className="max-w-3xl mx-auto p-6 space-y-6 text-white">
       <h1 className="text-2xl font-bold">Email delivery</h1>
       <section className="space-y-4 rounded-2xl border border-white/10 p-6 bg-white/5">
-        <h2 className="text-lg font-semibold">
-          Welcome and subscription emails
-        </h2>
+        <h2 className="text-lg font-semibold">Application email and alerts</h2>
         <dl className="grid gap-3 sm:grid-cols-2">
           {Object.entries({
             "Resend API key": process.env.RESEND_API_KEY
@@ -39,6 +44,15 @@ export default async function Email({ searchParams }) {
               ? "Secret configured"
               : "Missing CRON_SECRET",
             Sender: sender,
+            "Platform alerts": process.env.ALERT_EMAIL || email,
+            "Shop order alerts":
+              process.env.ALERT_SHOP_ORDERS !== "false"
+                ? "Owner and platform"
+                : "Shop owner only",
+            "Telegram alerts":
+              process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID
+                ? "Configured"
+                : "Optional · not configured",
             "Reply address": process.env.EMAIL_REPLY_TO || "Sender address",
           }).map(([k, v]) => (
             <div key={k}>
@@ -48,8 +62,8 @@ export default async function Email({ searchParams }) {
           ))}
         </dl>
         <p className="text-slate-300 text-sm">
-          Set EMAIL_FROM to a verified Resend sender in the application environment. Test messages go
-          only to {email}.
+          Set EMAIL_FROM to a verified Resend sender in the application
+          environment. Test messages go only to {email}.
         </p>
         <form action={test}>
           <button
@@ -71,15 +85,21 @@ export default async function Email({ searchParams }) {
         <h2 className="font-semibold">Sign-in and account recovery</h2>
         <p className="text-sm text-slate-300">
           Supabase Auth sends these emails separately. Configure its SMTP
-          sender, use {platformUrl} as the site URL and allow these redirect
-          URLs.
+          sender, use {MARKETING_ORIGIN} as the site URL and allow these
+          redirect URLs.
         </p>
-        {["signup", "login", "recovery"].map((flow) => (
-          <code key={flow} className="block break-all text-sky-300">
-            {platformUrl}/auth/callback/{flow}
-          </code>
-        ))}
+        {[MARKETING_ORIGIN, platformUrl].flatMap((origin) =>
+          ["signup", "login", "recovery"].map((flow) => (
+            <code key={origin + flow} className="block break-all text-sky-300">
+              {origin}/auth/callback/{flow}
+            </code>
+          )),
+        )}
+        <code className="block break-all text-sky-300">
+          {platformUrl}/auth/buyer
+        </code>
       </section>
+      <AuthTemplates />
     </main>
   );
 }

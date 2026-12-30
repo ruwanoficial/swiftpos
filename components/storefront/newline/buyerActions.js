@@ -1,4 +1,6 @@
 "use server";
+import { shopNotice } from "@/lib/email/events";
+import { PLATFORM_URL } from "@/lib/utils/domains.mjs";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { buyerClient } from "./buyer";
@@ -19,10 +21,15 @@ export async function buyerSession(shopId, mode, form) {
       password: z
         .string()
         .min(mode === "register" ? 8 : 1)
-        .max(128),
+        .max(128)
+        .optional(),
     })
     .safeParse(form);
-  if (!request.success || !["login", "register"].includes(mode))
+  if (
+    !request.success ||
+    !["login", "register", "recover", "reset", "verify"].includes(mode) ||
+    (["login", "register"].includes(mode) && !request.data.password)
+  )
     return { error: "Enter a valid email and password." };
   const { data: shop } = await createAdminClient()
     .from("shops")
@@ -33,9 +40,55 @@ export async function buyerSession(shopId, mode, form) {
     .single();
   if (!shop) return { error: "Shop unavailable." };
   const { auth } = buyerClient();
+  const redirectTo = PLATFORM_URL + "/auth/buyer";
+  const email = request.data.email;
+  if (mode === "recover") {
+    const { error } = await auth.resetPasswordForEmail(email, { redirectTo });
+    if (error?.status === 429)
+      return { error: "Wait before requesting another code." };
+    return {
+      message: "If the account exists, check your inbox for a recovery code.",
+    };
+  }
+  if (mode === "verify" || mode === "reset") {
+    if (
+      !/^\d{6,10}$/.test(form.token || "") ||
+      (mode === "reset" && (request.data.password?.length || 0) < 8)
+    )
+      return { error: "Check the email code and password length." };
+    const { data: verified, error } = await auth.verifyOtp({
+      email,
+      token: form.token,
+      type: mode === "reset" ? "recovery" : "signup",
+    });
+    if (error || !verified?.session)
+      return { error: "This code is invalid or expired." };
+    if (mode === "reset") {
+      const { error } = await auth.updateUser({
+        password: request.data.password,
+      });
+      if (error)
+        return {
+          error:
+            "Could not save your password. Request a fresh code and try a different password.",
+        };
+    }
+    if (mode === "verify") shopNotice(shopId, "registered", verified.user.id);
+    await auth.signOut({ scope: "local" });
+    return {
+      done: true,
+      message:
+        mode === "reset"
+          ? "Password updated. Sign in with your new password."
+          : "Email confirmed. You can sign in now.",
+    };
+  }
   const { data, error } =
     mode === "register"
-      ? await auth.signUp(request.data)
+      ? await auth.signUp({
+          ...request.data,
+          options: { emailRedirectTo: redirectTo },
+        })
       : await auth.signInWithPassword(request.data);
   if (error)
     return {
@@ -49,8 +102,9 @@ export async function buyerSession(shopId, mode, form) {
   if (!data.session)
     return {
       message:
-        "Check your email for a confirmation link, then return here to sign in.",
+        "Check your inbox. If you received a code, choose Confirm email below.",
     };
+  if (mode === "register") shopNotice(shopId, "registered", data.user.id);
   jar.set(name, data.session.access_token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

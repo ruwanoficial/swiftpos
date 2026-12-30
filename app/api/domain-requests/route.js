@@ -1,9 +1,11 @@
+import {domainNotice} from "@/lib/email/events"
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const fail = (error, status = 400) => Response.json({ error }, { status });
 const conflict = () =>
   fail("This request has changed. Refresh to see the latest details.", 409);
+function notify(row){if(!row.error&&row.data)domainNotice(row.data);return result(row)}
 function result({ data, error }) {
   if (error)
     return error.code === "23505"
@@ -88,7 +90,7 @@ async function handle(req) {
       published: ["confirmed", "published", "checking", "connected"],
       connected: ["checking", "published", "connected"],
     };
-    return result(
+    return notify(
       await requests()
         .update({
           status: body.status,
@@ -132,7 +134,7 @@ async function handle(req) {
   const { kind, domain } = body;
   if (body.action === "check") {
     if (!Number.isInteger(body.revision)) return conflict();
-    return result(
+    return notify(
       await requests()
         .update({ status: "checking", revision: body.revision + 1 })
         .eq("shop_id", shop_id)
@@ -147,7 +149,7 @@ async function handle(req) {
   }
   if (!Number.isInteger(body.revision) || typeof domain !== "string" || !domain)
     return fail("Save your domain first.");
-  return result(
+  return notify(
     await requests()
       .update({ status: "requested", revision: body.revision + 1 })
       .eq("shop_id", shop_id)

@@ -47,7 +47,7 @@ export default async function MarketingPage({ children, hardware = false }) {
       <footer>
         <div className="cr-wrap">
           <Brand logo={logo} />
-          <span>© {new Date().getFullYear()} Ceylonra · SwiftPOS</span>
+          <span>© {new Date().getFullYear()} Ceylonra</span>
           <a href="/about">About us</a>
           <a href="/contact">Contact</a>
           <a href="/login">

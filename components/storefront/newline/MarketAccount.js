@@ -1,3 +1,4 @@
+import BuyerAccess from "./BuyerAccess"
 import { useState, useEffect, useRef } from "react";
 import { buyerSession } from "./buyerActions";
 import { buyerPickup } from "./pickup";
@@ -43,7 +44,7 @@ export default function MarketAccount({ shop, f, pack, money, url }) {
     <section className="fm-paper">
       <h1>Store pickup</h1>
       <p role="status">{message}</p>
-      {!shop.buyer ? (
+      {!shop.buyer ? (<>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -71,7 +72,7 @@ export default function MarketAccount({ shop, f, pack, money, url }) {
           <button type="button" onClick={() => toggle(!register)}>
             {register ? "Already registered? Sign in" : "Create an account"}
           </button>
-        </form>
+        </form><BuyerAccess shopId={shop.id}/></>
       ) : (
         <>
           <p>

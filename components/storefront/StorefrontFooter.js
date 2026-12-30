@@ -120,7 +120,7 @@ export default function StorefrontFooter({ shop, slug, ts }) {
           </p>
           <p className="text-xs" style={{ color: "var(--sf-text-muted)" }}>
             Powered by{" "}
-            <span className="font-semibold" style={{ color: "var(--sf-primary)" }}>SwiftPOS</span>
+            <span className="font-semibold" style={{ color: "var(--sf-primary)" }}>Ceylonra</span>
           </p>
         </div>
       </div>

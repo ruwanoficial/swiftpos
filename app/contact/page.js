@@ -5,12 +5,13 @@ import MarketingNav from "@/components/marketing/MarketingNavServer";
 import MarketingFooter from "@/components/marketing/MarketingFooterServer";
 
 export const metadata = {
-  title: "Contact — SwiftPOS",
-  description: "Get in touch with the SwiftPOS team. WhatsApp, email, or visit us in Colombo.",
+  alternates:{canonical:"/contact"},
+  title: "Contact our Sri Lanka team",
+  description: "Get in touch with the Ceylonra team. WhatsApp, email, or visit us in Colombo.",
 };
 
 const WA = "94773705634";
-const EMAIL = "support@swiftpos.lk";
+const EMAIL = "support@ceylonra.com";
 
 export default function ContactPage() {
   return (
@@ -87,12 +88,12 @@ export default function ContactPage() {
           <h2 className="text-lg font-bold text-white mb-5">Quick WhatsApp — tap to start a conversation</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {[
-              { label: "I want to see a live demo", msg: "Hi! I'd like to see a live demo of SwiftPOS for my shop." },
-              { label: "I need help with setup", msg: "Hi! I need help setting up my SwiftPOS account." },
+              { label: "I want to see a live demo", msg: "Hi! I'd like to see a live demo of Ceylonra for my shop." },
+              { label: "I need help with setup", msg: "Hi! I need help setting up my Ceylonra account." },
               { label: "I want to order hardware", msg: "Hi! I'd like to order a POS hardware bundle." },
-              { label: "I have a billing question", msg: "Hi! I have a question about my SwiftPOS billing." },
+              { label: "I have a billing question", msg: "Hi! I have a question about my Ceylonra billing." },
               { label: "I want to extend my trial", msg: "Hi! I'd like to extend my free trial please." },
-              { label: "I want to report a bug", msg: "Hi! I'd like to report a bug I found in SwiftPOS." },
+              { label: "I want to report a bug", msg: "Hi! I'd like to report a bug I found in Ceylonra." },
             ].map(item => (
               <a key={item.label}
                 href={`https://wa.me/${WA}?text=${encodeURIComponent(item.msg)}`}
@@ -205,13 +206,13 @@ export default function ContactPage() {
         </div>
         <div className="relative max-w-xl mx-auto">
           <h2 className="text-4xl font-bold mb-4">Ready to get started?</h2>
-          <p className="text-white/50 mb-10 text-lg">Try SwiftPOS free for 3 days — no credit card, no installation required.</p>
+          <p className="text-white/50 mb-10 text-lg">Try Ceylonra free for 3 days — no credit card, no installation required.</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href="/register"
               className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-violet-600 to-indigo-600 rounded-2xl font-bold text-lg hover:opacity-90 transition-all shadow-xl shadow-violet-500/20">
               Start free trial →
             </Link>
-            <a href={`https://wa.me/${WA}?text=Hi! I'm interested in SwiftPOS.`}
+            <a href={`https://wa.me/${WA}?text=Hi! I'm interested in Ceylonra.`}
               target="_blank" rel="noopener noreferrer"
               className="w-full sm:w-auto px-8 py-4 bg-white/5 border border-white/10 rounded-2xl font-bold text-lg hover:bg-white/10 transition-all flex items-center justify-center gap-2">
               <svg className="w-5 h-5 text-[#25D366]" fill="currentColor" viewBox="0 0 24 24">

@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import MobileNav from "@/components/app/MobileNav";
 
-export const metadata = {
-  title: { default: "SwiftPOS", template: "%s | SwiftPOS" },
+export const metadata = {robots:{index:false,follow:false},
+  title: { default: "Ceylonra", template: "%s | Ceylonra" },
 };
 
 export default async function AppLayout({ children }) {

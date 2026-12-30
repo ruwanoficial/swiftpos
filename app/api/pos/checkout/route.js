@@ -145,7 +145,7 @@ export async function POST(request) {
             error?.code === "P0001"
               ? error.message
               : error?.code === "PGRST202"
-                ? body.pickupId ? "Apply the phase 21 pickup migration." : "The register needs the SwiftPOS phase 16 database migration."
+                ? body.pickupId ? "Apply the phase 21 pickup migration." : "The register needs the Ceylonra phase 16 database migration."
                 : "Unable to verify the sale. Check Orders before trying again.",
         },
         { status: error?.code === "P0001" ? 409 : 500 },

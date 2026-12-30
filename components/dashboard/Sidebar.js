@@ -87,7 +87,7 @@ export default function Sidebar({ shop, subscription, isSuperAdmin = false }) {
           <span className="text-white text-xs font-bold">{shop?.name?.[0]?.toUpperCase() ?? "C"}</span>
         </div>
         <span className="font-semibold text-gray-900 dark:text-white text-sm truncate">
-          {shop?.name ?? "SwiftPOS"}
+          {shop?.name ?? "Ceylonra"}
         </span>
       </div>
 

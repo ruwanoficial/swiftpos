@@ -1,4 +1,5 @@
 "use client";
+import {updateBuyerOrder} from "./updateBuyerOrder"
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useTransition } from "react";
@@ -103,15 +104,12 @@ export function OnlineInbox({
     say("");
     warn("");
     try {
-      const query = createClient()
-        .from(question ? "storefront_enquiries" : "storefront_orders")
-        .update(patch)
-        .eq("shop_id", shop.id)
-        .eq("id", row.id);
-      if (row.buyer_id && !question)
-        query.eq("status", row.status).eq("payment_status", row.payment_status);
-      const { error } = await query.select("id").single();
-      if (error) throw error;
+      if(row.buyer_id&&!question){
+        if(!await updateBuyerOrder(shop.id,row.id,row.status,row.payment_status,patch))throw Error("Order changed")
+      }else{
+        const {error}=await createClient().from(question?"storefront_enquiries":"storefront_orders").update(patch).eq("shop_id",shop.id).eq("id",row.id).select("id").single()
+        if(error)throw error
+      }
       const apply = (items) =>
         items.map((r) => (r.id === row.id ? { ...r, ...patch } : r));
       if (question) list(apply);

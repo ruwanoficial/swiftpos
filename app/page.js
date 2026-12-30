@@ -1,3 +1,4 @@
+import {MARKETING_ORIGIN} from "@/lib/utils/domains.mjs"
 import illustration from "./ceylonra-shop.webp";
 import MarketingPage from "@/components/marketing/MarketingPage";
 import {
@@ -11,11 +12,20 @@ import {
 import { PLAN_LIMITS } from "@/lib/billing-plans.mjs";
 import ShopDemo from "@/components/marketing/ShopDemo";
 
-export const metadata = {
-  title: { absolute: "Ceylonra | Point of sale & online stores for Sri Lanka" },
-  description:
-    "Run your shop with SwiftPOS by Ceylonra. Take payments at the counter, publish your online store and keep inventory in sync.",
-};
+const title="Ceylonra | POS System & Online Store for Sri Lanka"
+const description="Manage sales, inventory, receipts and online orders in one Sri Lankan POS system. Launch a shop website, track stock across channels and try Ceylonra free for 3 days."
+export const metadata={
+ title:{absolute:title},description,
+ alternates:{canonical:MARKETING_ORIGIN},
+ openGraph:{type:"website",siteName:"Ceylonra",title,description,url:MARKETING_ORIGIN,locale:"en_LK",images:[{url:illustration.src,width:illustration.width,height:illustration.height,alt:"Ceylonra retail shop"}]},
+ twitter:{card:"summary_large_image",title,description,images:[illustration.src]},
+ robots:{index:true,follow:true}
+}
+const schema={"@context":"https://schema.org","@graph":[
+ {"@type":"Organization","@id":MARKETING_ORIGIN+"/#organization",name:"Ceylonra",url:MARKETING_ORIGIN,areaServed:"Sri Lanka",telephone:"+94773705634"},
+ {"@type":"WebSite",name:"Ceylonra",url:MARKETING_ORIGIN,inLanguage:"en-LK",publisher:{"@id":MARKETING_ORIGIN+"/#organization"}},
+ {"@type":"SoftwareApplication",name:"Ceylonra",applicationCategory:"BusinessApplication",operatingSystem:"Web",description,url:MARKETING_ORIGIN,offers:{ "@type":"Offer",priceCurrency:"LKR",price:PLAN_LIMITS.starter.monthly_price}}
+]}
 
 const answers = [
   [
@@ -40,10 +50,11 @@ const answers = [
   ],
 ];
 const wa =
-  "https://wa.me/94773705634?text=Hi%20Ceylonra%2C%20I%27d%20like%20a%20SwiftPOS%20demo.";
+  "https://wa.me/94773705634?text=Hi%20Ceylonra%2C%20I%27d%20like%20a%20Ceylonra%20demo.";
 export default function HomePage() {
   return (
     <MarketingPage>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
       <section className="cr-wrap cr-hero">
         <div className="cr-pitch">
           <div className="cr-label">

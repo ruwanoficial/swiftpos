@@ -1,4 +1,5 @@
 "use server";
+import {shopNotice} from "@/lib/email/events"
 import { currentBuyer } from "./buyer";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -96,6 +97,7 @@ export async function submit(shopId, kind, body) {
             : "Order could not be confirmed. Contact the shop before retrying.",
       };
     }
+    shopNotice(shopId,"new",number)
     return { number };
   }
   if (
@@ -122,6 +124,7 @@ export async function submit(shopId, kind, body) {
     .insert({ ...data, shop_id: shopId, kind })
     .select("id")
     .single();
+  if(!error)shopNotice(shopId,"enquiry",entry.id)
   return error
     ? { error: "Unable to save your message. Please call the shop." }
     : { number: entry.id.slice(0, 8) };
@@ -186,5 +189,6 @@ export async function submitSlip(shopId, number, form) {
       error:
         "Could not submit your receipt. Check My account or call the shop.",
     };
+  if(!error)shopNotice(shopId,"slip",number)
   return { ok: true };
 }

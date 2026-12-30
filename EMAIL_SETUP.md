@@ -1,43 +1,52 @@
-# SwiftPOS email and sign-in
+# Ceylonra mail and search setup
 
-## Temporary setup with Supabase email only
+## 1. Sending domain
 
-Keep custom SMTP off in Supabase and leave RESEND_API_KEY unset in Vercel. Configure the site URL and redirects below. Test with an existing Supabase project team member's email address. The [built-in sender](https://supabase.com/docs/guides/auth/auth-smtp) currently allows two messages per hour and only delivers to project team addresses. Keep email confirmation enabled and postpone public signups until custom SMTP is ready.
+Verify your sending domain in Resend. Add the exact mail DNS records shown there without replacing website records or existing inbound mail records. Configure a monitored reply mailbox separately. Disable click tracking on authentication emails. Never put tokens in public variables, source control, screenshots or messages.
 
-Password login for confirmed accounts works without sending mail. Welcome messages, billing reminders and application order emails are skipped while Resend is unconfigured. The admin test button tests Resend only.
+## 2. Production environment
 
-## Supabase Auth
+| Variable | Purpose |
+| --- | --- |
+| RESEND_API_KEY | Server-only Resend sending key |
+| EMAIL_FROM | A verified sender, for example Ceylonra <hello@ceylonra.com> |
+| EMAIL_REPLY_TO | An existing monitored address |
+| SUPER_ADMIN_EMAIL | Existing superadmin login and default alert recipient |
+| ALERT_EMAIL | Optional alternate private address for operational alerts |
+| ALERT_SHOP_ORDERS | Set to false to disable platform copies of shop order alerts. Shop owners still receive their own orders. |
+| TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID | Optional server-only credentials for a private admin chat. Start the bot in that chat first. |
+| CRON_SECRET | Private random secret for daily trial and renewal reminders |
+| NEXT_PUBLIC_APP_URL | https://ceylonra.com |
+| NEXT_PUBLIC_APP_DOMAIN | ceylonra.com |
+| GOOGLE_SITE_VERIFICATION | Optional HTML verification token from Google Search Console, without the surrounding tag |
 
-Use https://ceylonra.com as the production Site URL. Under Authentication → URL Configuration, allow these exact redirects.
+Redeploy after updating variables. Under Super Admin → Email, check the sender and send a test to yourself. Check actual inbox delivery and Resend logs. The test does not check Supabase SMTP.
 
+## 3. Authentication
+
+In Supabase Authentication set Site URL to https://www.ceylonra.com and enable email confirmation. Add the following redirect URLs. Repeat the three callback paths for each trusted POS hostname. Use the same browser and hostname to request and open a link.
+
+- https://www.ceylonra.com/auth/callback/signup
+- https://www.ceylonra.com/auth/callback/login
+- https://www.ceylonra.com/auth/callback/recovery
 - https://ceylonra.com/auth/callback/signup
 - https://ceylonra.com/auth/callback/login
 - https://ceylonra.com/auth/callback/recovery
+- https://ceylonra.com/auth/buyer
 
-Keep any required existing redirects. If staff use a separate POS hostname, repeat the three paths for that trusted hostname. Use the same browser and hostname to request and open a link. Supabase's standard ConfirmationURL templates use the code exchange flow. Keep the email provider enabled. Enable email confirmation to require verification before first sign-in.
+The last address identifies storefront code messages. It is used only in template selection. Install the templates before enabling buyer recovery. In Super Admin → Email copy each of the six subjects and HTML bodies into its matching Supabase email template. Keep the conditional instructions intact. The shop signup and reset branches display a one-time code instead of redirecting a customer into the POS.
 
-Before public signups, configure a verified sender under Authentication → SMTP Settings. You can use another domain you own for sending and keep ceylonra.com for the website and callbacks. Use the credentials in the email provider dashboard. Disable link tracking for authentication mail. Check [Supabase SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp) and [redirect URL settings](https://supabase.com/docs/guides/auth/redirect-urls).
+In Supabase custom SMTP use smtp.resend.com, port 465, username resend and a Resend API key for the password. Set sender name Ceylonra and use a verified sender email. Consider a dedicated sending key for Supabase. Review authentication email rate limits before launch.
 
-## Application mail
+- [Resend SMTP settings](https://resend.com/docs/send-with-smtp)
+- [Supabase custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
+- [Authentication templates](https://supabase.com/docs/guides/auth/auth-email-templates)
 
-Set these production variables in Vercel and redeploy. Keep credentials out of source control. Supabase SMTP and the application's Resend API are separate connections.
+## 4. Checks with authorized test accounts
 
-| Variable | Value |
-| --- | --- |
-| NEXT_PUBLIC_APP_URL | https://ceylonra.com |
-| NEXT_PUBLIC_APP_DOMAIN | ceylonra.com |
-| RESEND_API_KEY | Server-side Resend sending key |
-| EMAIL_FROM | SwiftPOS sender address on a verified sending domain |
-| EMAIL_REPLY_TO | Optional monitored support mailbox |
-| CRON_SECRET | Private random value for the daily reminder endpoint |
-| SUPER_ADMIN_EMAIL | Email of the SwiftPOS administrator |
-
-Verify the sending domain with Resend using its DNS records. Keep the existing website records intact. The app retains the old hello@swiftpos.lk fallback until EMAIL_FROM is set. Confirm the sender before sending mail.
-
-## Acceptance checks
-
-1. Sign in as the super admin and open /admin/email. Send a test to your own address and check the inbox. Acceptance by the service alone does not confirm inbox delivery.
-2. Register a test shop with a mailbox you control. Check the confirmation and welcome messages. Confirmation should take you to onboarding. Verify the POS, products and settings links.
-3. Sign out. Request a magic link and check that it takes you to the dashboard. Sign out again and use Forgot password. Set a new password and check a fresh sign-in.
-4. Check the billing reminder link opens /settings?tab=billing. The scheduled job runs at 03:00 UTC. Do not trigger it manually against production as it contacts eligible shops.
-5. Check printed receipts with the actual thermal printer paper size selected and browser headers and footers disabled.
+1. Register a test shop. Verify welcome, confirmation, admin notification and onboarding. Check magic link, password login notification and recovery in separate sessions.
+2. Register a shop buyer. Enter the code under Confirm email. Sign in, sign out and use Forgot password to verify the code-based reset.
+3. Test an online order, payment receipt and shipping update. Check the owner and customer mailboxes. For grocery pickup check the slot and status. Platform alerts omit buyer details.
+4. Submit a domain request. Check the admin alert and publish test records. Confirm the shop owner receives the settings link. Test subscription payment review with a non-production shop.
+5. Check the private Telegram chat if configured. Delivery runs after the response and does not block orders. Failed deliveries are logged. There is no durable retry queue.
+6. Set a square favicon under Super Admin → Branding. Confirm storefront icons are unchanged. Verify the domain in Search Console and submit https://www.ceylonra.com/sitemap.xml. Inspect the home, hardware, about and contact URLs. Indexing and ranking are controlled by search engines.

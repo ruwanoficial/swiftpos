@@ -1,3 +1,4 @@
+import {billingNotice} from "@/lib/email/events"
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PLAN_LIMITS } from "@/lib/billing-plans.mjs";
@@ -132,7 +133,7 @@ async function handle(req) {
       );
     const { data } = await db
       .from("billing_transfers")
-      .select("plan")
+      .select("plan,shop_id")
       .eq("id", id)
       .maybeSingle();
     if (!data) return fail("Payment unavailable.", 404);
@@ -143,6 +144,7 @@ async function handle(req) {
       p_note: note,
       p_limits: PLAN_LIMITS[data.plan],
     });
+    if(!error)billingNotice(data.shop_id,data.plan,action==="approve"?"approved":"rejected","review-"+id)
     if (error?.code === "P0001") return fail(error.message, 409);
     return error ? dbError(error) : json({ ok: true });
   }
@@ -191,7 +193,8 @@ async function handle(req) {
     payment.mime = mime;
     payment.slip = bytes.toString("base64");
   }
-  const { error } = await db.from("billing_transfers").insert(payment);
+  const { data:receipt,error } = await db.from("billing_transfers").insert(payment).select("id").single();
+  if(!error)billingNotice(payment.shop_id,plan,admin?"recorded":"submitted","billing-"+receipt.id)
   return error ? dbError(error) : json({ ok: true });
 }
 async function request(req) {

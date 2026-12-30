@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import slugify from "slugify";
 import { headers } from "next/headers";
+import { later,platformAlert } from "@/lib/email/events";
 import { sendEmail, platformUrl } from "@/lib/email/send";
 import { welcomeEmail } from "@/lib/email/templates/welcome";
 
@@ -98,7 +99,7 @@ export async function registerShop(formData) {
   let finalShop = shop;
   if (shopError && shopError.code !== "23505")
     return {
-      error: "Account created but shop setup failed. Contact SwiftPOS support.",
+      error: "Account created but shop setup failed. Contact Ceylonra support.",
     };
   if (shopError) {
     const { nanoid } = await import("nanoid");
@@ -153,7 +154,7 @@ export async function registerShop(formData) {
     );
     return {
       error:
-        "Your account exists but shop setup is incomplete. Contact SwiftPOS support before registering again.",
+        "Your account exists but shop setup is incomplete. Contact Ceylonra support before registering again.",
     };
   }
   // 6. Seed default categories for the business type
@@ -179,7 +180,8 @@ export async function registerShop(formData) {
     dashboardUrl: appUrl + "/dashboard",
     storefrontUrl: appUrl + `/store/${finalShop.slug}`,
   });
-  await sendEmail({ to: email, subject, html });
+  later(()=>platformAlert("New shop registration",finalShop.name+" · "+finalShop.slug,"/admin/shops","signup-"+finalShop.id))
+  await sendEmail({ to: email, subject, html,key:"welcome-"+finalShop.id });
   if (!authData.session) return { confirmEmail: true };
 
   redirect("/onboarding");

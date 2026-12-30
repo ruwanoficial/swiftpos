@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { Upload, Trash2, CheckCircle, AlertCircle, ImageIcon } from "lucide-react";
 
 export default function BrandingPage() {
+  const [icon,setIcon]=useState(null)
   const [logoUrl, setLogoUrl] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -12,7 +13,7 @@ export default function BrandingPage() {
   useEffect(() => {
     fetch("/api/admin/branding")
       .then(r => r.json())
-      .then(d => setLogoUrl(d.marketing_logo_url ?? null));
+      .then(d=>{setLogoUrl(d.marketing_logo_url??null);setIcon(d.platform_favicon_url)});
   }, []);
 
   function showToast(msg, type = "success") {
@@ -20,16 +21,17 @@ export default function BrandingPage() {
     setTimeout(() => setToast(null), 3500);
   }
 
-  async function handleFile(e) {
+  async function handleFile(e,favicon=false) {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
     try {
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", file);if(favicon)fd.append("kind","favicon");
       const res = await fetch("/api/admin/branding/upload", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
+      if(favicon){setIcon(data.url);showToast("Favicon updated. Reload to see the new tab icon.");return}
       setLogoUrl(data.url);
       showToast("Logo uploaded — live on the marketing site");
     } catch (err) {
@@ -78,7 +80,12 @@ export default function BrandingPage() {
         <p className="text-gray-500 text-sm mt-1">Manage the logo shown on the marketing site (nav, footer).</p>
       </div>
 
-      {/* Current logo card */}
+      <section className="mb-6 rounded-2xl bg-[#111] border border-white/10 p-6 flex flex-wrap gap-5 items-center">
+       <img src={icon||"/icons/ceylonra.svg"} alt="Ceylonra favicon" className="size-12 rounded-lg"/>
+       <div className="flex-1"><h2 className="font-semibold">Platform favicon</h2><p className="text-sm text-gray-400">Square PNG, 48–1024 px, up to 1 MB. Shops keep their own icons.</p>
+       <input aria-label="Upload favicon" className="mt-3 text-sm max-w-full" type="file" accept="image/png" disabled={uploading} onChange={e=>handleFile(e,true)}/></div>
+       {icon&&<button disabled={uploading} onClick={async()=>{const res=await fetch("/api/admin/branding",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:"platform_favicon_url"})});if(res.ok)setIcon(null);else showToast("Reset failed","error")}}>Reset favicon</button>}
+      </section>
       <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden mb-6">
         <div className="px-6 py-4 border-b border-white/8">
           <h2 className="text-sm font-bold text-white">Marketing Site Logo</h2>
@@ -98,7 +105,7 @@ export default function BrandingPage() {
               ) : (
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center font-bold text-sm text-white">S</div>
-                  <span className="font-bold text-lg text-white">SwiftPOS</span>
+                  <span className="font-bold text-lg text-white">Ceylonra</span>
                   <span className="text-xs text-gray-600 ml-2">(default)</span>
                 </div>
               )}
@@ -112,7 +119,7 @@ export default function BrandingPage() {
               ) : (
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center font-bold text-sm text-white">S</div>
-                  <span className="font-bold text-lg text-gray-900">SwiftPOS</span>
+                  <span className="font-bold text-lg text-gray-900">Ceylonra</span>
                   <span className="text-xs text-gray-400 ml-2">(default)</span>
                 </div>
               )}

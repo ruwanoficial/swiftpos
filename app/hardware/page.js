@@ -12,7 +12,8 @@ import artwork from "./counter.webp";
 import "./hardware.css";
 
 export const metadata = {
-  title: { absolute: "POS hardware | Ceylonra" },
+  alternates:{canonical:"/hardware"},
+  title: { absolute: "POS hardware in Sri Lanka | Ceylonra" },
   description:
     "Request a WhatsApp quote for receipt printers, barcode scanners, cash drawers and complete POS kits for your shop.",
 };
@@ -75,7 +76,7 @@ const groups = [
 
 function Quote({ product, compatibility = false }) {
   const text = compatibility
-    ? "Hi Ceylonra, could you check whether my equipment works with SwiftPOS? I can share the model numbers."
+    ? "Hi Ceylonra, could you check whether my equipment works with Ceylonra? I can share the model numbers."
     : "Hi Ceylonra, could I get a quote for " +
       (product || "POS hardware for my shop") +
       "? Please include availability, warranty and delivery details.";

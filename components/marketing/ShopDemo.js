@@ -110,7 +110,7 @@ export default function ShopDemo() {
         <div
           className="cr-wrap"
           role="group"
-          aria-label="Explore SwiftPOS features"
+          aria-label="Explore Ceylonra features"
         >
           {modes.map(([Icon, title], i) => (
             <button
@@ -126,7 +126,7 @@ export default function ShopDemo() {
       </div>
       <div className="cr-wrap cr-tour" id="storefront">
         <div>
-          <div className="cr-label">Interactive demo · SwiftPOS</div>
+          <div className="cr-label">Interactive demo · Ceylonra</div>
           <h2>{modes[mode][2]}</h2>
           <p>{modes[mode][3]}</p>
           <button

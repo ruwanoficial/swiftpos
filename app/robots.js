@@ -1,4 +1,4 @@
-import { PLATFORM_URL } from "@/lib/utils/domains.mjs";
+import { MARKETING_ORIGIN } from "@/lib/utils/domains.mjs";
 export default function robots() {
   return {
     rules: [
@@ -8,6 +8,6 @@ export default function robots() {
         disallow: ["/dashboard", "/pos", "/settings", "/api/"],
       },
     ],
-    sitemap: PLATFORM_URL + "/sitemap.xml",
+    sitemap: MARKETING_ORIGIN + "/sitemap.xml",
   };
 }

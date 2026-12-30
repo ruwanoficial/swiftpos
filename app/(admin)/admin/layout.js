@@ -16,7 +16,7 @@ const NAV = [
   { href: "/admin/branding", label: "Branding",  icon: Paintbrush },
 ];
 
-export const metadata = { title: "SwiftPOS — Admin" };
+export const metadata = {robots:{index:false,follow:false}, title: "Ceylonra — Admin" };
 
 export default async function AdminLayout({ children }) {
   const supabase = await createClient();
@@ -39,7 +39,7 @@ export default async function AdminLayout({ children }) {
               <ShieldAlert className="w-4 h-4 text-white" />
             </div>
             <div>
-              <p className="text-sm font-bold text-white">SwiftPOS</p>
+              <p className="text-sm font-bold text-white">Ceylonra</p>
               <p className="text-[10px] text-violet-400 font-semibold uppercase tracking-widest">Super Admin</p>
             </div>
           </div>

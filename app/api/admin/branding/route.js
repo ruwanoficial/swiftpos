@@ -1,13 +1,14 @@
+import {revalidatePath} from "next/cache"
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { NextResponse } from "next/server";
 
-const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL;
+const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL?.trim();
 
 async function assertSuperAdmin() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user || user.email !== SUPER_ADMIN_EMAIL) {
+  if (!SUPER_ADMIN_EMAIL || !user || user.email !== SUPER_ADMIN_EMAIL) {
     throw new Error("Unauthorized");
   }
 }
@@ -20,7 +21,7 @@ export async function GET() {
     const { data } = await admin
       .from("platform_settings")
       .select("key, value")
-      .in("key", ["marketing_logo_url"]);
+      .in("key", ["marketing_logo_url","platform_favicon_url"]);
 
     const settings = Object.fromEntries((data ?? []).map(r => [r.key, r.value]));
     return NextResponse.json(settings);
@@ -47,6 +48,7 @@ export async function POST(req) {
     );
     if (error) throw error;
 
+    revalidatePath("/","layout")
     return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json({ error: e.message }, { status: 500 });
@@ -59,7 +61,9 @@ export async function DELETE(req) {
     await assertSuperAdmin();
     const { key } = await req.json();
     const admin = createAdminClient();
-    await admin.from("platform_settings").delete().eq("key", key);
+    if(!["marketing_logo_url","platform_favicon_url"].includes(key))return NextResponse.json({error:"Unknown setting"},{status:400})
+    const {error}=await admin.from("platform_settings").delete().eq("key",key);if(error)throw error
+    revalidatePath("/","layout")
     return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json({ error: e.message }, { status: 500 });

@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import OnboardingClient from "./OnboardingClient";
 
-export const metadata = { title: "Welcome to SwiftPOS" };
+export const metadata = { title: "Welcome to Ceylonra" };
 
 export default async function OnboardingPage() {
   const supabase = await createClient();

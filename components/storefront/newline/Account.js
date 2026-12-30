@@ -1,3 +1,4 @@
+import BuyerAccess from "./BuyerAccess"
 import { submitSlip } from "./actions";
 import {
   Phone,
@@ -232,6 +233,7 @@ export default function Account({
             : "New customer? Create account"}
         </button>
       </form>
+      <BuyerAccess shopId={shop.id}/>
       <BuyerHelp shop={shop} />
     </section>
   );

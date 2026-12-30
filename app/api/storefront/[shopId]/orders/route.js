@@ -1,3 +1,4 @@
+import {shopNotice} from "@/lib/email/events"
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email/send";
@@ -96,6 +97,7 @@ export async function POST(request, { params }) {
     await admin.from("storefront_order_items").insert(orderItems).maybeSingle();
 
     // Send confirmation email (fire-and-forget)
+    shopNotice(shopId,"new",orderNumber)
     if (customer.email) {
       await sendEmail({
         to: customer.email,

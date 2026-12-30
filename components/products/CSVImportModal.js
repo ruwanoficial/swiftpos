@@ -22,7 +22,7 @@ export default function CSVImportModal({ onClose }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "swift-pos-product-template.csv";
+    a.download = "ceylonra-product-template.csv";
     a.click();
     URL.revokeObjectURL(url);
   }

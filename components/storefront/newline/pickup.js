@@ -1,4 +1,5 @@
 "use server";
+import {shopNotice} from "@/lib/email/events"
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { currentBuyer } from "./buyer";
@@ -55,6 +56,7 @@ export async function buyerPickup(shopId, action = "list", body = {}) {
       p_id: body.id,
       p_action: "withdraw",
     });
+    if(!error)shopNotice(shopId,"pickup",body.id)
     return error ? fail : { ok: true };
   }
   const parsed = z
@@ -121,6 +123,7 @@ export async function buyerPickup(shopId, action = "list", body = {}) {
     p_action: "request",
     p_data: { ...parsed.data, buyer: user.id, items },
   });
+  if(!error)shopNotice(shopId,"pickup",body.id)
   return error
     ? {
         error: error.message.includes("Slot full")
@@ -180,5 +183,6 @@ export async function staffPickup(action = "list", id, packed = []) {
     p_action: action,
     p_data: { packed },
   });
+  if(!error)shopNotice(u.shop_id,"pickup",id)
   return error ? fail : { ok: true };
 }

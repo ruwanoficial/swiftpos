@@ -15,5 +15,5 @@ export default async function BarcodeLabelsPage() {
     .eq("is_active", true)
     .order("name");
 
-  return <BarcodeLabelsClient products={products ?? []} shopName={profile.shop?.name ?? "SwiftPOS"} />;
+  return <BarcodeLabelsClient products={products ?? []} shopName={profile.shop?.name ?? "Ceylonra"} />;
 }

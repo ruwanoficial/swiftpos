@@ -5,6 +5,7 @@ import Sidebar from "@/components/dashboard/Sidebar";
 import Topbar from "@/components/dashboard/Topbar";
 import TrialBanner from "@/components/dashboard/TrialBanner";
 
+export const metadata = {robots:{index:false,follow:false}};
 export default async function DashboardLayout({ children }) {
   const supabase = await createClient();
 
@@ -21,7 +22,7 @@ export default async function DashboardLayout({ children }) {
   if (!profile?.shop_id || !profile.shops) return (
     <main className="mx-auto max-w-md p-8">
       <h1 className="text-xl font-bold">No shop assigned</h1>
-      <p className="my-4">Your account has no active shop. Contact the SwiftPOS administrator to check your access.</p>
+      <p className="my-4">Your account has no active shop. Contact the Ceylonra administrator to check your access.</p>
       <form action={async function signOut(){
         "use server";
         const client=await createClient();
