@@ -32,7 +32,8 @@ export async function loginWithPassword(formData) {
 
   if (!data.session || !data.user)
     return { error: "Sign-in did not finish. Please try again." };
-  if(data.user.email_confirmed_at&&data.user.email)later(()=>sendEmail({to:data.user.email,...message({title:"New sign-in",body:"Your account was accessed using your password. If this was you, no action is needed. Otherwise, reset your password now.",rows:[["Sri Lanka time",new Date().toLocaleString("en-GB",{timeZone:"Asia/Colombo"})]],url:platformUrl+"/forgot-password",label:"Reset password"})}))
+  if(!data.user.email_confirmed_at){await supabase.auth.signOut({scope:"local"});return {error:"Confirm your email before signing in.",unconfirmed:true}}
+  if(data.user.email)later(()=>sendEmail({to:data.user.email,...message({title:"New sign-in",body:"Your account was accessed using your password. If this was you, no action is needed. Otherwise, reset your password now.",rows:[["Sri Lanka time",new Date().toLocaleString("en-GB",{timeZone:"Asia/Colombo"})]],url:platformUrl+"/forgot-password",label:"Reset password"})}))
   if (SUPER_ADMIN_EMAIL && data.user?.email === SUPER_ADMIN_EMAIL) {
     redirect("/admin");
   }

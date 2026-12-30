@@ -1,3 +1,4 @@
+import SignupCheck from "@/components/SignupCheck"
 import BuyerAccess from "./BuyerAccess"
 import { submitSlip } from "./actions";
 import {
@@ -101,6 +102,7 @@ export default function Account({
   products,
   checkout = false,
 }) {
+  const [sent,setSent]=useState(false)
   const [mode, setMode] = useState("login"),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useState("");
@@ -215,8 +217,9 @@ export default function Account({
             required
           />
         </label>
+        {signup&&<SignupCheck shopId={shop.id} onReady={setSent}/>}
         {notice && <p role="status">{notice}</p>}
-        <button disabled={busy} className="primary">
+        <button hidden={signup&&!sent} disabled={busy||(signup&&!sent)} className="primary">
           {busy ? "Please wait…" : signup ? "Create account" : "Sign in"}
         </button>
         <button
@@ -224,7 +227,7 @@ export default function Account({
           className="link"
           disabled={busy}
           onClick={() => {
-            setMode(signup ? "login" : "register");
+            setSent(false);setMode(signup ? "login" : "register");
             setNotice("");
           }}
         >

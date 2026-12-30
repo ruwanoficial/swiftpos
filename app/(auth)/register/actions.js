@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import slugify from "slugify";
-import { headers } from "next/headers";
+import {createVerifiedAccount} from "@/lib/signup"
 import { later,platformAlert } from "@/lib/email/events";
 import { sendEmail, platformUrl } from "@/lib/email/send";
 import { welcomeEmail } from "@/lib/email/templates/welcome";
@@ -49,32 +49,11 @@ export async function registerShop(formData) {
     return {
       error: "Check your shop details and make sure the passwords match.",
     };
-  const origin = (await headers()).get("origin") || platformUrl;
-  const theme = BUSINESS_THEME[businessType] ?? BUSINESS_THEME.general;
-
-  // 1. Create auth user
-  const { data: authData, error: authError } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: origin + "/auth/callback/signup",
-      data: { full_name: fullName },
-    },
-  });
-  if (authError) return { error: authError.message };
-
-  if (!authData?.user?.id || authData.user.identities?.length === 0)
-    return {
-      error:
-        "Registration could not be completed. If you already have an account, please sign in.",
-    };
-  if (
-    authData.user.email &&
-    authData.user.email === process.env.SUPER_ADMIN_EMAIL?.trim()
-  )
-    redirect(authData.session ? "/admin" : "/login");
-
-  const userId = authData.user.id;
+  const theme=BUSINESS_THEME[businessType]
+  if(email===process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase())return {error:"Use your shop email address."}
+  const verified=await createVerifiedAccount(email,password,null,formData.get("signupNonce"),formData.get("signupCode"),fullName)
+  if(verified.error)return verified
+  const userId=verified.user.id;
 
   // 2. Create shop with theme colors + business type
   let slug = slugify(shopName, { lower: true, strict: true });
@@ -182,7 +161,8 @@ export async function registerShop(formData) {
   });
   later(()=>platformAlert("New shop registration",finalShop.name+" · "+finalShop.slug,"/admin/shops","signup-"+finalShop.id))
   await sendEmail({ to: email, subject, html,key:"welcome-"+finalShop.id });
-  if (!authData.session) return { confirmEmail: true };
+  const {data:login,error:loginError}=await supabase.auth.signInWithPassword({email,password})
+  if(loginError||!login?.session)redirect("/login")
 
   redirect("/onboarding");
 }

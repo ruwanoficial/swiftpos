@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ShoppingBasket, Pill, Smartphone, Shirt, Hammer, Utensils, Eye, EyeOff, Mail, Lock, User, Phone, Store, ArrowRight, Check } from "lucide-react";
+import SignupCheck from "@/components/SignupCheck"
 import { registerShop } from "./actions";
 
 const BUSINESS_TYPES = [
@@ -37,7 +38,7 @@ const STEPS = [
 ];
 
 export default function RegisterPage() {
-  const [confirming,confirm]=useState(false);
+  const [sent,setSent]=useState(false);
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -75,14 +76,13 @@ export default function RegisterPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const formData = new FormData();
+    if(!sent){setLoading(false);return}
+    const formData = new FormData(e.currentTarget);
     Object.entries(fields).forEach(([k, v]) => formData.append(k, v));
     const result = await registerShop(formData);
-    if(result?.confirmEmail){confirm(true);setLoading(false);return}
     if (result?.error) { setError(result.error); setLoading(false); }
   }
 
-  if(confirming)return <div className="space-y-4"><h1 className="text-2xl font-bold">Confirm your email</h1><p>Open the link sent to <strong>{fields.email}</strong> in this browser to finish setting up your shop.</p><Link className="text-blue-600" href="/login">Back to sign in</Link></div>;
   return (
     <div>
       {/* Header */}
@@ -269,16 +269,17 @@ export default function RegisterPage() {
           </p>
 
           {error && <ErrorBox>{error}</ErrorBox>}
+          <SignupCheck email={fields.email} onReady={setSent}/>
           <div className="flex gap-3">
-            <BackBtn onClick={() => { setStep(2); setError(null); }} />
-            <button type="submit" disabled={loading}
+            <BackBtn onClick={() => { setSent(false);setStep(2); setError(null); }} />
+            <button type="submit" hidden={!sent} disabled={!sent||loading}
               className="flex-1 h-11 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition-colors disabled:opacity-60 flex items-center justify-center gap-2">
               {loading ? (
                 <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                 </svg>
-              ) : <>Create my shop <ArrowRight className="w-4 h-4" /></>}
+              ) : <>Verify & create shop <ArrowRight className="w-4 h-4" /></>}
             </button>
           </div>
         </form>

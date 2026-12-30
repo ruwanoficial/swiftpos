@@ -23,5 +23,5 @@ export async function currentBuyer(id) {
     data: { user },
     error,
   } = await buyerClient().auth.getUser(token);
-  return error || !user?.email ? null : user;
+  return error || !user?.email || !user.email_confirmed_at ? null : user;
 }

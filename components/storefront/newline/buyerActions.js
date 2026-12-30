@@ -1,4 +1,5 @@
 "use server";
+import { createVerifiedAccount } from "@/lib/signup";
 import { shopNotice } from "@/lib/email/events";
 import { PLATFORM_URL } from "@/lib/utils/domains.mjs";
 import { cookies } from "next/headers";
@@ -41,7 +42,7 @@ export async function buyerSession(shopId, mode, form) {
   if (!shop) return { error: "Shop unavailable." };
   const { auth } = buyerClient();
   const redirectTo = PLATFORM_URL + "/auth/buyer";
-  const email = request.data.email;
+  const email = request.data.email.toLowerCase();
   if (mode === "recover") {
     const { error } = await auth.resetPasswordForEmail(email, { redirectTo });
     if (error?.status === 429)
@@ -83,13 +84,20 @@ export async function buyerSession(shopId, mode, form) {
           : "Email confirmed. You can sign in now.",
     };
   }
-  const { data, error } =
-    mode === "register"
-      ? await auth.signUp({
-          ...request.data,
-          options: { emailRedirectTo: redirectTo },
-        })
-      : await auth.signInWithPassword(request.data);
+  if (mode === "register") {
+    const verified = await createVerifiedAccount(
+      email,
+      request.data.password,
+      shopId,
+      form.signupNonce,
+      form.signupCode,
+    );
+    if (verified.error) return verified;
+  }
+  const { data, error } = await auth.signInWithPassword({
+    ...request.data,
+    email,
+  });
   if (error)
     return {
       error:
@@ -99,7 +107,7 @@ export async function buyerSession(shopId, mode, form) {
             ? "Could not create an account. Try signing in if already registered."
             : "Check your email and password, and confirm your email if required.",
     };
-  if (!data.session)
+  if (!data.session || !data.user?.email_confirmed_at)
     return {
       message:
         "Check your inbox. If you received a code, choose Confirm email below.",

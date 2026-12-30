@@ -1,9 +1,11 @@
+import SignupCheck from "@/components/SignupCheck"
 import BuyerAccess from "./BuyerAccess"
 import { useState, useEffect, useRef } from "react";
 import { buyerSession } from "./buyerActions";
 import { buyerPickup } from "./pickup";
 import { slots, when, active } from "./market.mjs";
 export default function MarketAccount({ shop, f, pack, money, url }) {
+  const [sent,setSent]=useState(false)
   const [register, toggle] = useState(false),
     [busy, lock] = useState(false),
     [message, tell] = useState(""),
@@ -66,10 +68,11 @@ export default function MarketAccount({ shop, f, pack, money, url }) {
             name="password"
             placeholder="Password"
           />
-          <button disabled={busy}>
+          {register&&<SignupCheck shopId={shop.id} onReady={setSent}/>}
+          <button hidden={register&&!sent} disabled={busy||(register&&!sent)}>
             {register ? "Create account" : "Sign in"}
           </button>
-          <button type="button" onClick={() => toggle(!register)}>
+          <button type="button" onClick={() => {setSent(false);toggle(!register)}}>
             {register ? "Already registered? Sign in" : "Create an account"}
           </button>
         </form><BuyerAccess shopId={shop.id}/></>
