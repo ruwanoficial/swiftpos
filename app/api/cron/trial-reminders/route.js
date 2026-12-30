@@ -66,7 +66,7 @@ export async function GET(request) {
       0,
       Math.ceil((new Date(sub.trial_ends_at) - now) / (1000 * 60 * 60 * 24)),
     );
-    const { subject, html } = trialReminderEmail({
+    const { subject, html, text } = trialReminderEmail({
       firstName: user.full_name?.split(" ")[0] ?? "there",
       shopName: shop.name,
       shopSlug: shop.slug,
@@ -75,7 +75,7 @@ export async function GET(request) {
       billingUrl: `${appUrl}/settings?tab=billing`,
     });
 
-    const delivery = await sendEmail({ to: user.email, subject, html });
+    const delivery = await sendEmail({ to: user.email, subject, html, text });
     if (delivery.error) {
       failed++;
       continue;
@@ -108,7 +108,7 @@ export async function GET(request) {
     const user = shop?.users?.find((u) => u.role === "owner" && u.is_active);
     if (!user?.email) continue;
 
-    const { subject, html } = trialExpiredEmail({
+    const { subject, html, text } = trialExpiredEmail({
       firstName: user.full_name?.split(" ")[0] ?? "there",
       shopName: shop.name,
       shopSlug: shop.slug,
@@ -116,7 +116,7 @@ export async function GET(request) {
       billingUrl: `${appUrl}/settings?tab=billing`,
     });
 
-    const delivery = await sendEmail({ to: user.email, subject, html });
+    const delivery = await sendEmail({ to: user.email, subject, html, text });
     if (delivery.error) {
       failed++;
       continue;
@@ -167,7 +167,7 @@ export async function GET(request) {
       },
     );
 
-    const { subject, html } = renewalReminderEmail({
+    const { subject, html, text } = renewalReminderEmail({
       firstName: user.full_name?.split(" ")[0] ?? "there",
       shopName: shop.name,
       planName: PLAN_NAMES[sub.plan] ?? sub.plan,
@@ -176,7 +176,7 @@ export async function GET(request) {
       billingUrl: `${appUrl}/settings?tab=billing`,
     });
 
-    const delivery = await sendEmail({ to: user.email, subject, html });
+    const delivery = await sendEmail({ to: user.email, subject, html, text });
     if (delivery.error) {
       failed++;
       continue;

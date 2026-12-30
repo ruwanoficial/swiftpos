@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PLATFORM_HOST } from "../lib/utils/domains.mjs";
 const source = (f) => readFileSync("lib/email/" + f, "utf8");
-const loadTemplate = f => import(new URL("../lib/email/templates/"+f+".js",import.meta.url));
+const loadTemplate = (f) =>
+  import(new URL("../lib/email/templates/" + f + ".js", import.meta.url));
 const { welcomeEmail } = await loadTemplate("welcome");
 const { trialReminderEmail, trialExpiredEmail, renewalReminderEmail } =
   await loadTemplate("trial-reminder");
@@ -75,3 +76,26 @@ assert.equal(payload.from, settings.EMAIL_FROM);
 console.log(
   "Welcome, reminders, missing configuration and mock Resend checks passed",
 );
+
+const { authTemplates } = await import("../lib/email/templates/auth.mjs");
+const reauth = authTemplates.find((t) => t.name === "Reauthentication");
+assert.match(reauth.html, /48px/);
+assert.equal(reauth.html.split("{{ .Token }}").length, 2);
+assert(!reauth.html.includes(".ConfirmationURL"));
+const { message: render } = await import("../lib/email/templates/message.mjs");
+const otp = render({ title: "Verify", body: "Enter code", otp: "012345" });
+assert(otp.html.includes("012345") && otp.text.includes("012345"));
+const { orderConfirmationEmail } = await loadTemplate("order-confirmation");
+const order = orderConfirmationEmail({
+  ...args,
+  customerName: "<Test>",
+  orderNumber: 23,
+  items: [{ name: "Tea & coffee", quantity: 2, price: 100 }],
+  total: 200,
+  subtotal: 200,
+  paymentMethod: "bank_transfer",
+});
+assert(
+  order.html.includes("Tea &amp; coffee") && !order.html.includes("<Test>"),
+);
+assert(order.text.includes("Bank transfer") && order.text.includes("200.00"));

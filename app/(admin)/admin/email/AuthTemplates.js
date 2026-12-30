@@ -4,6 +4,7 @@ import { authTemplates } from "@/lib/email/templates/auth.mjs";
 export default function AuthTemplates() {
   const [choice, set] = useState(0),
     [feedback, say] = useState("");
+  const [buyer, showBuyer] = useState(false);
   const item = authTemplates[choice];
   async function copy(value) {
     try {
@@ -38,13 +39,26 @@ export default function AuthTemplates() {
         ))}
       </select>
       <p>{item.subject}</p>
+      {item.html.includes("{{ if") && (
+        <label className="block text-sm">
+          <input
+            type="checkbox"
+            checked={buyer}
+            onChange={(e) => showBuyer(e.target.checked)}
+          />{" "}
+          Preview shop buyer code
+        </label>
+      )}
       <iframe
-        className="rounded-xl w-full h-96 bg-white"
+        className="rounded-xl w-full h-[560px] bg-white"
         sandbox=""
         title="Email preview"
         srcDoc={item.html
-          .replace(/{{ if [\s\S]*?{{ else }}/, "")
-          .replace("{{ end }}", "")
+          .replace(
+            /{{ if [^}]+}}([\s\S]*?){{ else }}([\s\S]*?){{ end }}/,
+            buyer ? "$1" : "$2",
+          )
+          .replace("{{ .ConfirmationURL }}", "#")
           .replace("{{ .Token }}", "123456")}
       />
       <div className="flex flex-wrap gap-4">

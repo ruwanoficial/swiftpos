@@ -158,7 +158,7 @@ export async function registerShop(formData) {
   }
 
   const appUrl = platformUrl;
-  const { subject, html } = welcomeEmail({
+  const { subject, html, text } = welcomeEmail({
     firstName: fullName.split(" ")[0],
     shopName: finalShop.name,
     trialDays: TRIAL_DAYS,
@@ -166,7 +166,7 @@ export async function registerShop(formData) {
     storefrontUrl: appUrl + `/store/${finalShop.slug}`,
   });
   later(()=>platformAlert("New shop registration",finalShop.name+" · "+finalShop.slug,"/admin/shops","signup-"+finalShop.id))
-  await sendEmail({ to: email, subject, html,key:"welcome-"+finalShop.id });
+  await sendEmail({ to: email, subject, html, text,key:"welcome-"+finalShop.id });
   const {data:login,error:loginError}=await supabase.auth.signInWithPassword({email,password})
   if(loginError||!login?.session)redirect("/login")
 

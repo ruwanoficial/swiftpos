@@ -101,8 +101,7 @@ export async function POST(request, { params }) {
     if (customer.email) {
       await sendEmail({
         to: customer.email,
-        subject: `Order #${orderNumber} confirmed — ${shop.name}`,
-        html: orderConfirmationEmail({
+        ...orderConfirmationEmail({
           shopName:      shop.name,
           orderNumber,
           customerName:  customer.name,

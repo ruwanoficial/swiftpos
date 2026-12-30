@@ -17,7 +17,7 @@ async function run(){
  auth:{admin:{createUser(input){assert(input.email_confirm);created++;return {data:{user:{id:"verified",email_confirmed_at:"now"}}}}}}
  }
  const src=fs.readFileSync("lib/signup.js","utf8").replace(/^import .*$/gm,"").replaceAll("export ","")
- const {issueCode,createVerifiedAccount}=new Function("createHash","randomBytes","randomInt","headers","createAdminClient","message","sendEmail","PLATFORM_HOST","z","process","fetch",src+";return {issueCode,createVerifiedAccount}")(crypto.createHash,crypto.randomBytes,crypto.randomInt,()=>({get:()=>"127.0.0.1"}),()=>admin,m=>m,m=>{code=m.rows[0][1];return {data:{id:"test"}}},"ceylonra.com",z,{env:{RESEND_API_KEY:"fixture",TURNSTILE_SECRET_KEY:"fixture",NEXT_PUBLIC_TURNSTILE_SITE_KEY:"fixture"}},async()=>({ok:true,json:()=>({success:valid,hostname:domain,action:"shop_signup"})}))
+ const {issueCode,createVerifiedAccount}=new Function("createHash","randomBytes","randomInt","headers","createAdminClient","message","sendEmail","PLATFORM_HOST","z","process","fetch",src+";return {issueCode,createVerifiedAccount}")(crypto.createHash,crypto.randomBytes,crypto.randomInt,()=>({get:()=>"127.0.0.1"}),()=>admin,m=>m,m=>{code=m.otp;return {data:{id:"test"}}},"ceylonra.com",z,{env:{RESEND_API_KEY:"fixture",TURNSTILE_SECRET_KEY:"fixture",NEXT_PUBLIC_TURNSTILE_SITE_KEY:"fixture"}},async()=>({ok:true,json:()=>({success:valid,hostname:domain,action:"shop_signup"})}))
  const email="test@example.org",shop="01234567-1111-4222-8444-111111111111"
  const request=(e=email)=>issueCode(e,null,"fixture")
  const check=(nonce,val=code,e=email,shopId=null)=>createVerifiedAccount(e,"example-only",shopId,nonce,val)
