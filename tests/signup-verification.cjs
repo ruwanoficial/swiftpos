@@ -25,6 +25,11 @@ async function run(){
  valid=false;assert((await request()).error)
  valid=true;domain="other.test";assert((await request()).error)
  domain="www.ceylonra.com"
+ const rpc=admin.rpc
+ admin.rpc=async()=>({error:{code:"PGRST202"}})
+ assert.match((await request()).error,/SIGNUP-DB/)
+ assert.equal(code,undefined)
+ admin.rpc=rpc
  const {nonce}=await request()
  assert(nonce&&code)
  assert((await request()).error)
@@ -43,6 +48,15 @@ async function run(){
  assert((await check(buyer.nonce)).error)
  assert((await check(buyer.nonce,code,email,shop)).user)
  assert.equal(created,2)
+ for(const [kind,reason] of [["email_exists","existing"],["weak_password","password"],["unexpected_failure","auth"]]){
+ const addr=kind+"@example.org"
+ const sent=await request(addr)
+ admin.auth.admin.createUser=()=>({error:{code:kind,status:422}})
+ const result=await check(sent.nonce,code,addr)
+ assert.equal(result.reason,reason)
+ assert.equal(result.codeUsed,true)
+ assert.match((await check(sent.nonce,code,addr)).error,/incorrect or expired/)
+ }
  await db.exec("set role anon")
  await assert.rejects(db.query("select * from signup_checks"),/permission denied/)
  await assert.rejects(db.query("select public.finish_signup_check('x','y','z')"),/permission denied/)

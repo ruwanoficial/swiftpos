@@ -42,4 +42,5 @@ begin
 end; $$;
 revoke all on function public.start_signup_check(text,text,text,text),public.finish_signup_check(text,text,text) from public,anon,authenticated;
 grant execute on function public.start_signup_check(text,text,text,text),public.finish_signup_check(text,text,text) to service_role;
+notify pgrst, 'reload schema';
 commit;

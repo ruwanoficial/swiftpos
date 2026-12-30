@@ -44,6 +44,7 @@ const STEPS = [
 
 export default function RegisterPage() {
   const [sent,setSent]=useState(false);
+  const [existing,setExisting]=useState(false);
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -86,7 +87,12 @@ export default function RegisterPage() {
     const formData = new FormData(e.currentTarget);
     Object.entries(fields).forEach(([k, v]) => formData.append(k, v));
     const result = await registerShop(formData);
-    if (result?.error) { setError(result.error); setLoading(false); }
+    if (result?.error) {
+      if(result.codeUsed) setSent(false)
+      setExisting(result.reason==="existing")
+      setError(result.error)
+      setLoading(false)
+    }
   }
 
   return (
@@ -277,9 +283,9 @@ export default function RegisterPage() {
           </p>
 
           {error && <ErrorBox>{error}</ErrorBox>}
-          <SignupCheck email={fields.email} onReady={setSent}/>
+          {existing ? <Link className="text-blue-600 underline" href="/forgot-password">Reset password</Link> : <SignupCheck email={fields.email} onReady={()=>{setSent(true);setError(null)}}/>}
           <div className="flex gap-3">
-            <BackBtn onClick={() => { setSent(false);setStep(2); setError(null); }} />
+            <BackBtn onClick={() => { setExisting(false);setSent(false);setStep(2); setError(null); }} />
             <button type="submit" hidden={!sent} disabled={!sent||loading}
               className="flex-1 h-11 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition-colors disabled:opacity-60 flex items-center justify-center gap-2">
               {loading ? (

@@ -216,7 +216,7 @@ export default function ShopAdminActions({ shop, subscription }) {
           <h2 id="delete-title" className="break-words text-lg font-bold">Delete {shop.name}?</h2>
           <p id="delete-warning" className="my-4 text-sm leading-relaxed text-gray-300">
             This permanently removes the storefront, inventory, sales, orders and subscription records.
-            Users lose access to this shop and keep their login accounts. This cannot be undone.
+            Owner and staff logins will also be deleted. The platform administrator and buyers with orders at other shops keep their logins. This cannot be undone.
           </p>
           <label className="block text-sm">
             Type <strong className="break-all text-rose-300">{shop.slug}</strong> to confirm

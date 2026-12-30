@@ -46,8 +46,10 @@ async function run() {
   await db.exec(lifecycle);
   assert.equal((await db.query("select monthly_price=1490 and updated_at is not null as repaired from subscriptions where plan='starter'")).rows[0].repaired,true);
   await db.exec(lifecycle);
+  await db.exec("alter table shops add column slug text default 'test'; alter table storefront_orders add column buyer_id uuid; create schema auth;create table auth.users(id uuid primary key,email text);create table users(id uuid primary key references auth.users on delete cascade,shop_id uuid references shops on delete set null)")
+  await db.exec(fs.readFileSync("database/migrations/phase24_shop_logins.sql","utf8"))
   const cleanup = async () =>
-    (await db.query("select cleanup_expired_trials() n")).rows[0].n;
+    (await db.query("select cleanup_expired_trials('admin@example.org') n")).rows[0].n;
   assert.equal(await cleanup(), 0);
   assert.equal(PLAN_LIMITS.starter.monthly_price, 1490);
   async function newShop(age) {
@@ -72,7 +74,10 @@ async function run() {
     );
   assert.equal(await cleanup(), 0);
   const due = await newShop("241 hours");
+  await db.query("insert into auth.users values($1,'staff@example.org')",[due])
+  await db.query("insert into users values($1,$1)",[due])
   assert.equal(await cleanup(), 1);
+  assert.equal((await db.query("select id from auth.users")).rows.length,0)
   assert.equal(
     (await db.query("select from shops where id=$1", [due])).rows.length,
     0,

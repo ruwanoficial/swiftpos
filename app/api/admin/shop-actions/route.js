@@ -35,10 +35,9 @@ export async function POST(request) {
             typeof confirmation !== "string" || !confirmation.trim()) {
           return NextResponse.json({ error: "Enter the shop slug to confirm deletion." }, { status: 400 });
         }
-        // Match both fields in one statement. The database cascades shop records
-        // and detaches user profiles without deleting authentication accounts.
-        const { data, error } = await admin.from("shops").delete()
-          .eq("id", shopId).eq("slug", confirmation).select("id").maybeSingle();
+        const { data, error } = await admin.rpc("delete_shop_with_logins", {
+          p_shop: shopId, p_slug: confirmation, p_admin: SUPER_ADMIN_EMAIL,
+        });
         if (error) {
           console.error("[admin/delete_shop]", shopId, error.code);
           return NextResponse.json({ error: "Could not delete this shop. Check the server logs before retrying." }, { status: 500 });

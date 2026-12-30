@@ -30,7 +30,7 @@ export async function GET(request) {
 
   const admin = getAdmin();
   const { data: removed, error: cleanupError } = await admin.rpc(
-    "cleanup_expired_trials",
+    "cleanup_expired_trials", {p_admin: process.env.SUPER_ADMIN_EMAIL?.trim() || null},
   );
   if (cleanupError) console.error("[trials] cleanup failed", cleanupError.code);
   const appUrl = platformUrl;

@@ -7,6 +7,7 @@ const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 export default function SignupCheck({ email, shopId = null, onReady }) {
   const [ready, setReady] = useState(false),
     [token, setToken] = useState(""),
+    [securityError, securityWarn] = useState(""),
     [error, warn] = useState("");
   const [busy, wait] = useState(false),
     [nonce, setNonce] = useState(""),
@@ -29,12 +30,12 @@ export default function SignupCheck({ email, shopId = null, onReady }) {
       appearance: "interaction-only",
       callback: (value) => {
         setToken(value);
-        warn("");
+        securityWarn("");
       },
       "expired-callback": () => setToken(""),
       "error-callback": () => {
         setToken("");
-        warn("Security check interrupted. Please retry.");
+        securityWarn("Security check interrupted. Please retry.");
         return true;
       },
     });
@@ -53,18 +54,16 @@ export default function SignupCheck({ email, shopId = null, onReady }) {
         !form.elements.namedItem("password").reportValidity())
     )
       return;
+    let sent = false;
     wait(true);
     warn("");
     try {
       const result = await requestSignupCode(address, shopId, token);
       if (result.error) {
         warn(result.error);
-        if (widget.current != null) {
-          setToken("");
-          window.turnstile.reset(widget.current);
-        }
         return;
       }
+      sent = true;
       setNonce(result.nonce);
       count(60);
       onReady(true);
@@ -72,6 +71,10 @@ export default function SignupCheck({ email, shopId = null, onReady }) {
       warn("Unable to connect. Please try again.");
     } finally {
       wait(false);
+      if (!sent && widget.current != null) {
+        setToken("");
+        window.turnstile.reset(widget.current);
+      }
     }
   }
   return (
@@ -110,7 +113,7 @@ export default function SignupCheck({ email, shopId = null, onReady }) {
           src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
           onReady={() => setReady(true)}
           onError={() =>
-            warn(
+            securityWarn(
               "Could not load the security check. Allow Cloudflare and reload.",
             )
           }
@@ -123,7 +126,8 @@ export default function SignupCheck({ email, shopId = null, onReady }) {
         </p>
       )}
       {error && <p role="alert">{error}</p>}
-      {challenge && sitekey && !token && error && (
+      {challenge && securityError && <p role="alert">{securityError}</p>}
+      {challenge && sitekey && !token && securityError && (
         <button
           type="button"
           onClick={() =>
