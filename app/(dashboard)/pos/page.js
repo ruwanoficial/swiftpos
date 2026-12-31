@@ -1,3 +1,4 @@
+import {readPages} from "@/lib/utils/sales.mjs";
 import {getBranch,localProducts} from "@/lib/branches";
 
 import { Lock as UiLock } from "lucide-react";
@@ -48,20 +49,21 @@ export default async function PosPage() {
     );
   }
 
+  const catalogPage = query => readPages(query).then(data => ({data})).catch(error => ({error}));
   const [{ data: products,error:productError }, { data: categories,error:categoryError }, { data: loyaltyProgram }] = await Promise.all([
-    supabase
+    catalogPage(supabase
       .from("products")
       .select("id, name, sku, barcode, selling_price, cost_price, stock_quantity, track_stock, category_id, product_images(url, is_primary), product_variants(id, shop_id, name, stock_quantity, is_active, selling_price, cost_price, sku, barcode)")
       .eq("shop_id", profile.shop_id)
       .eq("is_active", true)
       .eq("show_on_pos", true)
-      .order("name"),
-    supabase
+      .order("name")),
+    catalogPage(supabase
       .from("categories")
       .select("id, name")
       .eq("shop_id", profile.shop_id)
       .eq("is_active", true)
-      .order("name"),
+      .order("name")),
     supabase
       .from("loyalty_programs")
       .select("is_active, rupees_per_point, points_per_rupee, tier_silver_threshold, tier_gold_threshold")

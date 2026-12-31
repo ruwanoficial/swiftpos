@@ -9,7 +9,7 @@ import CartItem from "./CartItem";
 import PaymentModal from "./PaymentModal";
 import DiscountModal from "./DiscountModal";
 
-export default function Cart({ locationId, shopId, onOrderComplete, isOnline = true, queueCheckout, loyaltyProgram }) {
+export default function Cart({ cashierId, locationId, shopId, onOrderComplete, isOnline = true, queueCheckout, loyaltyProgram }) {
   const { items, discount, customer, clearCart, holdOrder, getSubtotal, getDiscountAmount, getTotal } = useCartStore();
   const adjustSelectedQuantity = useCartStore((s) => s.adjustSelectedQuantity);
   const removeSelectedItem = useCartStore((s) => s.removeSelectedItem);
@@ -76,7 +76,7 @@ export default function Cart({ locationId, shopId, onOrderComplete, isOnline = t
         <p className="text-gray-500 text-sm mb-1">{lastOrder.order_number}</p>
         <p className="text-2xl font-bold text-gray-900 mb-3">{formatCurrency(lastOrder.total)}</p>
         <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-5">
-          This sale is saved locally and will sync automatically when you reconnect.
+          This sale is saved on this device. Reconnect using this cashier account and location to sync it.
         </p>
         <button onClick={() => setLastOrder(null)}
           className="w-full bg-gray-900 text-white font-semibold py-3 rounded-xl hover:bg-gray-700 transition-colors">
@@ -247,7 +247,7 @@ export default function Cart({ locationId, shopId, onOrderComplete, isOnline = t
 
       {showPayment && (
         <PaymentModal
-          locationId={locationId} shopId={shopId}
+          cashierId={cashierId} locationId={locationId} shopId={shopId}
           onClose={() => setShowPayment(false)}
           onComplete={handleOrderComplete}
           isOnline={isOnline}

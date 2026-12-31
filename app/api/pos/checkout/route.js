@@ -38,6 +38,8 @@ export async function POST(request) {
         { status: 403 },
       );
     const body = await request.json();
+    if (body.cashierId && body.cashierId !== user.id)
+      return NextResponse.json({error:"Sign in as the cashier who started this sale."},{status:409});
     if (body.shopId && body.shopId !== profile.shop_id)
       return NextResponse.json(
         { error: "Switch back to the shop where this sale was started." },

@@ -1,3 +1,4 @@
+import {localProducts} from "../lib/branch-products.mjs"
 import assert from "node:assert/strict"
 import {readFileSync} from "node:fs"
 import {createClient} from "@supabase/supabase-js"
@@ -36,12 +37,13 @@ const db=createClient("https://fixture.invalid","fixture",{global:{fetch:async(u
   assert.ok(ids.length<=80)
   return Response.json(ids.map(id=>({order_id:id,product_id:'item',product_name:"Item",quantity:1,unit_price:100,total:100,cost_price:20,refunded_quantity:0})))
  }
+ if(table==="products")return Response.json([{id:"item",stock_quantity:10,cost_price:20,selling_price:100}])
  return Response.json([])
 }}})
 db.auth.getUser=async()=>({data:{user:{id:"staff"}}})
-async function report(name){
+async function report(name,branch=null){
  const source=readFileSync("app/api/reports/"+name+"/route.js","utf8").replace(/import [^;]+;/g,"").replace("export async","async")
- const scope={...sales,createClient:()=>db,createAdminClient:()=>db,NextResponse:Response}
+ const scope={...sales,localProducts,getBranch:async()=>branch,createClient:()=>db,createAdminClient:()=>db,NextResponse:Response}
  const get=Function(...Object.keys(scope),source+";return GET")(...Object.values(scope))
  const result=await get(new Request("https://fixture.invalid?from=2026-12-27&to=2026-12-27"))
  return {status:result.status,...await result.json()}
@@ -56,7 +58,10 @@ assert.equal(result.revenueChart.length,1)
 assert.equal(result.revenueChart[0].date,"2026-12-27")
 assert.equal((await report("customers")).summary.trackedRevenue,55000)
 assert.equal((await report("profit-loss")).summary.netProfit,88055)
-assert.equal((await report("inventory")).status,200)
+assert.equal((await report("inventory")).summary.totalValue,200)
+const west=await report("inventory",{current:{is_default:false},stock:[{product_id:"item",quantity:3,price:150}]})
+assert.equal(west.summary.totalValue,60)
+assert.equal((await report("inventory",{current:{is_default:false}})).summary.totalValue,0)
 fail=true
 assert.equal((await report("sales")).status,500)
 console.log("Report tests passed, including simulated query failure.")

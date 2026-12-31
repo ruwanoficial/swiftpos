@@ -46,7 +46,7 @@ export default function PosTerminal(props) {
  if(ready!==key)return null
  return <Register key={key} {...props}/>
 }
-function Register({ locationId, products, linkedInventory, categories, shopId, cashierName, loyaltyProgram, posSettings }) {
+function Register({ cashierId, locationId, products, linkedInventory, categories, shopId, cashierName, loyaltyProgram, posSettings }) {
   const router=useRouter();
  const pickup=useCartStore(s=>s.items.find(x=>x.pickupId)?.pickupId)
  const [pickupError,alertPickup]=useState("")
@@ -94,7 +94,7 @@ function Register({ locationId, products, linkedInventory, categories, shopId, c
   const setSearchRef    = useRef(null); // ProductGrid exposes a setter for programmatic search
 
   // Offline sync
-  const { isOnline, queueCount, syncing, queueCheckout,sync } = useOfflineSync({shopId,
+  const { isOnline, queueCount, syncing, queueCheckout,sync } = useOfflineSync({shopId,cashierId,locationId,
     onSynced: (order) => {
       refreshStock();
       setSyncToast(`Synced offline order ${order.order_number}`);
@@ -247,7 +247,7 @@ function Register({ locationId, products, linkedInventory, categories, shopId, c
 
         {/* Right — cart (desktop) */}
         <div data-guide="cart" className="w-80 xl:w-96 hidden lg:flex flex-col bg-white shrink-0">
-          <Cart locationId={locationId} shopId={shopId} onOrderComplete={refreshStock} isOnline={isOnline} queueCheckout={queueCheckout} loyaltyProgram={loyaltyProgram} />
+          <Cart cashierId={cashierId} locationId={locationId} shopId={shopId} onOrderComplete={refreshStock} isOnline={isOnline} queueCheckout={queueCheckout} loyaltyProgram={loyaltyProgram} />
         </div>
 
         {/* Mobile cart drawer */}
@@ -264,7 +264,7 @@ function Register({ locationId, products, linkedInventory, categories, shopId, c
                 </button>
               </div>
               <div className="flex-1 overflow-hidden">
-                <Cart locationId={locationId} shopId={shopId} onOrderComplete={refreshStock} loyaltyProgram={loyaltyProgram} isOnline={isOnline} queueCheckout={queueCheckout} />
+                <Cart cashierId={cashierId} locationId={locationId} shopId={shopId} onOrderComplete={refreshStock} loyaltyProgram={loyaltyProgram} isOnline={isOnline} queueCheckout={queueCheckout} />
               </div>
             </div>
           </>
@@ -288,6 +288,7 @@ function Register({ locationId, products, linkedInventory, categories, shopId, c
                   <p className="text-center text-gray-400 text-sm py-8">No held orders</p>
                 ) : (
                   <div className="flex flex-col gap-2">
+                    {items.length>0 && <p role="status" className="p-3 text-sm text-amber-900 bg-amber-100 rounded-xl">Finish or hold the current sale before recalling another.</p>}
                     {heldOrders.map((order) => (
                       <div key={order.id} className="flex items-center justify-between bg-gray-50 rounded-xl px-4 py-3">
                         <div>
@@ -295,11 +296,11 @@ function Register({ locationId, products, linkedInventory, categories, shopId, c
                           <p className="text-xs text-gray-400">{order.items.length} items</p>
                         </div>
                         <div className="flex gap-2">
-                          <button onClick={() => { recallOrder(order.id); setShowHeld(false); }}
-                            className="text-sm font-medium px-3 py-1.5 rounded-lg bg-gray-900 text-white hover:bg-gray-700 transition-colors">
+                          <button disabled={items.length>0} onClick={() => { recallOrder(order.id); setShowHeld(false); }}
+                            className="text-sm font-medium px-3 py-1.5 rounded-lg bg-gray-900 text-white hover:bg-gray-700 transition-colors disabled:opacity-40">
                             Recall
                           </button>
-                          <button onClick={() => deleteHeldOrder(order.id)}
+                          <button onClick={() => {if(window.confirm("Delete this held sale? This cannot be undone."))deleteHeldOrder(order.id)}}
                             className="text-sm text-red-500 hover:text-red-700 px-2 py-1.5 rounded-lg hover:bg-red-50 transition-colors">
                             Delete
                           </button>
