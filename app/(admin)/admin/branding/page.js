@@ -62,13 +62,13 @@ export default function BrandingPage() {
   }
 
   return (
-    <div className="p-8 max-w-3xl mx-auto">
+    <div className="p-4 sm:p-8 max-w-3xl mx-auto">
       {/* Toast */}
       {toast && (
         <div className={`fixed top-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl text-sm font-medium border ${
           toast.type === "error"
-            ? "bg-rose-950 border-rose-500/30 text-rose-200"
-            : "bg-green-950 border-green-500/30 text-green-200"
+            ? "bg-rose-50 border-rose-500/30 text-rose-700"
+            : "bg-green-50 border-green-500/30 text-green-700"
         }`}>
           {toast.type === "error" ? <AlertCircle className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
           {toast.msg}
@@ -76,51 +76,37 @@ export default function BrandingPage() {
       )}
 
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white">Branding</h1>
-        <p className="text-gray-500 text-sm mt-1">Manage the logo shown on the marketing site (nav, footer).</p>
+        <h1 className="text-2xl font-bold text-slate-900">Branding</h1>
+        <p className="text-slate-600 text-sm mt-1">Manage the logo shown on the marketing site (nav, footer).</p>
       </div>
 
-      <section className="mb-6 rounded-2xl bg-[#111] border border-white/10 p-6 flex flex-wrap gap-5 items-center">
+      <section className="mb-6 rounded-2xl bg-white border border-slate-200 p-6 flex flex-wrap gap-5 items-center">
        <img src={icon||"/icons/ceylonra.svg"} alt="Ceylonra favicon" className="size-12 rounded-lg"/>
-       <div className="flex-1"><h2 className="font-semibold">Platform favicon</h2><p className="text-sm text-gray-400">Square PNG, 48–1024 px, up to 1 MB. Shops keep their own icons.</p>
+       <div className="flex-1"><h2 className="font-semibold">Platform favicon</h2><p className="text-sm text-slate-600">Square PNG, 48–1024 px, up to 1 MB. Shops keep their own icons.</p>
        <input aria-label="Upload favicon" className="mt-3 text-sm max-w-full" type="file" accept="image/png" disabled={uploading} onChange={e=>handleFile(e,true)}/></div>
        {icon&&<button disabled={uploading} onClick={async()=>{const res=await fetch("/api/admin/branding",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:"platform_favicon_url"})});if(res.ok)setIcon(null);else showToast("Reset failed","error")}}>Reset favicon</button>}
       </section>
-      <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden mb-6">
-        <div className="px-6 py-4 border-b border-white/8">
-          <h2 className="text-sm font-bold text-white">Marketing Site Logo</h2>
-          <p className="text-xs text-gray-500 mt-0.5">Shown in the nav bar and footer. Recommended: SVG or PNG with transparent background, max 400px wide.</p>
+      <div className="bg-white border border-slate-200 rounded-2xl overflow-x-auto mb-6">
+        <div className="px-6 py-4 border-b border-slate-200">
+          <h2 className="text-sm font-bold text-slate-900">Marketing Site Logo</h2>
+          <p className="text-xs text-slate-600 mt-0.5">Shown in the nav bar and footer. Recommended: SVG or PNG with transparent background, max 400px wide.</p>
         </div>
 
         <div className="p-6">
           {/* Preview area */}
           <div className="mb-6">
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">Preview</p>
+            <p className="text-xs font-semibold text-slate-600 uppercase tracking-widest mb-3">Preview</p>
 
-            {/* Dark preview */}
-            <div className="rounded-xl bg-[#0A0A0F] border border-white/8 p-6 flex items-center gap-6 mb-3">
-              <div className="text-xs text-gray-600 w-16 shrink-0">Dark bg</div>
+
+            <div className="rounded-xl bg-white border border-slate-200 p-6 flex items-center gap-6">
+              <div className="text-xs text-slate-600 w-16 shrink-0">Light bg</div>
               {logoUrl ? (
                 <img src={logoUrl} alt="Logo preview" className="h-10 w-auto object-contain max-w-[200px]" />
               ) : (
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center font-bold text-sm text-white">S</div>
-                  <span className="font-bold text-lg text-white">Ceylonra</span>
-                  <span className="text-xs text-gray-600 ml-2">(default)</span>
-                </div>
-              )}
-            </div>
-
-            {/* Light preview */}
-            <div className="rounded-xl bg-white border border-gray-200 p-6 flex items-center gap-6">
-              <div className="text-xs text-gray-400 w-16 shrink-0">Light bg</div>
-              {logoUrl ? (
-                <img src={logoUrl} alt="Logo preview" className="h-10 w-auto object-contain max-w-[200px]" />
-              ) : (
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center font-bold text-sm text-white">S</div>
+                  <img width="32" alt="" src="/ceylonra-mail.png"/>
                   <span className="font-bold text-lg text-gray-900">Ceylonra</span>
-                  <span className="text-xs text-gray-400 ml-2">(default)</span>
+                  <span className="text-xs text-slate-600 ml-2">(default)</span>
                 </div>
               )}
             </div>
@@ -132,7 +118,7 @@ export default function BrandingPage() {
             <button
               onClick={() => fileRef.current?.click()}
               disabled={uploading}
-              className="flex items-center gap-2 px-4 py-2.5 bg-violet-600 hover:bg-violet-500 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors">
+              className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors">
               {uploading ? (
                 <>
                   <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -153,7 +139,7 @@ export default function BrandingPage() {
               <button
                 onClick={handleRemove}
                 disabled={removing}
-                className="flex items-center gap-2 px-4 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 text-sm font-semibold rounded-xl transition-colors disabled:opacity-50">
+                className="flex items-center gap-2 px-4 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-700 text-sm font-semibold rounded-xl transition-colors disabled:opacity-50">
                 <Trash2 className="w-4 h-4" />
                 {removing ? "Removing…" : "Remove logo"}
               </button>
@@ -163,10 +149,10 @@ export default function BrandingPage() {
       </div>
 
       {/* Info box */}
-      <div className="bg-violet-500/5 border border-violet-500/15 rounded-2xl p-5 flex gap-3">
-        <ImageIcon className="w-5 h-5 text-violet-400 shrink-0 mt-0.5" />
-        <div className="text-sm text-gray-400 leading-relaxed">
-          <p className="font-semibold text-violet-300 mb-1">Tips for best results</p>
+      <div className="bg-blue-500/5 border border-blue-500/15 rounded-2xl p-5 flex gap-3">
+        <ImageIcon className="w-5 h-5 text-blue-700 shrink-0 mt-0.5" />
+        <div className="text-sm text-slate-600 leading-relaxed">
+          <p className="font-semibold text-blue-700 mb-1">Tips for best results</p>
           <ul className="space-y-1 text-xs">
             <li>• Use SVG for perfect sharpness at any size</li>
             <li>• PNG with transparent background works on both dark and light backgrounds</li>

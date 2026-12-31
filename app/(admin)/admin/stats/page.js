@@ -39,10 +39,10 @@ export default async function AdminStatsPage() {
   const maxGmv = Math.max(...chartData.map(d => d.gmv), 1);
 
   return (
-    <div className="p-8 max-w-6xl mx-auto">
+    <div className="p-4 sm:p-8 max-w-6xl mx-auto">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white">Analytics</h1>
-        <p className="text-sm text-gray-500 mt-0.5">Platform-wide metrics · last 30 days</p>
+        <h1 className="text-2xl font-bold text-slate-900">Analytics</h1>
+        <p className="text-sm text-slate-600 mt-0.5">Platform-wide metrics · last 30 days</p>
       </div>
 
       {/* KPIs */}
@@ -53,22 +53,22 @@ export default async function AdminStatsPage() {
           { label: "POS Orders (30d)", value: (orders30?.length ?? 0).toLocaleString() },
           { label: "Active Shops (30d)", value: shopsWithSales },
         ].map(k => (
-          <div key={k.label} className="bg-[#111] border border-white/8 rounded-2xl p-5">
-            <p className="text-2xl font-bold text-white">{k.value}</p>
-            <p className="text-xs text-gray-500 mt-0.5">{k.label}</p>
+          <div key={k.label} className="bg-white border border-slate-200 rounded-2xl p-5">
+            <p className="text-2xl font-bold text-slate-900">{k.value}</p>
+            <p className="text-xs text-slate-600 mt-0.5">{k.label}</p>
           </div>
         ))}
       </div>
 
       {/* 30-day GMV chart */}
-      <div className="bg-[#111] border border-white/8 rounded-2xl p-6 mb-6">
-        <h2 className="text-sm font-bold text-white mb-4">Daily GMV — Last 30 Days</h2>
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 mb-6">
+        <h2 className="text-sm font-bold text-slate-900 mb-4">Daily GMV — Last 30 Days</h2>
         <div className="flex items-end gap-1 h-32">
           {chartData.map(d => (
             <div key={d.label} className="flex-1 flex flex-col items-center gap-1 group">
               <div className="w-full relative" style={{ height: "112px" }}>
                 <div
-                  className="absolute bottom-0 w-full bg-violet-500 rounded-t-sm hover:bg-violet-400 transition-colors"
+                  className="absolute bottom-0 w-full bg-blue-500 rounded-t-sm hover:bg-blue-400 transition-colors"
                   style={{ height: `${Math.max((d.gmv / maxGmv) * 100, 1)}%` }}
                   title={`${d.label}: ${formatCurrency(d.gmv)}`}
                 />
@@ -77,24 +77,24 @@ export default async function AdminStatsPage() {
           ))}
         </div>
         <div className="flex justify-between mt-2">
-          <span className="text-[10px] text-gray-600">{chartData[0]?.label}</span>
-          <span className="text-[10px] text-gray-600">{chartData[chartData.length - 1]?.label}</span>
+          <span className="text-[10px] text-slate-600">{chartData[0]?.label}</span>
+          <span className="text-[10px] text-slate-600">{chartData[chartData.length - 1]?.label}</span>
         </div>
       </div>
 
       {/* New shops */}
-      <div className="bg-[#111] border border-white/8 rounded-2xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-white/8">
-          <h2 className="text-sm font-bold text-white">New Shops · Last 30 Days ({newShops30?.length ?? 0})</h2>
+      <div className="bg-white border border-slate-200 rounded-2xl overflow-x-auto">
+        <div className="px-6 py-4 border-b border-slate-200">
+          <h2 className="text-sm font-bold text-slate-900">New Shops · Last 30 Days ({newShops30?.length ?? 0})</h2>
         </div>
         {(newShops30?.length ?? 0) === 0 ? (
-          <div className="px-6 py-8 text-center text-gray-600 text-sm">No new shops this period</div>
+          <div className="px-6 py-8 text-center text-slate-600 text-sm">No new shops this period</div>
         ) : (
-          <div className="divide-y divide-white/5">
+          <div className="divide-y divide-slate-100">
             {(newShops30 ?? []).map(shop => (
               <div key={shop.id} className="flex items-center justify-between px-6 py-3">
-                <p className="text-sm font-medium text-white">{shop.name}</p>
-                <p className="text-xs text-gray-500">{format(new Date(shop.created_at), "MMM d, yyyy")}</p>
+                <p className="text-sm font-medium text-slate-900">{shop.name}</p>
+                <p className="text-xs text-slate-600">{format(new Date(shop.created_at), "MMM d, yyyy")}</p>
               </div>
             ))}
           </div>

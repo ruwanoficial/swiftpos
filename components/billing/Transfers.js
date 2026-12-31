@@ -119,7 +119,7 @@ export default function Transfers({ shops, plan, setPlan }) {
       className={
         "mb-6 scroll-mt-24 rounded-2xl p-5 border space-y-5 text-sm " +
         (admin
-          ? "bg-[#111] text-white border-white/10"
+          ? "bg-white text-slate-900 border-slate-200"
           : "bg-white dark:bg-white/5 text-slate-900 dark:text-white border-slate-200 dark:border-white/10")
       }
     >

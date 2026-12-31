@@ -15,9 +15,9 @@ export default function AuthTemplates() {
     }
   }
   return (
-    <section className="p-6 space-y-4 rounded-2xl border border-white/10">
+    <section className="p-6 space-y-4 rounded-2xl border border-slate-200">
       <h2 className="text-lg font-semibold">Supabase email templates</h2>
-      <p className="text-sm text-slate-300">
+      <p className="text-sm text-slate-600">
         In Supabase Authentication, set custom SMTP to smtp.resend.com, port
         465, username resend and a Resend sending key as the password. Use a
         verified sender and disable link tracking. Add the redirect addresses
@@ -25,7 +25,7 @@ export default function AuthTemplates() {
       </p>
       <select
         aria-label="Template"
-        className="p-2 rounded-lg bg-zinc-900"
+        className="p-2 rounded-lg bg-white"
         value={choice}
         onChange={(e) => {
           set(Number(e.target.value));
@@ -62,10 +62,10 @@ export default function AuthTemplates() {
           .replace("{{ .Token }}", "123456")}
       />
       <div className="flex flex-wrap gap-4">
-        <button className="text-sky-300" onClick={() => copy(item.subject)}>
+        <button className="text-sky-700" onClick={() => copy(item.subject)}>
           Copy subject
         </button>
-        <button className="text-sky-300" onClick={() => copy(item.html)}>
+        <button className="text-sky-700" onClick={() => copy(item.html)}>
           Copy HTML
         </button>
         <span role="status">{feedback}</span>
@@ -74,7 +74,7 @@ export default function AuthTemplates() {
         <summary>View HTML</summary>
         <textarea readOnly value={item.html} className="w-full h-44 text-xs" />
       </details>
-      <p className="text-sm text-slate-400">
+      <p className="text-sm text-slate-600">
         Shop buyers use codes for registration and recovery. Shop staff receive
         links. Changing these previews here does not configure Supabase.
       </p>

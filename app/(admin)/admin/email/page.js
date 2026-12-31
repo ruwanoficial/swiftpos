@@ -31,9 +31,9 @@ export default async function Email({ searchParams }) {
   const email = await recipient();
   const { test: status } = await searchParams;
   return (
-    <main className="max-w-3xl mx-auto p-6 space-y-6 text-white">
+    <main className="max-w-3xl mx-auto p-6 space-y-6 text-slate-900">
       <h1 className="text-2xl font-bold">Email delivery</h1>
-      <section className="space-y-4 rounded-2xl border border-white/10 p-6 bg-white/5">
+      <section className="space-y-4 rounded-2xl border border-slate-200 p-6 bg-slate-50">
         <h2 className="text-lg font-semibold">Application email and alerts</h2>
         <dl className="grid gap-3 sm:grid-cols-2">
           {Object.entries({
@@ -56,19 +56,19 @@ export default async function Email({ searchParams }) {
             "Reply address": process.env.EMAIL_REPLY_TO || "Sender address",
           }).map(([k, v]) => (
             <div key={k}>
-              <dt className="text-sm text-slate-400">{k}</dt>
+              <dt className="text-sm text-slate-600">{k}</dt>
               <dd className="break-words">{v}</dd>
             </div>
           ))}
         </dl>
-        <p className="text-slate-300 text-sm">
+        <p className="text-slate-600 text-sm">
           Set EMAIL_FROM to a verified Resend sender in the application
           environment. Test messages go only to {email}.
         </p>
         <form action={test}>
           <button
             disabled={!process.env.RESEND_API_KEY}
-            className="px-4 py-2 rounded-lg bg-violet-600 disabled:opacity-40"
+            className="px-4 py-2 rounded-lg bg-blue-600 disabled:opacity-40"
           >
             Send me a test email
           </button>
@@ -81,21 +81,21 @@ export default async function Email({ searchParams }) {
           </p>
         )}
       </section>
-      <section className="space-y-3 p-6 rounded-2xl border border-white/10">
+      <section className="space-y-3 p-6 rounded-2xl border border-slate-200">
         <h2 className="font-semibold">Sign-in and account recovery</h2>
-        <p className="text-sm text-slate-300">
+        <p className="text-sm text-slate-600">
           Supabase Auth sends these emails separately. Configure its SMTP
           sender, use {MARKETING_ORIGIN} as the site URL and allow these
           redirect URLs.
         </p>
         {[MARKETING_ORIGIN, platformUrl].flatMap((origin) =>
           ["signup", "login", "recovery"].map((flow) => (
-            <code key={origin + flow} className="block break-all text-sky-300">
+            <code key={origin + flow} className="block break-all text-sky-700">
               {origin}/auth/callback/{flow}
             </code>
           )),
         )}
-        <code className="block break-all text-sky-300">
+        <code className="block break-all text-sky-700">
           {platformUrl}/auth/buyer
         </code>
       </section>

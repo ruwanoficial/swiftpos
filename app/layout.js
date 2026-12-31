@@ -1,3 +1,4 @@
+import Visit from "@/components/marketing/Visit";
 import { getPlatformSetting } from "@/lib/platform";
 import { MARKETING_ORIGIN } from "@/lib/utils/domains.mjs";
 import { Outfit } from "next/font/google";
@@ -58,6 +59,7 @@ export default function RootLayout({ children }) {
           defaultTheme="light"
           enableSystem={false}
         >
+          <Visit />
           {children}
         </ThemeProvider>
       </body>
