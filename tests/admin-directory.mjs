@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {shopRecord,matches} from "../lib/adminDirectory.mjs";
+const now=Date.parse("2026-12-31T12:00:00Z");
+const trial={plan:"trial",status:"active",trial_ends_at:new Date(now).toISOString()};
+const expired=shopRecord({subscriptions:[trial]},now);
+assert.equal(expired.status,"expired");
+assert.equal(matches(expired,"trials"),false);
+assert.equal(matches(shopRecord({subscriptions:trial},now-1),"trials"),true);
+assert.equal(shopRecord({subscriptions:[]},now).status,"unassigned");
+const paid=shopRecord({subscriptions:[{plan:"starter",status:"active",monthly_price:"1490"}]},now);
+assert.equal(paid.price,1490);
+assert.equal(matches(paid,"paid"),true);
+assert.equal(matches({shops:null},"unassigned"),true);
+assert.equal(matches({is_active:false},"inactive"),true);
+console.log("Trial expiry, plan filters, user access and shop assignment passed");

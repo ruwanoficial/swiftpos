@@ -27,9 +27,15 @@ function state(s, now) {
     ? "expired"
     : s.status;
 }
-export default function BillingDesk({ rows, failed, pending, now }) {
-  const [pendingOnly, showPending] = useState(false);
-  const [mode, setMode] = useState("plans"),
+export default function BillingDesk({
+  rows,
+  failed,
+  pending,
+  now,
+  initialPending,
+}) {
+  const [pendingOnly, showPending] = useState(initialPending);
+  const [mode, setMode] = useState(initialPending ? "payments" : "plans"),
     [query, search] = useState(""),
     [plan, choose] = useState(""),
     [status, filter] = useState("");

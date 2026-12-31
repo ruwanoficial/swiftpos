@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import AdminNav from "./AdminNav";
 import { LogOut } from "lucide-react";
 import "./admin.css";
+import "./directory.css";
 const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL?.trim();
 
 export const metadata = {

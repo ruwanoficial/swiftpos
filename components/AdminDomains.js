@@ -27,6 +27,7 @@ const help = {
   connected: "Verify the live address before making any further changes.",
 };
 export default function AdminDomains({
+  actionOnly,
   rows,
   busy,
   error,
@@ -34,7 +35,7 @@ export default function AdminDomains({
   sync,
   children,
 }) {
-  const [group, pick] = useState(0),
+  const [group, pick] = useState(actionOnly ? 1 : 0),
     [query, search] = useState(""),
     [kind, type] = useState(""),
     [status, filter] = useState(""),

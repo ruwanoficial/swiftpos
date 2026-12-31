@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import BillingDesk from "./BillingDesk";
 export const metadata = { title: "Billing · Ceylonra" };
-export default async function AdminBillingPage() {
+export default async function AdminBillingPage({ searchParams }) {
   const {
     data: { user },
   } = await (await createClient()).auth.getUser();
@@ -34,6 +34,7 @@ export default async function AdminBillingPage() {
         failed={!!subs.error}
         pending={pending.count}
         now={Date.now()}
+        initialPending={(await searchParams).view === "pending"}
       />
     </div>
   );

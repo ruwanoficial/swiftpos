@@ -18,7 +18,13 @@ const field =
   "w-full min-w-0 rounded-lg border border-white/20 p-2 bg-zinc-950 text-white";
 const kindName = (k) => (k === "pos" ? "POS" : "Website");
 
-export default function DomainPanel({ admin = false, saved, shop, setLocks }) {
+export default function DomainPanel({
+  admin = false,
+  actionOnly,
+  saved,
+  shop,
+  setLocks,
+}) {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -58,7 +64,7 @@ export default function DomainPanel({ admin = false, saved, shop, setLocks }) {
   }, [url]);
   if (admin)
     return (
-      <AdminDomains {...{ rows, error, busy, labels, sync }}>
+      <AdminDomains {...{ rows, error, busy, labels, sync, actionOnly }}>
         {(row) => <Editor key={row.revision} row={row} sync={sync} />}
       </AdminDomains>
     );
