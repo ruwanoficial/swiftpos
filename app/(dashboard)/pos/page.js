@@ -78,6 +78,7 @@ export default async function PosPage() {
 
   return (
     <PosTerminal
+      cashierId={user.id}
       linkedInventory={true}
       locationId={branch?.active} products={localProducts(products ?? [],branch)}
       categories={categories ?? []}

@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import {staffPickup} from "@/components/storefront/newline/pickup";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
+import { activateRegister } from "@/lib/store/register";
 import { useCartStore } from "@/lib/store/cart-store";
 import { useOfflineSync } from "@/lib/offline/useOfflineSync";
 import ProductGrid from "@/components/pos/ProductGrid";
@@ -27,10 +28,14 @@ const DEFAULT_POS_SETTINGS = {
 
 export default function PosTerminal(props) {
  const [phone,setPhone]=useState(null)
+ const [ready,setReady]=useState(null)
+ const {shopId,cashierId,locationId,cashierName}=props
+ const key=[shopId,cashierId,locationId||"main"].join(":")
  useEffect(()=>{
   const screen=window.matchMedia("(max-width:767px)")
   setPhone(screen.matches)
- },[])
+  if(!screen.matches){activateRegister(key,locationId,cashierName);setReady(key)}
+ },[key,locationId,cashierName])
  if(phone===null)return null
  if(phone)return <section className="p-6 max-w-md mx-auto">
  <h1 className="font-bold text-xl">POS terminal</h1>
@@ -38,7 +43,8 @@ export default function PosTerminal(props) {
  <a className="block text-center rounded-xl p-3 bg-violet-600 text-white" href="/app">Mobile dashboard</a>
  <a className="block text-center p-3" href="/app/orders">View orders</a>
  </section>
- return <Register {...props}/>
+ if(ready!==key)return null
+ return <Register key={key} {...props}/>
 }
 function Register({ locationId, products, linkedInventory, categories, shopId, cashierName, loyaltyProgram, posSettings }) {
   const router=useRouter();
