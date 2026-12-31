@@ -40,7 +40,7 @@ export default function PosTerminal(props) {
  </section>
  return <Register {...props}/>
 }
-function Register({ products, linkedInventory, categories, shopId, cashierName, loyaltyProgram, posSettings }) {
+function Register({ locationId, products, linkedInventory, categories, shopId, cashierName, loyaltyProgram, posSettings }) {
   const router=useRouter();
  const pickup=useCartStore(s=>s.items.find(x=>x.pickupId)?.pickupId)
  const [pickupError,alertPickup]=useState("")
@@ -144,7 +144,7 @@ function Register({ products, linkedInventory, categories, shopId, cashierName, 
   }
 
   return (
-    <SessionGate cashierName={cashierName}>
+    <SessionGate locationId={locationId} cashierName={cashierName}>
       {(pickup||pickupError)&&<div className="bg-yellow-100 text-slate-900 px-4 py-2">{pickupError||"Pickup #"+pickup.slice(0,8).toUpperCase()+" · Add fresh items before payment"}</div>}
       <div className="flex h-full bg-gray-100 overflow-hidden">
 
@@ -241,7 +241,7 @@ function Register({ products, linkedInventory, categories, shopId, cashierName, 
 
         {/* Right — cart (desktop) */}
         <div data-guide="cart" className="w-80 xl:w-96 hidden lg:flex flex-col bg-white shrink-0">
-          <Cart shopId={shopId} onOrderComplete={refreshStock} isOnline={isOnline} queueCheckout={queueCheckout} loyaltyProgram={loyaltyProgram} />
+          <Cart locationId={locationId} shopId={shopId} onOrderComplete={refreshStock} isOnline={isOnline} queueCheckout={queueCheckout} loyaltyProgram={loyaltyProgram} />
         </div>
 
         {/* Mobile cart drawer */}
@@ -258,7 +258,7 @@ function Register({ products, linkedInventory, categories, shopId, cashierName, 
                 </button>
               </div>
               <div className="flex-1 overflow-hidden">
-                <Cart shopId={shopId} onOrderComplete={refreshStock} loyaltyProgram={loyaltyProgram} isOnline={isOnline} queueCheckout={queueCheckout} />
+                <Cart locationId={locationId} shopId={shopId} onOrderComplete={refreshStock} loyaltyProgram={loyaltyProgram} isOnline={isOnline} queueCheckout={queueCheckout} />
               </div>
             </div>
           </>

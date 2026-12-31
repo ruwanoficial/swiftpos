@@ -16,6 +16,8 @@ export async function PATCH(request, { params }) {
     }
 
     const body = await request.json();
+    if(body.role && (!["manager","cashier"].includes(body.role)||profile.role!=="owner"))
+      return NextResponse.json({error:"Only the owner can change staff roles"},{status:403})
     const allowed = ["role", "is_active", "full_name", "phone"];
     const updates = {};
     for (const k of allowed) {
@@ -23,8 +25,8 @@ export async function PATCH(request, { params }) {
     }
 
     const { data, error } = await admin.from("users")
-      .update(updates)
-      .eq("id", params.id)
+      .update(updates).neq("role","owner")
+      .eq("id", (await params).id)
       .eq("shop_id", profile.shop_id)
       .select("id, full_name, email, phone, role, is_active")
       .single();
@@ -52,7 +54,7 @@ export async function DELETE(request, { params }) {
     // Delete invite
     const { error } = await admin.from("staff_invites")
       .delete()
-      .eq("id", params.id)
+      .eq("id", (await params).id)
       .eq("shop_id", profile.shop_id);
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });

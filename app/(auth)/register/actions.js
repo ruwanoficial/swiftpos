@@ -109,7 +109,7 @@ export async function registerShop(formData) {
   });
   if (userError) return { error: "Failed to create user profile." };
 
-  // 4. Trial subscription — 3 days, full access
+  // 4. Trial subscription — 3 days, premium features at one location
   const trialEnd = new Date(Date.now()+TRIAL_DAYS*86400000);
   const { error: trialError } = await admin.from("subscriptions").insert({
     shop_id: finalShop.id,
@@ -117,7 +117,7 @@ export async function registerShop(formData) {
     status: "active",
     max_products: 1000,
     max_staff: 20,
-    max_locations: 5,
+    max_locations: 1,
     storefront_allowed: true,
     quotation_allowed: true,
     trial_ends_at: trialEnd.toISOString(),

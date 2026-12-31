@@ -1,18 +1,19 @@
+import {getBranch,localProducts} from "@/lib/branches";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+
 import InvoicesClient from "./InvoicesClient";
 
 export const metadata = { title: "Invoices" };
 
 export default async function InvoicesPage() {
   const supabase = await createClient();
-  const admin = createAdminClient();
+  const branch=await getBranch();
   const { data: { user } } = await supabase.auth.getUser();
   const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
   const shopId = profile.shop_id;
 
   const [{ data: invoices }, { data: customers }, { data: products }, { data: shop }] = await Promise.all([
-    admin.from("invoices")
+    supabase.from("invoices")
       .select("*, invoice_items(*)")
       .eq("shop_id", shopId)
       .order("created_at", { ascending: false })
@@ -40,8 +41,8 @@ export default async function InvoicesPage() {
     <InvoicesClient
       invoices={invoices ?? []}
       customers={customers ?? []}
-      products={products ?? []}
-      shop={shop}
+      products={localProducts(products??[],branch)}
+      shop={branch&&!branch.current.is_default?{...shop,name:shop.name+" · "+branch.current.name,phone:branch.current.phone||shop.phone,address_line1:branch.current.address||shop.address_line1,city:branch.current.address?"":shop.city}:shop}
     />
   );
 }

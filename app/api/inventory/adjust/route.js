@@ -13,17 +13,23 @@ export async function POST(request) {
     const { data: profile } = await supabase
       .from("users").select("shop_id, id").eq("id", user.id).single();
 
-    const { productId, variantId, quantityChange, reason, notes } = await request.json();
+    const { locationId, productId, variantId, quantityChange, reason, notes } = await request.json();
 
     if (!productId || quantityChange === undefined || quantityChange === 0) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
+    const {data:ctx,error:branchError}=await supabase.rpc("branch_context");
+    if(ctx?.active){
+      const {error}=await supabase.rpc("branch_action",{op:"adjust",d:{location:locationId,product:productId,variant:variantId,quantity:quantityChange,reason:mapReason(reason),notes}});
+      return NextResponse.json(error?{error:error.message}:{success:true},{status:error?400:200});
+    }
+    if(locationId||!["PGRST202","42883"].includes(branchError?.code))return NextResponse.json({error:"Reload the inventory page."},{status:409});
     if (variantId) {
       // Adjust variant stock
       const { data: variant } = await admin
         .from("product_variants").select("stock_quantity, product_id")
-        .eq("id", variantId).single();
+        .eq("shop_id",profile.shop_id).eq("product_id",productId).eq("id", variantId).single();
 
       if (!variant) return NextResponse.json({ error: "Variant not found" }, { status: 404 });
 

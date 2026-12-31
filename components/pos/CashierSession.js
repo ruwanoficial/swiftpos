@@ -9,18 +9,19 @@ import { Lock, Unlock, DollarSign, X, Clock, AlertCircle } from "lucide-react";
 // ── Open Session Gate ────────────────────────────────────────────────────────
 // Shown instead of the POS when no session is open
 
-export function SessionGate({ cashierName, children }) {
+export function SessionGate({ locationId, cashierName, children }) {
   const session = useSessionStore(s => s.session);
   const openSession = useSessionStore(s => s.openSession);
   const [float, setFloat] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  if(session?.locationId && session.locationId!==locationId)return <div className="p-8 space-y-4"><h2 className="font-bold">Register opened at another location</h2><p>Return to that location to finish outstanding sales. Close the old session before opening this register.</p><SessionBadge /></div>;
   if (session) return children;
 
   function handleOpen(e) {
     e.preventDefault();
     setSubmitting(true);
-    openSession({ float, cashierName });
+    openSession({ locationId, float, cashierName });
     setSubmitting(false);
   }
 

@@ -29,7 +29,7 @@ export default async function ExpensesPage() {
   const thirtyDaysAgo = new Date(); thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 29); thirtyDaysAgo.setHours(0,0,0,0);
 
   const [{ data: expenses }, { data: categories }, { data: revenueData }] = await Promise.all([
-    admin.from("expenses")
+    supabase.from("expenses")
       .select("*, expense_categories(name, color, icon)")
       .eq("shop_id", shopId)
       .order("expense_date", { ascending: false })

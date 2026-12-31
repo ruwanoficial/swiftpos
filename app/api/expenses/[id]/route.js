@@ -11,6 +11,9 @@ export async function PATCH(request, { params }) {
 
     const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
     const shopId = profile.shop_id;
+    const {id:recordId}=await params;
+    const {data:visible}=await supabase.from("expenses").select("id").eq("id",recordId).eq("shop_id",shopId).maybeSingle();
+    if(!visible)return NextResponse.json({error:"Record not available at this location"},{status:404});
 
     const body = await request.json();
     const { category_id, amount, description, expense_date, notes, is_recurring, recur_interval } = body;
@@ -37,7 +40,7 @@ export async function PATCH(request, { params }) {
     const { data, error } = await admin
       .from("expenses")
       .update(updates)
-      .eq("id", params.id)
+      .eq("id", recordId)
       .eq("shop_id", shopId)
       .select("*, expense_categories(name, color, icon)")
       .single();
@@ -58,11 +61,14 @@ export async function DELETE(request, { params }) {
 
     const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
     const shopId = profile.shop_id;
+    const {id:recordId}=await params;
+    const {data:visible}=await supabase.from("expenses").select("id").eq("id",recordId).eq("shop_id",shopId).maybeSingle();
+    if(!visible)return NextResponse.json({error:"Record not available at this location"},{status:404});
 
     const { error } = await admin
       .from("expenses")
       .delete()
-      .eq("id", params.id)
+      .eq("id", recordId)
       .eq("shop_id", shopId);
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });

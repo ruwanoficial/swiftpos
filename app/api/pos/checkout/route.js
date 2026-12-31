@@ -87,7 +87,12 @@ export async function POST(request) {
         { status: 400 },
       );
     }
+    if(body.pickupId && body.locationId){
+      const {data:main}=await admin.from("locations").select("id").eq("id",body.locationId).eq("shop_id",profile.shop_id).eq("is_default",true).maybeSingle()
+      if(!main)return NextResponse.json({error:"Complete online pickups at the main store."},{status:400})
+    }
     const header = {
+      location_id:body.locationId,
       checkout_key: body.checkoutKey ?? randomUUID(),
       shop_id: profile.shop_id,
       user_id: profile.id,

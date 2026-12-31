@@ -1,3 +1,4 @@
+import {lowStockForBranch} from "@/lib/branches";
 import {calendar,orderRows} from "@/lib/utils/sales.mjs";
 import { createClient } from "@/lib/supabase/server";
 import { formatCurrency } from "@/lib/utils/format";
@@ -35,7 +36,7 @@ export default async function MobileAppPage() {
   ] = await Promise.all([
     orderRows(supabase,shopId,"total",clock.range(prior(6),today)),
     supabase.from("storefront_orders").select("id, order_number, total, customer_name, created_at",{count:"exact"}).eq("shop_id", shopId).eq("status", "pending").order("created_at", { ascending: false }).limit(5),
-    supabase.from("products").select("id, name, stock_quantity",{count:"exact"}).eq("shop_id", shopId).eq("track_stock", true).eq("is_active", true).lt("stock_quantity", 5).order("stock_quantity").limit(5),
+    lowStockForBranch(supabase,shopId),
     supabase.from("orders").select("id, order_number, total, status, completed_at, customers(name)").eq("shop_id", shopId).order("completed_at", { ascending: false }).limit(8),
     supabase.from("customers").select("id", { count: "exact", head: true }).eq("shop_id", shopId),
   ]);

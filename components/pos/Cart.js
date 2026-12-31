@@ -9,7 +9,7 @@ import CartItem from "./CartItem";
 import PaymentModal from "./PaymentModal";
 import DiscountModal from "./DiscountModal";
 
-export default function Cart({ shopId, onOrderComplete, isOnline = true, queueCheckout, loyaltyProgram }) {
+export default function Cart({ locationId, shopId, onOrderComplete, isOnline = true, queueCheckout, loyaltyProgram }) {
   const { items, discount, customer, clearCart, holdOrder, getSubtotal, getDiscountAmount, getTotal } = useCartStore();
   const adjustSelectedQuantity = useCartStore((s) => s.adjustSelectedQuantity);
   const removeSelectedItem = useCartStore((s) => s.removeSelectedItem);
@@ -247,7 +247,7 @@ export default function Cart({ shopId, onOrderComplete, isOnline = true, queueCh
 
       {showPayment && (
         <PaymentModal
-          shopId={shopId}
+          locationId={locationId} shopId={shopId}
           onClose={() => setShowPayment(false)}
           onComplete={handleOrderComplete}
           isOnline={isOnline}

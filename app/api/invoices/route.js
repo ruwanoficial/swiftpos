@@ -36,6 +36,10 @@ export async function POST(request) {
       quotation_id, order_id, due_days,
     } = body;
 
+    if(order_id){
+      const {data:order}=await supabase.from("orders").select("id").eq("shop_id",shopId).eq("id",order_id).maybeSingle()
+      if(!order)return NextResponse.json({error:"Order unavailable at this location"},{status:404})
+    }
     const invoice_number = generateInvNumber();
     const { subtotal, tax_amount, total } = calcTotals(items, tax_rate, discount_amount);
     const issueDate = issue_date ?? format(new Date(), "yyyy-MM-dd");
@@ -43,6 +47,7 @@ export async function POST(request) {
 
     const { data: invoice, error } = await admin.from("invoices").insert({
       shop_id: shopId,
+      user_id: user.id,
       invoice_number,
       quotation_id: quotation_id ?? null,
       order_id: order_id ?? null,

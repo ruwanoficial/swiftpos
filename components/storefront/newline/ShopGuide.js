@@ -426,6 +426,14 @@ export default function ShopGuide({
             </>
           )}
           {visitBlock}
+          {reach && ts.locations?.length>0 && <section className="gd-talk">
+           <h2>Store locations</h2>
+           <div className="gd-channels">{ts.locations.map(l=><div key={l.name} style={{paddingBlock:16,overflowWrap:"anywhere"}}>
+            <h3>{l.name}</h3>
+            {l.address&&<a href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(l.address)} target="_blank" rel="noopener noreferrer"><MapPin/><span>{l.address}</span></a>}
+            {l.phone&&<a href={"tel:"+l.phone.replace(/[^0-9+]/g,"")}><Phone/><span>{l.phone}</span></a>}
+           </div>)}</div>
+          </section>}
           {about && !!channels.length && (
             <section className="gd-talk">
               <h2>Talk to our team</h2>

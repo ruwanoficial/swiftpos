@@ -105,6 +105,12 @@ export async function newlinePage(params, page) {
 
   const inventory=await publicCatalog(shop)
  const {prices,expiredTrial,subscription}=inventory
+  if(page==="contact"){
+    const query=db.from("locations").select("name,address,phone").eq("shop_id",shop.id).eq("is_active",true).eq("show_on_contact",true).order("name")
+    if(!subscription.data || subscription.data.plan==="trial")query.eq("is_default",true)
+    const {data}=await query
+    ts.locations=data??[]
+  }
  const samples={haven:havenSamples,torque:torqueSamples,soma:somaSamples,signal:signalSamples,carepoint:careSamples,atelier:atelierSamples}
  const demo=inventory.empty&&Object.hasOwn(samples,ts.template)&&ts[ts.template]?.samples!==false&&["home","products","product","category","deals","brands"].includes(page)?samples[ts.template]({ts,prices}):null
  const list=demo?.products??inventory.list,cats=demo?.categories??inventory.cats,brands=demo?.brands??inventory.brands

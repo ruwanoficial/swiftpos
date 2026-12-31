@@ -1,3 +1,4 @@
+import {getBranch,localProducts} from "@/lib/branches";
 
 import { Lock as UiLock } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -9,6 +10,7 @@ export const metadata = { title: "POS Terminal" };
 
 export default async function PosPage() {
   const supabase = await createClient();
+  const branch=await getBranch();
   const { data: { user } } = await supabase.auth.getUser();
   const { data: profile } = await supabase
     .from("users")
@@ -77,7 +79,7 @@ export default async function PosPage() {
   return (
     <PosTerminal
       linkedInventory={true}
-      products={products ?? []}
+      locationId={branch?.active} products={localProducts(products ?? [],branch)}
       categories={categories ?? []}
       shopId={profile.shop_id}
       cashierName={profile.full_name ?? "Cashier"}

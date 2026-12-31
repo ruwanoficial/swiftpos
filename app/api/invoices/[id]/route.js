@@ -23,6 +23,9 @@ export async function PATCH(request, { params }) {
 
     const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
     const shopId = profile.shop_id;
+    const {id:recordId}=await params;
+    const {data:visible}=await supabase.from("invoices").select("id").eq("id",recordId).eq("shop_id",shopId).maybeSingle();
+    if(!visible)return NextResponse.json({error:"Record not available at this location"},{status:404});
 
     const body = await request.json();
     const { items, tax_rate, discount_amount, action, amount_paid, payment_method, paid_date, ...rest } = body;
@@ -31,7 +34,7 @@ export async function PATCH(request, { params }) {
 
     // Action: mark paid / partial
     if (action === "mark_paid") {
-      const { data: inv } = await admin.from("invoices").select("total").eq("id", params.id).single();
+      const { data: inv } = await admin.from("invoices").select("total").eq("id", recordId).single();
       const paid = parseFloat(amount_paid ?? inv?.total ?? 0);
       const amountDue = Math.max(0, (inv?.total ?? 0) - paid);
       updates.amount_paid = paid;
@@ -49,11 +52,11 @@ export async function PATCH(request, { params }) {
       const { subtotal, tax_amount, total } = calcTotals(items, tr, da);
       Object.assign(updates, { subtotal, tax_amount, total });
 
-      await admin.from("invoice_items").delete().eq("invoice_id", params.id);
+      await admin.from("invoice_items").delete().eq("invoice_id", recordId);
       if (items.length > 0) {
         await admin.from("invoice_items").insert(
           items.map((item, idx) => ({
-            invoice_id: params.id,
+            invoice_id: recordId,
             product_id: item.product_id ?? null,
             name: item.name,
             description: item.description ?? null,
@@ -66,14 +69,14 @@ export async function PATCH(request, { params }) {
         );
       }
     } else if (tax_rate !== undefined || discount_amount !== undefined) {
-      const { data: existing } = await admin.from("invoice_items").select("*").eq("invoice_id", params.id);
+      const { data: existing } = await admin.from("invoice_items").select("*").eq("invoice_id", recordId);
       const { subtotal, tax_amount, total } = calcTotals(existing ?? [], updates.tax_rate ?? 0, updates.discount_amount ?? 0);
       Object.assign(updates, { subtotal, tax_amount, total });
     }
 
     const { data, error } = await admin.from("invoices")
       .update(updates)
-      .eq("id", params.id)
+      .eq("id", recordId)
       .eq("shop_id", shopId)
       .select("*, invoice_items(*)")
       .single();
@@ -94,8 +97,11 @@ export async function DELETE(request, { params }) {
 
     const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
     const shopId = profile.shop_id;
+    const {id:recordId}=await params;
+    const {data:visible}=await supabase.from("invoices").select("id").eq("id",recordId).eq("shop_id",shopId).maybeSingle();
+    if(!visible)return NextResponse.json({error:"Record not available at this location"},{status:404});
 
-    const { error } = await admin.from("invoices").delete().eq("id", params.id).eq("shop_id", shopId);
+    const { error } = await admin.from("invoices").delete().eq("id", recordId).eq("shop_id", shopId);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({ success: true });
   } catch (err) {

@@ -23,7 +23,7 @@ const MOVEMENT_COLORS = {
   transfer:   "text-amber-700 bg-amber-50 border-amber-200",
 };
 
-export default function InventoryClient({ inventory, logs, products }) {
+export default function InventoryClient({ locationId, inventory, logs, products }) {
   const router = useRouter();
   const [tab, setTab] = useState("stock");
   const [adjusting, setAdjusting] = useState(null); // product object
@@ -66,8 +66,8 @@ export default function InventoryClient({ inventory, logs, products }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          productId: adjusting.id,
-          quantityChange,
+          productId: adjusting.productId??adjusting.id, variantId:adjusting.variantId,
+          locationId, quantityChange,
           reason,
           notes,
         }),

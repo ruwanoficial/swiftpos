@@ -1,3 +1,4 @@
+import {getBranch} from "@/lib/branches";
 import "@/components/dashboard/owner-theme.css";
 import "./mobile-theme.css";
 import { deletionDeadline } from "@/lib/billing-plans.mjs";
@@ -40,6 +41,7 @@ export default async function DashboardLayout({ children }) {
     .eq("shop_id", profile.shop_id)
     .single();
 
+  const branch=await getBranch();
   const shop = profile.shops;
   const userProfile = { ...profile, email: user.email };
 
@@ -63,7 +65,7 @@ export default async function DashboardLayout({ children }) {
         />
       )}
       <div className="flex flex-1 min-h-0">
-        <Sidebar shop={shop} subscription={subscription} />
+        <Sidebar shop={branch && (!branch.current.is_default || branch.locations.length>1) ? {...shop,name:shop.name+" · "+branch.current.name}:shop} subscription={subscription} />
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           <Topbar user={userProfile} subscription={subscription} />
           <main className="owner-workspace flex-1 overflow-auto">{children}</main>

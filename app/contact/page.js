@@ -181,7 +181,7 @@ export default function ContactPage() {
             <h3 className="font-bold text-white text-lg mb-5">Quick answers</h3>
             <ul className="space-y-3">
               {[
-                ["Is there a free trial?", "Yes — 3 days, no credit card, full access."],
+                ["Is there a free trial?", "Yes. Try premium features at one location for 3 days without a credit card."],
                 ["How do I pay?", "Bank transfer. We activate within a few hours."],
                 ["Can I use my own domain?", "Yes, on Pro and Enterprise plans."],
                 ["Does it work offline?", "Yes, the POS works offline and syncs back."],

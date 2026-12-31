@@ -1260,7 +1260,7 @@ function BillingTab({ subscription, shop }) {
             </div>
             {isOnTrial && !isExpired && (
               <p className="text-sm text-gray-600 dark:text-gray-400">
-                {daysLeft} day{daysLeft !== 1 ? "s" : ""} remaining · Full access to all features
+                {daysLeft} day{daysLeft !== 1 ? "s" : ""} remaining · Premium features at one location
               </p>
             )}
             {isExpired && (

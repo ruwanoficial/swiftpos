@@ -216,6 +216,7 @@ export default function MobileDashboardClient({
           </div>
         </div>
       </header>
+      <Link className="block text-sm underline" href="/locations">Store locations</Link>
       <div className="grid grid-cols-2 gap-2 text-sm font-semibold text-center">
         <Link
           href="/dashboard"

@@ -1,3 +1,4 @@
+import {getBranch,localProducts} from "@/lib/branches";
 import { reportContext, readPages, orderRows } from "@/lib/utils/sales.mjs";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -35,7 +36,7 @@ export async function GET(req) {
     // Sales in last 30 days to identify dead stock
     const thirtyDaysAgo = new Date(Date.now() - 30 * 86400000).toISOString();
     const recentSales = await readPages(
-      admin
+      supabase
         .from("order_items")
         .select("product_id,variant_id,quantity,refunded_quantity,orders!inner(status,shop_id)")
         .eq("shop_id", shopId)
@@ -48,7 +49,7 @@ export async function GET(req) {
       (recentSales ?? []).filter(s=>s.quantity>s.refunded_quantity).map((s) => s.variant_id??s.product_id),
     );
 
-    const allProducts=products.flatMap(({product_variants,...p})=>{
+    const allProducts=localProducts(products,await getBranch()).flatMap(({product_variants,...p})=>{
  if(!product_variants?.length)return [p]
  return product_variants.filter(v=>v.shop_id===shopId&&v.is_active).map(v=>({...p,...v,parentId:p.id,name:p.name+" / "+v.name,cost_price:v.cost_price??p.cost_price}))
 })

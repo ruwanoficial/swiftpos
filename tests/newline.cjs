@@ -27,6 +27,8 @@ async function setup() {
  insert into categories(id,shop_id) values('${category}','${shop}');`);
   await db.exec(schema.match(/CREATE TYPE [^;]+;/g).join("\n"));
   for (const name of [
+    "locations",
+    "subscriptions",
     "products",
     "product_variants",
     "orders",
@@ -410,6 +412,68 @@ async function test() {
   assert.equal(await count(),2)
   assert.equal(await stock(),3)
   console.log("FreshMart reservations, cancellation and combined pickup sale passed")
+  await db.exec(`create or replace function auth.uid() returns uuid language sql as $$select '${staff}'::uuid$$;
+  update users set role='owner'; insert into subscriptions(shop_id,max_locations) values('${shop}',2);`)
+  await db.exec("create table expenses(shop_id uuid,created_by uuid);create table invoices(shop_id uuid,user_id uuid);")
+  const branches=read("migrations/phase26_locations.sql")
+  await db.exec(branches)
+  await db.exec(branches)
+  const action=(op,d)=>db.query('select branch_action($1,$2)',[op,JSON.stringify(d)])
+  assert.equal(await value("select (branch_context()->>'limit')::int"),1)
+  await db.exec("update subscriptions set max_locations=5")
+  assert.equal(await value("select max_locations from subscriptions"),1)
+  await assert.rejects(action('create',{name:'Trial branch'}),/Trial includes one location/)
+  await db.exec("update subscriptions set plan='pro',max_locations=2")
+  await action('create',{name:'West'})
+  await assert.rejects(action('create',{name:'East'}),/limit/)
+  const main=await value("select my_location(shop_id) from users")
+  const west=await value("select id from locations where name='West'")
+  const transfer={location:main,to:west,product,quantity:2}
+  await action('transfer',transfer)
+  assert.equal(await stock(),1)
+  await assert.rejects(action('transfer',transfer),/Insufficient/)
+  assert.equal(await value("select quantity from branch_stock"),2)
+  assert.equal(await value("select count(distinct location_id)::int from inventory_logs where reference_type='transfer'"),2)
+  await db.exec("insert into expenses(shop_id,created_by) select shop_id,id from users;insert into invoices(shop_id,user_id) select shop_id,id from users")
+  await action('switch',{location:west})
+  await db.exec("insert into expenses(shop_id,created_by) select shop_id,id from users;insert into invoices(shop_id,user_id) select shop_id,id from users")
+  for(const table of ['orders','expenses','invoices']){
+    await db.exec("alter table "+table+" enable row level security;create policy test_read on "+table+" for select using(true);grant select on "+table+" to authenticated;set role authenticated")
+    assert.equal(await value("select count(*)::int from "+table),table==='orders'?0:1)
+    await db.exec("reset role")
+  }
+  await assert.rejects(sale(id()),/location/)
+  await action('price',{location:west,product,price:110})
+  await assert.rejects(sale(id(),1,{location_id:west}),/price/)
+  await action('price',{location:west,product,price:100})
+  const sold=(await sale(id(),1,{location_id:west})).rows[0].receipt
+  assert.equal(sold.location_id,west)
+  assert.equal(await value('select quantity from branch_stock'),1)
+  const westLine=await value("select id from order_items where order_id='"+sold.id+"'")
+  await db.query("select pos_refund($1,$2,$3,$4,'Returned',true)",[shop,staff,sold.id,JSON.stringify([{orderItemId:westLine,previous:0,quantity:1}])])
+  assert.equal(await value('select quantity from branch_stock'),2)
+  assert.equal(await stock(),1)
+  await action("edit",{location:west,name:"West",publish:"on",manager:"Test Manager"})
+  assert.equal(await value("select show_on_contact from locations where name='West'"),true)
+  const cashier=id()
+  await db.query("insert into users(id,shop_id,role,is_active) values($1,$2,'cashier',true)",[cashier,shop])
+  await action("assign",{location:west,user:cashier})
+  assert.equal(await value("select staff_location(shop_id,id) from users where role='cashier'"),west)
+  const variantBalance=await value("select stock_quantity from product_variants where id='"+variant+"'")
+  await action('transfer',{...transfer,variant,quantity:1})
+  assert.equal(await value("select stock_quantity from product_variants where id='"+variant+"'"),variantBalance-1)
+  await action('transfer',{location:west,to:main,variant,product,quantity:1})
+  assert.equal(await value("select stock_quantity from product_variants where id='"+variant+"'"),variantBalance)
+  await assert.rejects(action("transfer",{...transfer,to:id(),quantity:1}),/locations/)
+  await db.exec("update subscriptions set plan='trial'")
+  assert.equal(await value("select jsonb_array_length(branch_context()->'locations')"),1)
+  assert.equal(await value("select branch_context()->>'active'"),main)
+  await assert.rejects(action("switch",{location:west}),/Trial includes one location/)
+  await db.exec("update subscriptions set plan='pro',max_locations=3")
+  assert.equal(await value("select branch_context()->>'active'"),west)
+  await db.exec("update users set role='cashier'")
+  await assert.rejects(action('switch',{location:main}),/Owner/)
+  console.log("Branch limits, transfers, stale register, prices, checkout and refund passed")
   console.log("Newline and POS transaction tests passed");
 }
 test()

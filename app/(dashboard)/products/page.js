@@ -1,3 +1,4 @@
+import {getBranch,localProducts} from "@/lib/branches";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { formatCurrency } from "@/lib/utils/format";
@@ -16,14 +17,15 @@ export default async function ProductsPage({ searchParams }) {
 
   let query = supabase
     .from("products")
-    .select("id, name, sku, selling_price, stock_quantity, is_active, track_stock, product_variants(shop_id,is_active,stock_quantity,selling_price), categories(name), product_images(url, is_primary)")
+    .select("id, name, sku, selling_price, stock_quantity, is_active, track_stock, product_variants(id,shop_id,is_active,stock_quantity,selling_price), categories(name), product_images(url, is_primary)")
     .eq("shop_id", profile.shop_id)
     .order("created_at", { ascending: false });
 
   if (search) query = query.ilike("name", `%${search}%`);
   if (categoryId) query = query.eq("category_id", categoryId);
 
-  const { data: products } = await query;
+  const { data: catalog } = await query;
+  const products=localProducts(catalog??[],await getBranch());
 
   const { data: categories } = await supabase
     .from("categories")

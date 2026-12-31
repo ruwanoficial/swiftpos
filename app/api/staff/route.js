@@ -17,7 +17,7 @@ export async function POST(request) {
     }
 
     const { email, role } = await request.json();
-    if (!email || !role) return NextResponse.json({ error: "email and role are required" }, { status: 400 });
+    if (!email || !["manager","cashier"].includes(role)) return NextResponse.json({ error: "email and role are required" }, { status: 400 });
 
     const token = crypto.randomBytes(32).toString("hex");
 

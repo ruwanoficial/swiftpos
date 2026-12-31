@@ -16,7 +16,7 @@ const METHODS = [
 
 const QUICK_CASH = [500, 1000, 2000, 5000];
 
-export default function PaymentModal({ onClose, onComplete, shopId, isOnline = true, queueCheckout, loyaltyProgram, initialMethod = "cash" }) {
+export default function PaymentModal({ locationId, onClose, onComplete, shopId, isOnline = true, queueCheckout, loyaltyProgram, initialMethod = "cash" }) {
   const { items, discount, customer, getTotal, getSubtotal, getDiscountAmount } = useCartStore();
 
   const baseTotal = getTotal();
@@ -135,7 +135,7 @@ export default function PaymentModal({ onClose, onComplete, shopId, isOnline = t
     const changeAmount = cashSplit ? Math.max(0, totalPaid - total) : 0;
 
     const payload = {
-      shopId,checkoutKey:saleKey.current,pickupId:items.find(x=>x.pickupId)?.pickupId,
+      shopId,locationId,checkoutKey:saleKey.current,pickupId:items.find(x=>x.pickupId)?.pickupId,
       items,
       discount: discount ?? null,
       customerId: customer?.id ?? null,

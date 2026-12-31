@@ -1,3 +1,4 @@
+import {lowStockForBranch} from "@/lib/branches";
 
 import { Wallet as UiWallet, ShoppingBag as UiShoppingBag, Users as UiUsers, TriangleAlert as UiTriangleAlert, Globe as UiGlobe, ChartColumn as UiChartColumn } from "lucide-react";
 import {calendar,orderRows,soldItems} from "@/lib/utils/sales.mjs";
@@ -14,8 +15,7 @@ async function getStats(supabase, shopId, sales, today) {
   const todays=sales.filter(o=>o.date===today)
   const [totalCustomers, lowStock, pendingStorefront] = await Promise.all([
       supabase.from("customers").select("id", { count: "exact", head: true }).eq("shop_id", shopId),
-      supabase.from("products").select("id", { count: "exact", head: true })
-        .eq("shop_id", shopId).eq("track_stock", true).eq("is_active", true).lt("stock_quantity", 5),
+      lowStockForBranch(supabase,shopId),
       supabase.from("storefront_orders").select("id", { count: "exact", head: true })
         .eq("shop_id", shopId).eq("status", "pending"),
     ]);
@@ -61,16 +61,7 @@ async function getTopProducts(supabase,shopId,sales){
 }
 
 async function getLowStockItems(supabase, shopId) {
-  const { data } = await supabase
-    .from("products")
-    .select("id, name, stock_quantity, low_stock_threshold")
-    .eq("shop_id", shopId)
-    .eq("track_stock", true)
-    .eq("is_active", true)
-    .lt("stock_quantity", 5)
-    .order("stock_quantity")
-    .limit(5);
-  return data ?? [];
+  return (await lowStockForBranch(supabase,shopId)).data ?? [];
 }
 
 async function getPendingStorefrontOrders(supabase, shopId) {

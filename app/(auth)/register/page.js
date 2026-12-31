@@ -268,7 +268,7 @@ export default function RegisterPage() {
                 ["Your name", fields.fullName],
                 ["Email", fields.email],
                 fields.phone ? ["Phone", fields.phone] : null,
-                ["Plan", "3-day free trial • Full access"],
+                ["Plan", "3-day free trial • Premium features at one location"],
               ].filter(Boolean).map(([label, value]) => (
                 <div key={label} className="flex justify-between px-4 py-2.5">
                   <span className="text-gray-500">{label}</span>

@@ -103,7 +103,7 @@ export default function OnboardingClient({ shop, userName, daysLeft }) {
           </h1>
           <p className="text-gray-500 dark:text-gray-400 text-lg max-w-lg mx-auto">
             <strong className="text-gray-900 dark:text-white">{shop?.name}</strong> is set up and ready.
-            You have <strong className="text-violet-600 dark:text-violet-400">{daysLeft} days</strong> of free trial with full access.
+            You have <strong className="text-violet-600 dark:text-violet-400">{daysLeft} days</strong> of free trial with premium features at one location.
           </p>
         </div>
 
@@ -115,7 +115,7 @@ export default function OnboardingClient({ shop, userName, daysLeft }) {
             </div>
             <div>
               <p className="text-white font-bold">{daysLeft}-day free trial active</p>
-              <p className="text-white/70 text-sm">All features unlocked — no credit card needed</p>
+              <p className="text-white/70 text-sm">One location included — no credit card needed</p>
             </div>
           </div>
           <Link href="/billing"

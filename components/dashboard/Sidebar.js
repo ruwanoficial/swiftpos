@@ -16,6 +16,7 @@ const NAV = [
     label: "Main",
     items: [
       { href: "/dashboard", label: "Dashboard",    icon: LayoutDashboard },
+      { href: "/locations", label: "Locations", icon: Warehouse },
       { href: "/pos",       label: "POS Terminal", icon: ShoppingCart },
     ],
   },
