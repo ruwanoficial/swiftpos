@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import AdminDomains from "./AdminDomains";
 import { Copy, Lock, Unlock, RefreshCw } from "lucide-react";
 
 const labels = {
@@ -21,8 +22,6 @@ export default function DomainPanel({ admin = false, saved, shop, setLocks }) {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [filter, setFilter] = useState("");
-  const [query, setQuery] = useState("");
   const url = "/api/domain-requests" + (admin ? "?admin=1" : "");
   async function sync(body, signal) {
     setBusy(true);
@@ -57,43 +56,19 @@ export default function DomainPanel({ admin = false, saved, shop, setLocks }) {
     sync(null, controller.signal);
     return () => controller.abort();
   }, [url]);
-  const visible = rows?.filter((r) =>
-    admin
-      ? (!filter || filter === r.status) &&
-        [r.domain, r.shops?.name, r.shops?.slug]
-          .join(" ")
-          .toLowerCase()
-          .includes(query.toLowerCase())
-      : r.domain === saved[r.kind + "_custom_domain"],
+  if (admin)
+    return (
+      <AdminDomains {...{ rows, error, busy, labels, sync }}>
+        {(row) => <Editor key={row.revision} row={row} sync={sync} />}
+      </AdminDomains>
+    );
+  const visible = rows?.filter(
+    (r) => r.domain === saved[r.kind + "_custom_domain"],
   );
   return (
     <div className="space-y-4 text-sm">
       <div className="flex flex-wrap items-center gap-3">
-        {admin ? (
-          <>
-            <input
-              className={field + " flex-1 basis-48"}
-              placeholder="Search shop or domain"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            <select
-              aria-label="Status"
-              className="bg-zinc-950 rounded-lg p-2 border border-white/20"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            >
-              <option value="">All domains ({rows?.length || 0})</option>
-              {Object.entries(labels).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label} ({rows?.filter((r) => r.status === key).length || 0})
-                </option>
-              ))}
-            </select>
-          </>
-        ) : (
-          <strong className="mr-auto">Your connections</strong>
-        )}
+        <strong className="mr-auto">Your connections</strong>
         <button
           type="button"
           className={btn}
@@ -110,13 +85,7 @@ export default function DomainPanel({ admin = false, saved, shop, setLocks }) {
         </p>
       )}
       {!rows && busy && <p>Loading domains…</p>}
-      {visible?.length === 0 && (
-        <p>
-          {admin
-            ? "No matching domains."
-            : "Save a domain above to request setup."}
-        </p>
-      )}
+      {visible?.length === 0 && <p>Save a domain above to request setup.</p>}
       {rows?.map((row) => (
         <section
           hidden={!visible.includes(row)}
@@ -125,10 +94,7 @@ export default function DomainPanel({ admin = false, saved, shop, setLocks }) {
         >
           <header className="flex flex-wrap justify-between items-center gap-2">
             <div className="min-w-0">
-              <p className="text-xs opacity-80">
-                {kindName(row.kind)}{" "}
-                {admin && " · " + row.shops?.name + " / " + row.shops?.slug}
-              </p>
+              <p className="text-xs opacity-80">{kindName(row.kind)} </p>
               <h3 className="font-bold text-base break-all">{row.domain}</h3>
             </div>
             <span className="inline-flex items-center gap-2 rounded-full bg-indigo-500/15 px-3 py-1 text-xs font-semibold">
@@ -137,11 +103,7 @@ export default function DomainPanel({ admin = false, saved, shop, setLocks }) {
             </span>
           </header>
           <fieldset className="space-y-3 min-w-0" disabled={busy}>
-            {admin ? (
-              <Editor key={row.revision} row={row} sync={sync} />
-            ) : (
-              <Owner row={row} shop={shop} sync={sync} />
-            )}
+            <Owner row={row} shop={shop} sync={sync} />
           </fieldset>
         </section>
       ))}

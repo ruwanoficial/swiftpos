@@ -17,7 +17,7 @@ export default async function MobileProfilePage() {
   return (
     <MobileProfileClient
       user={{ email: user.email, ...profile }}
-      shop={profile.shops}
+      shop={profile?.shops}
     />
   );
 }

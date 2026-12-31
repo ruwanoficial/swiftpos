@@ -1,5 +1,6 @@
 "use client";
 
+import Appearance from "@/components/dashboard/Appearance"
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -93,9 +94,10 @@ export default function Sidebar({ shop, subscription, isSuperAdmin = false }) {
 
       {/* Nav */}
       <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-5">
+        <div className="md:hidden px-2"><p className="text-xs mb-2 font-semibold">Appearance</p><Appearance/></div>
         {NAV.map((group) => (
           <div key={group.label}>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-600 px-2 mb-1.5">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-600 dark:text-gray-400 px-2 mb-1.5">
               {group.label}
             </p>
             <ul className="space-y-0.5">
@@ -105,7 +107,7 @@ export default function Sidebar({ shop, subscription, isSuperAdmin = false }) {
                   : pathname.startsWith(item.href);
                 const Icon = item.icon;
                 return (
-                  <li key={item.href}>
+                  <li key={item.href} className={item.href==="/pos"?"hidden md:block":undefined}>
                     <Link href={item.href}
                       className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium transition-all ${
                         active

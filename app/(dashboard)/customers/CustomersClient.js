@@ -331,12 +331,12 @@ export default function CustomersClient({ customers: initial, shopId, loyaltyPro
     <>
       <div className="p-6 max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center gap-3 justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Customers</h1>
             <p className="text-sm text-gray-500 mt-0.5">CRM & loyalty management</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button onClick={exportCSV} className="px-3 py-2 text-sm bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">Export CSV</button>
             <button onClick={() => setShowAdd(true)} className="flex items-center gap-2 px-4 py-2 bg-violet-600 text-white text-sm font-semibold rounded-xl hover:bg-violet-700 transition-colors shadow-sm">
               <Plus size={16} /> Add Customer
@@ -352,7 +352,7 @@ export default function CustomersClient({ customers: initial, shopId, loyaltyPro
             { label: "Silver Members", value: stats.silver, icon: Star, color: "text-gray-600", bg: "bg-gray-100" },
             { label: "Total Spent", value: fmtAmt(stats.totalSpent), icon: TrendingUp, color: "text-emerald-600", bg: "bg-emerald-50" },
           ].map(s => (
-            <div key={s.label} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-center gap-3">
+            <div key={s.label} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col sm:flex-row sm:items-center gap-3 break-words">
               <div className={`${s.bg} w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0`}>
                 <s.icon size={18} className={s.color} />
               </div>
@@ -366,7 +366,7 @@ export default function CustomersClient({ customers: initial, shopId, loyaltyPro
 
         {/* Filters */}
         <div className="flex flex-wrap gap-3">
-          <div className="relative flex-1 min-w-48">
+          <div className="relative w-full sm:flex-1 sm:min-w-48">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name, phone, email…"
               className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-400" />
@@ -374,7 +374,7 @@ export default function CustomersClient({ customers: initial, shopId, loyaltyPro
           {["all", "gold", "silver", "bronze"].map(t => (
             <button key={t} onClick={() => setTierFilter(t)}
               className={`px-3 py-2 text-xs font-semibold rounded-xl transition-colors capitalize ${tierFilter === t ? "bg-violet-600 text-white" : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"}`}>
-              {t === "all" ? "All Tiers" : `${TIERS[t]?.icon} ${TIERS[t]?.label}`}
+              {t === "all" ? "All Tiers" : <>{TIERS[t]?.icon} {TIERS[t]?.label}</>}
             </button>
           ))}
         </div>

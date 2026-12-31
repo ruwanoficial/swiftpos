@@ -36,7 +36,7 @@ export default function DashboardCharts({ data7d, data30d, data6m }) {
   return (
     <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-gray-200 dark:border-white/10 overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-white/10">
+      <div className="flex flex-wrap gap-3 items-center justify-between px-4 sm:px-6 py-4 border-b border-gray-100 dark:border-white/10">
         <div>
           <h2 className="font-semibold text-gray-900 dark:text-white">Revenue</h2>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
@@ -58,9 +58,9 @@ export default function DashboardCharts({ data7d, data30d, data6m }) {
       </div>
 
       {/* Chart */}
-      <div className="px-6 py-5">
+      <div className="px-3 sm:px-6 py-5">
         {dataset.every(d => d.revenue === 0) ? (
-          <div className="h-52 flex items-center justify-center text-gray-400 dark:text-gray-600 text-sm">
+          <div className="h-52 flex items-center justify-center text-slate-600 dark:text-slate-300 text-sm">
             No sales data yet for this period
           </div>
         ) : (
@@ -68,14 +68,14 @@ export default function DashboardCharts({ data7d, data30d, data6m }) {
             <AreaChart data={dataset} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
               <defs>
                 <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.15} />
-                  <stop offset="95%" stopColor="#7C3AED" stopOpacity={0} />
+                  <stop offset="5%" stopColor="var(--chart-ink)" stopOpacity={0.15} />
+                  <stop offset="95%" stopColor="var(--chart-ink)" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-grid, #F3F4F6)" vertical={false} />
-              <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#9CA3AF" }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
+              <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--chart-tick)" }} axisLine={false} tickLine={false} />
               <YAxis
-                tick={{ fontSize: 11, fill: "#9CA3AF" }}
+                tick={{ fontSize: 11, fill: "var(--chart-tick)" }}
                 axisLine={false} tickLine={false}
                 tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}
                 width={40}
@@ -83,9 +83,9 @@ export default function DashboardCharts({ data7d, data30d, data6m }) {
               <Tooltip content={<CustomTooltip />} />
               <Area
                 type="monotone" dataKey="revenue"
-                stroke="#7C3AED" strokeWidth={2}
+                stroke="var(--chart-ink)" strokeWidth={2}
                 fill="url(#revenueGrad)"
-                dot={false} activeDot={{ r: 4, fill: "#7C3AED", stroke: "#fff", strokeWidth: 2 }}
+                dot={false} activeDot={{ r: 4, fill: "var(--chart-ink)", stroke: "#fff", strokeWidth: 2 }}
               />
             </AreaChart>
           </ResponsiveContainer>
@@ -103,10 +103,10 @@ export function TopProductsChart({ products }) {
         <h2 className="font-semibold text-gray-900 dark:text-white">Top Products</h2>
         <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">By units sold this month</p>
       </div>
-      <div className="px-6 py-5">
+      <div className="px-3 sm:px-6 py-5">
         <ResponsiveContainer width="100%" height={180}>
           <BarChart data={products} layout="vertical" margin={{ top: 0, right: 40, bottom: 0, left: 0 }}>
-            <XAxis type="number" tick={{ fontSize: 11, fill: "#9CA3AF" }} axisLine={false} tickLine={false} />
+            <XAxis type="number" tick={{ fontSize: 11, fill: "var(--chart-tick)" }} axisLine={false} tickLine={false} />
             <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: "#6B7280" }} axisLine={false} tickLine={false} width={90} />
             <Tooltip
               content={({ active, payload }) =>
@@ -118,7 +118,7 @@ export function TopProductsChart({ products }) {
                 ) : null
               }
             />
-            <Bar dataKey="qty" fill="#7C3AED" radius={[0, 4, 4, 0]} maxBarSize={14} />
+            <Bar dataKey="qty" fill="var(--chart-ink)" radius={[0, 4, 4, 0]} maxBarSize={14} />
           </BarChart>
         </ResponsiveContainer>
       </div>

@@ -197,7 +197,7 @@ export default function StaffClient({ staff: initialStaff, invites: initialInvit
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap gap-3 items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Staff</h1>
           <p className="text-sm text-gray-500 mt-0.5">Manage team members and their access</p>
@@ -211,16 +211,16 @@ export default function StaffClient({ staff: initialStaff, invites: initialInvit
       </div>
 
       {/* Role info cards */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2">
         {Object.entries(ROLES).map(([key, cfg]) => {
           const count = staff.filter(s => s.role === key).length;
           return (
-            <div key={key} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-center gap-3">
+            <div key={key} className="bg-white rounded-2xl p-2 sm:p-4 shadow-sm border border-gray-100 flex flex-col sm:flex-row items-center text-center sm:text-left gap-2">
               <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${cfg.color}`}>
                 <cfg.icon size={16} />
               </div>
               <div>
-                <p className="text-xs text-gray-400">{cfg.label}s</p>
+                <p className="text-xs text-gray-600">{cfg.label}s</p>
                 <p className="text-xl font-bold text-gray-900">{count}</p>
               </div>
             </div>
@@ -237,7 +237,7 @@ export default function StaffClient({ staff: initialStaff, invites: initialInvit
           {staff.map(member => {
             const isSelf = member.id === currentUserId;
             return (
-              <div key={member.id} className="px-5 py-4 flex items-center gap-4">
+              <div key={member.id} className="px-3 sm:px-5 py-4 flex flex-wrap items-center gap-3">
                 <div className="relative">
                   <Avatar name={member.full_name ?? member.email} size="lg" />
                   <span className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white ${member.is_active ? "bg-emerald-500" : "bg-gray-300"}`} />
@@ -286,7 +286,7 @@ export default function StaffClient({ staff: initialStaff, invites: initialInvit
               const expired = isPast(new Date(inv.expires_at));
               const link = inviteLink(inv.token);
               return (
-                <div key={inv.id} className={`px-5 py-4 flex items-center gap-4 ${expired ? "opacity-60" : ""}`}>
+                <div key={inv.id} className={`px-3 sm:px-5 py-4 flex flex-wrap items-center gap-3 ${expired ? "opacity-60" : ""}`}>
                   <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0">
                     <Mail size={16} className="text-amber-600" />
                   </div>

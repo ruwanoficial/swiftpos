@@ -191,8 +191,9 @@ export default function Topbar({ user, subscription }) {
 
       <div className="h-14 flex items-center justify-between px-2 sm:px-6">
         <div className="flex items-center gap-2"><button className="lg:hidden p-2" aria-label="Open navigation" onClick={()=>document.getElementById("dashboard-menu")?.showModal()}><Menu size={20}/></button>
+        <Link href="/app" className="md:hidden text-sm font-semibold text-violet-700 dark:text-violet-300">Mobile home</Link>
         <Link data-guide="register" href="/pos"
-          className="flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors">
+          className="hidden md:flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
           </svg>
@@ -208,8 +209,8 @@ export default function Topbar({ user, subscription }) {
           {/* Theme Toggle */}
           {mounted && (
             <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="p-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 rounded-full transition-colors"
-              title="Toggle theme">
+              className="hidden md:block p-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 rounded-full transition-colors"
+              title={theme==="dark"?"Switch to light mode":"Switch to dark mode"}>
               {theme === "dark" ? (
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />

@@ -28,6 +28,7 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     const formData = new FormData(e.target);
+    if (window.matchMedia("(max-width: 767px)").matches) formData.set("view","mobile");
     const action = mode === "password" ? loginWithPassword : loginWithMagicLink;
     const result = await action(formData);
     setCanResend(!!result?.unconfirmed);

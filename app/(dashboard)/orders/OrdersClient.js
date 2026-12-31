@@ -311,7 +311,7 @@ export default function OrdersClient({ orders, shop }) {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Orders</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-            {filtered.length} orders · {formatCurrency(totalRevenue)}
+            {filtered.length} {filtered.length===1?'order':'orders'} · {formatCurrency(totalRevenue)}
           </p>
         </div>
         <button onClick={() => exportCSV(filtered)}
@@ -323,8 +323,8 @@ export default function OrdersClient({ orders, shop }) {
 
       {/* Search + filters */}
       <div className="flex flex-col gap-3">
-        <div className="flex gap-2">
-          <div className="relative flex-1">
+        <div className="flex flex-wrap gap-2">
+          <div className="relative w-full sm:flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               value={search} onChange={e => setSearch(e.target.value)}
@@ -393,7 +393,27 @@ export default function OrdersClient({ orders, shop }) {
 
       {/* Table */}
       <div className="bg-white dark:bg-[#1C1C1E] border border-gray-200 dark:border-white/10 rounded-2xl overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="sm:hidden divide-y divide-gray-100 dark:divide-white/10">
+          {!filtered.length && <p className="p-5 text-center text-sm">{hasFilters ? "No orders match your filters." : "No orders yet."}</p>}
+          {filtered.map(order=>(
+            <button key={order.id} type="button" onClick={()=>setSelectedOrder(order)}
+              className="w-full p-4 text-left text-sm space-y-2 [overflow-wrap:anywhere]">
+              <span className="flex flex-wrap items-center justify-between gap-2">
+                <strong>#{order.order_number}</strong><StatusBadge status={order.status}/>
+              </span>
+              <span className="block text-xs text-gray-500 dark:text-gray-400">
+                {format(new Date(order.localDate??order.completed_at), "MMM d, yyyy · HH:mm")}
+              </span>
+              <span className="flex flex-wrap justify-between gap-2">
+                <span>{order.customers?.name || "Walk-in"}</span>
+                <strong>{formatCurrency(order.total)}</strong>
+              </span>
+              <span className="block text-xs capitalize">{order.payment_method?.replaceAll("_"," ")}</span>
+              {Number(order.refund_amount)>0&&<span className="block text-xs text-rose-600">Refunded {formatCurrency(order.refund_amount)}</span>}
+            </button>
+          ))}
+        </div>
+        <div className="hidden sm:block overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="text-xs text-gray-500 dark:text-gray-400 uppercase bg-gray-50 dark:bg-white/3 border-b border-gray-200 dark:border-white/10">
               <tr>

@@ -262,11 +262,11 @@ body{font-family:Arial,sans-serif;background:#fff;print-color-adjust:exact;-webk
   }
 
   return (
-    <div className="flex flex-col h-full bg-gray-50 dark:bg-[#0a0a0a]">
+    <div className="flex flex-col h-full min-h-[540px] bg-gray-50 dark:bg-[#0a0a0a]">
 
       {/* ── Header ── */}
       <div className="px-6 py-4 bg-white dark:bg-[#111113] border-b border-gray-200 dark:border-white/8 shrink-0">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-wrap gap-3 items-center justify-between mb-4">
           <div>
             <h1 className="text-xl font-bold text-gray-900 dark:text-white">Barcode Labels</h1>
             <p className="text-xs text-gray-400 mt-0.5">Select products → configure → generate & print</p>
@@ -283,7 +283,7 @@ body{font-family:Arial,sans-serif;background:#fff;print-color-adjust:exact;-webk
           {/* Label size */}
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Size</span>
-            <div className="flex gap-1">
+            <div className="flex flex-wrap gap-1">
               {LABEL_SIZES.map(s => (
                 <button key={s.id} onClick={() => setLabelSize(s.id)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${labelSize === s.id ? "bg-violet-600 text-white" : "bg-gray-100 dark:bg-white/8 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/15"}`}>
@@ -296,7 +296,7 @@ body{font-family:Arial,sans-serif;background:#fff;print-color-adjust:exact;-webk
           {/* Code type */}
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Type</span>
-            <div className="flex gap-1">
+            <div className="flex flex-wrap gap-1">
               <button onClick={() => setCodeType("barcode")}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${codeType === "barcode" ? "bg-violet-600 text-white" : "bg-gray-100 dark:bg-white/8 text-gray-600 dark:text-gray-300"}`}>
                 <ScanLine className="w-3 h-3" /> Barcode
@@ -311,7 +311,7 @@ body{font-family:Arial,sans-serif;background:#fff;print-color-adjust:exact;-webk
           {/* Code source */}
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Use</span>
-            <div className="flex gap-1">
+            <div className="flex flex-wrap gap-1">
               {[
                 { id: "auto", label: "Auto" },
                 { id: "barcode", label: "Barcode" },
@@ -356,7 +356,7 @@ body{font-family:Arial,sans-serif;background:#fff;print-color-adjust:exact;-webk
       <div className="flex-1 min-h-0 flex">
 
         {/* Left — product list */}
-        <div className={`flex flex-col border-r border-gray-200 dark:border-white/8 bg-white dark:bg-[#111113] lg:w-[55%] ${tab === "preview" ? "hidden lg:flex" : "flex"}`}>
+        <div className={`flex flex-col min-w-0 w-full border-r border-gray-200 dark:border-white/8 bg-white dark:bg-[#111113] lg:w-[55%] ${tab === "preview" ? "hidden lg:flex" : "flex"}`}>
           {/* Search bar */}
           <div className="px-4 py-3 border-b border-gray-100 dark:border-white/8 flex items-center gap-2 shrink-0">
             <div className="relative flex-1">

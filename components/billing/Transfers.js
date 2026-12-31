@@ -15,7 +15,15 @@ const fields = {
   account: "Account number",
   branch: "Branch",
 };
-export default function Transfers({ shops, plan, setPlan }) {
+export default function Transfers({
+  shops,
+  plan,
+  setPlan,
+  mode = "payments",
+  onRecorded,
+  pending = false,
+  setPending,
+}) {
   const admin = !!shops;
   const [manual, setManual] = useState("starter");
   const selected = admin ? manual : plan;
@@ -25,13 +33,16 @@ export default function Transfers({ shops, plan, setPlan }) {
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
   const [offset, setOffset] = useState(0),
-    [pending, setPending] = useState(false),
     [version, refresh] = useState(0);
   const router = useRouter();
+  useEffect(() => {
+    setOffset(0);
+  }, [pending]);
   const notice = useRef(null);
   useEffect(() => {
     let live = true;
     setData(null);
+    setError("");
     fetch("/api/billing?offset=" + offset + "&pending=" + Number(pending), {
       cache: "no-store",
     })
@@ -73,13 +84,17 @@ export default function Transfers({ shops, plan, setPlan }) {
           bank: "Bank details saved.",
           submit: "Slip received. Awaiting manual verification.",
           manual:
-            "Payment recorded. Verify it below to activate the subscription.",
+            "Payment recorded. Verify it in Payments to activate the subscription.",
           approve: "Payment approved and subscription updated.",
           reject: "Payment rejected. The owner can submit another slip.",
         }[action],
       );
       if (action === "approve" || action === "reject") {
-        setPending(false);
+        router.refresh();
+      }
+      if (action === "manual") {
+        setPending(true);
+        onRecorded?.();
         router.refresh();
       }
       reload();
@@ -125,7 +140,13 @@ export default function Transfers({ shops, plan, setPlan }) {
     >
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-bold text-lg">
-          {admin ? "Subscription payments" : "Pay by bank transfer"}
+          {admin
+            ? {
+                payments: "Payments",
+                manual: "Record a payment",
+                bank: "Bank details",
+              }[mode]
+            : "Pay by bank transfer"}
         </h2>
         <button
           type="button"
@@ -140,14 +161,14 @@ export default function Transfers({ shops, plan, setPlan }) {
         {error ? (
           <p className="text-rose-500">{error}</p>
         ) : message ? (
-          <p className="text-emerald-500">{message}</p>
+          <p className="text-emerald-600">{message}</p>
         ) : !data ? (
           "Loading payments…"
         ) : null}
       </div>
       {data && (
         <>
-          {admin && (
+          {admin && mode === "bank" && (
             <details open className="border-b border-white/10 pb-4">
               <summary className="cursor-pointer font-semibold">
                 Bank details ·{" "}
@@ -191,7 +212,11 @@ export default function Transfers({ shops, plan, setPlan }) {
           {!admin &&
             (!bank ? (
               <p>
-                Bank transfers are currently unavailable. <a className="underline" href="https://wa.me/94773705634">Request bank details on WhatsApp</a> before sending funds.
+                Bank transfers are currently unavailable.{" "}
+                <a className="underline" href="https://wa.me/94773705634">
+                  Request bank details on WhatsApp
+                </a>{" "}
+                before sending funds.
               </p>
             ) : (
               <dl className="grid gap-4 sm:grid-cols-2 bg-violet-500/10 rounded-xl p-4">
@@ -212,8 +237,8 @@ export default function Transfers({ shops, plan, setPlan }) {
             data.rows.some((r) => r.status === "pending") ? (
             <p>A payment is awaiting review. Please do not pay again.</p>
           ) : (
-            (admin || bank) && (
-              <details open={!admin}>
+            (admin ? mode === "manual" : bank) && (
+              <details open>
                 <summary className="cursor-pointer font-semibold">
                   {admin
                     ? "Record a payment manually"
@@ -320,104 +345,146 @@ export default function Transfers({ shops, plan, setPlan }) {
               </details>
             )
           )}
-          <div className="flex justify-between items-center">
-            <h3 className="font-bold">Payment history</h3>
-            {admin && (
-              <label>
-                <input
-                  type="checkbox"
-                  checked={pending}
-                  onChange={(e) => {
-                    setOffset(0);
-                    setPending(e.target.checked);
-                  }}
-                />{" "}
-                Pending only
-              </label>
-            )}
-          </div>
-          {!data.rows.length && (
-            <p className="opacity-70">No payments to show.</p>
-          )}
-          {data.rows.map((row) => (
-            <article
-              key={row.id}
-              className="border-t border-slate-400/25 pt-4 space-y-2 break-words"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <strong>
-                  {admin && row.shops?.name + " · "}
-                  {row.plan.toUpperCase()} · {money(row.amount)}
-                </strong>
-                <span
-                  className={
-                    "font-semibold capitalize " +
-                    {
-                      approved: "text-emerald-500",
-                      pending: "text-amber-500",
-                      rejected: "text-rose-500",
-                    }[row.status]
-                  }
-                >
-                  {row.status}
-                </span>
+          {(!admin || mode === "payments") && (
+            <>
+              {" "}
+              <div className="flex justify-between items-center">
+                <h3 className="font-bold">Payment history</h3>
+                {admin && (
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={pending}
+                      onChange={(e) => {
+                        setOffset(0);
+                        setPending(e.target.checked);
+                      }}
+                    />{" "}
+                    Pending only
+                  </label>
+                )}
               </div>
-              <p>
-                {date(row.created_at)} ·{" "}
-                {row.method === "cash" ? "Cash" : "Bank transfer"} ·{" "}
-                {row.reference}
-              </p>
-              {row.bank_snapshot && (
-                <p>
-                  Sent to {row.bank_snapshot.bank} · {row.bank_snapshot.account}
-                </p>
+              {!data.rows.length && (
+                <p className="opacity-70">No payments to show.</p>
               )}
-              {row.note && <p>{row.note}</p>}
-              {row.paid_until && <p>Paid through {date(row.paid_until)}</p>}
-              {admin && (
-                <div className="flex items-center flex-wrap gap-4">
-                  {row.mime ? (
-                    <a
-                      target="_blank"
-                      rel="noreferrer"
-                      className="underline text-sky-300"
-                      href={"/api/billing?slip=" + row.id}
-                    >
-                      View slip ↗
-                    </a>
-                  ) : (
-                    <span>Manual entry</span>
-                  )}
-                  {row.status === "pending" && (
+              {data.rows.map((row) => (
+                <article
+                  key={row.id}
+                  className="border-t border-slate-400/25 pt-4 space-y-2 break-words"
+                >
+                  {admin ? (
                     <>
-                      <button
-                        className={button}
-                        disabled={busy}
-                        onClick={() => review(row, "approve")}
-                      >
-                        Approve
-                      </button>
-                      <button
-                        className="text-rose-400"
-                        disabled={busy}
-                        onClick={() => review(row, "reject")}
-                      >
-                        Reject
-                      </button>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <strong className="text-base">
+                          {row.shops?.name || "Unknown shop"}
+                        </strong>
+                        <span
+                          className="ops-state capitalize"
+                          data-state={row.status}
+                        >
+                          {row.status}
+                        </span>
+                      </div>
+                      <dl className="payment-info">
+                        {[
+                          ["Amount", money(row.amount)],
+                          ["Plan", row.plan],
+                          [
+                            "Method",
+                            row.method === "cash" ? "Cash" : "Bank transfer",
+                          ],
+                          ["Reference", row.reference],
+                          ["Received", date(row.created_at)],
+                        ].map(([k, v]) => (
+                          <div key={k}>
+                            <dt>{k}</dt>
+                            <dd>{v || "—"}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <strong>
+                          {row.plan.toUpperCase()} · {money(row.amount)}
+                        </strong>
+                        <span
+                          className={
+                            "font-semibold capitalize " +
+                            {
+                              approved: "text-emerald-500",
+                              pending: "text-amber-500",
+                              rejected: "text-rose-500",
+                            }[row.status]
+                          }
+                        >
+                          {row.status}
+                        </span>
+                      </div>
+                      <p>
+                        {date(row.created_at)} ·{" "}
+                        {row.method === "cash" ? "Cash" : "Bank transfer"} ·{" "}
+                        {row.reference}
+                      </p>
                     </>
                   )}
-                </div>
-              )}
-            </article>
-          ))}
-          <div className="flex gap-4">
-            {offset > 0 && (
-              <button onClick={() => setOffset(offset - 20)}>← Previous</button>
-            )}
-            {data.more && (
-              <button onClick={() => setOffset(offset + 20)}>Next →</button>
-            )}
-          </div>
+                  {row.bank_snapshot && (
+                    <p>
+                      Sent to {row.bank_snapshot.bank} ·{" "}
+                      {row.bank_snapshot.account}
+                    </p>
+                  )}
+                  {row.note && <p>{row.note}</p>}
+                  {row.paid_until && <p>Paid through {date(row.paid_until)}</p>}
+                  {admin && (
+                    <div className="flex items-center flex-wrap gap-4">
+                      {row.mime ? (
+                        <a
+                          target="_blank"
+                          rel="noreferrer"
+                          className="underline text-sky-300"
+                          href={"/api/billing?slip=" + row.id}
+                        >
+                          View slip ↗
+                        </a>
+                      ) : (
+                        <span>Manual entry</span>
+                      )}
+                      {row.status === "pending" && (
+                        <>
+                          <button
+                            className={button}
+                            disabled={busy}
+                            onClick={() => review(row, "approve")}
+                          >
+                            Approve
+                          </button>
+                          <button
+                            className="text-rose-400"
+                            disabled={busy}
+                            onClick={() => review(row, "reject")}
+                          >
+                            Reject
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </article>
+              ))}
+              <div className="flex gap-4">
+                {offset > 0 && (
+                  <button onClick={() => setOffset(offset - 20)}>
+                    ← Previous
+                  </button>
+                )}
+                {data.more && (
+                  <button onClick={() => setOffset(offset + 20)}>Next →</button>
+                )}
+              </div>
+            </>
+          )}
         </>
       )}
     </section>

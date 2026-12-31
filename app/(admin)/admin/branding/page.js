@@ -1,4 +1,5 @@
 "use client";
+import SettingsHeader from "../SettingsHeader"
 import { useState, useEffect, useRef } from "react";
 import { Upload, Trash2, CheckCircle, AlertCircle, ImageIcon } from "lucide-react";
 
@@ -75,10 +76,7 @@ export default function BrandingPage() {
         </div>
       )}
 
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-slate-900">Branding</h1>
-        <p className="text-slate-600 text-sm mt-1">Manage the logo shown on the marketing site (nav, footer).</p>
-      </div>
+      <SettingsHeader active="branding"/>
 
       <section className="mb-6 rounded-2xl bg-white border border-slate-200 p-6 flex flex-wrap gap-5 items-center">
        <img src={icon||"/icons/ceylonra.svg"} alt="Ceylonra favicon" className="size-12 rounded-lg"/>

@@ -14,13 +14,13 @@ function MenuItem({ icon: Icon, label, sublabel, href, onClick, accent = false, 
       <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${
         danger ? "bg-rose-500/10" : accent ? "bg-violet-500/10" : "bg-white/5"
       }`}>
-        <Icon className={`w-4 h-4 ${danger ? "text-rose-400" : accent ? "text-violet-400" : "text-gray-400"}`} />
+        <Icon className={`w-4 h-4 ${danger ? "text-rose-700 dark:text-rose-400" : accent ? "text-violet-700 dark:text-violet-300" : "text-slate-600 dark:text-slate-300"}`} />
       </div>
       <div className="flex-1 min-w-0">
-        <p className={`text-sm font-medium ${danger ? "text-rose-400" : "text-white"}`}>{label}</p>
-        {sublabel && <p className="text-xs text-gray-500 truncate">{sublabel}</p>}
+        <p className={`text-sm font-medium ${danger ? "text-rose-700 dark:text-rose-400" : "text-slate-900 dark:text-white"}`}>{label}</p>
+        {sublabel && <p className="text-xs text-slate-600 dark:text-slate-300 truncate">{sublabel}</p>}
       </div>
-      <ChevronRight className="w-4 h-4 text-gray-600 flex-shrink-0" />
+      <ChevronRight className="w-4 h-4 text-slate-600 dark:text-slate-300 flex-shrink-0" />
     </div>
   );
 
@@ -37,8 +37,8 @@ function MenuItem({ icon: Icon, label, sublabel, href, onClick, accent = false, 
 function Section({ title, children }) {
   return (
     <div>
-      {title && <p className="text-xs text-gray-600 font-semibold uppercase tracking-widest px-4 mb-1">{title}</p>}
-      <div className="bg-[#1a1a1a] rounded-2xl overflow-hidden divide-y divide-white/5">
+      {title && <p className="text-xs text-slate-600 dark:text-slate-300 font-semibold uppercase tracking-widest px-4 mb-1">{title}</p>}
+      <div className="bg-white shadow-sm ring-1 ring-slate-200/80 dark:ring-white/10 dark:bg-[#1C1C1E] rounded-2xl overflow-hidden divide-y divide-slate-200 dark:divide-white/5">
         {children}
       </div>
     </div>
@@ -68,9 +68,9 @@ export default function MobileProfileClient({ user, shop }) {
           {initials}
         </div>
         <div className="text-center">
-          <p className="text-lg font-bold text-white">{user.full_name ?? "—"}</p>
-          <p className="text-sm text-gray-500">{user.email}</p>
-          <span className="mt-1.5 inline-block text-[10px] font-semibold px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-400 capitalize">
+          <p className="text-lg font-bold text-slate-900 dark:text-white">{user.full_name ?? "—"}</p>
+          <p className="text-sm text-slate-600 dark:text-slate-300">{user.email}</p>
+          <span className="mt-1.5 inline-block text-[11px] font-semibold px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300 capitalize">
             {user.role ?? "staff"}
           </span>
         </div>
@@ -83,12 +83,12 @@ export default function MobileProfileClient({ user, shop }) {
             <img src={shop.logo_url} alt={shop.name} className="w-9 h-9 rounded-xl object-cover" />
           ) : (
             <div className="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center">
-              <Store className="w-4 h-4 text-gray-400" />
+              <Store className="w-4 h-4 text-slate-600 dark:text-slate-300" />
             </div>
           )}
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-white">{shop?.name ?? "—"}</p>
-            {shop?.slug && <p className="text-xs text-gray-500 truncate">/{shop.slug}</p>}
+            <p className="text-sm font-medium text-slate-900 dark:text-white">{shop?.name ?? "—"}</p>
+            {shop?.slug && <p className="text-xs text-slate-600 dark:text-slate-300 truncate">/{shop.slug}</p>}
           </div>
         </div>
         {shop?.slug && (
@@ -106,25 +106,25 @@ export default function MobileProfileClient({ user, shop }) {
         <MenuItem
           icon={BarChart2}
           label="Full Reports"
-          sublabel="Open dashboard in browser"
-          href="/dashboard/reports"
+          sublabel="Sales and performance"
+          href="/reports"
           accent
         />
         <MenuItem
           icon={ShoppingBag}
           label="Manage Products"
-          href="/dashboard/products"
+          href="/products"
           accent
         />
         <MenuItem
           icon={Bell}
-          label="Notification Settings"
-          href="/dashboard/settings"
+          label="Shop settings"
+          href="/settings"
           accent
         />
         <MenuItem
           icon={Shield}
-          label="Admin Panel"
+          label="Full dashboard"
           href="/dashboard"
           accent
         />
@@ -140,7 +140,7 @@ export default function MobileProfileClient({ user, shop }) {
         />
       </Section>
 
-      <p className="text-center text-xs text-gray-700 pb-2">Ceylonra · Mobile Companion</p>
+      <p className="text-center text-xs text-slate-600 dark:text-slate-300 pb-2">Ceylonra · Mobile Companion</p>
     </div>
   );
 }

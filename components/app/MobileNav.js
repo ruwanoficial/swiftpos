@@ -15,17 +15,17 @@ export default function MobileNav({ shop, userName }) {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-50 bg-[#111111] border-t border-white/8 safe-bottom">
+    <nav className="shrink-0 bg-white shadow-sm dark:bg-[#111111] border-t border-slate-200 dark:border-white/8 safe-bottom">
       <div className="flex items-stretch h-16">
         {TABS.map(({ href, label, icon: Icon }) => {
           const active = href === "/app" ? pathname === "/app" : pathname.startsWith(href);
           return (
-            <Link key={href} href={href}
+            <Link prefetch={false} aria-current={active?"page":undefined} key={href} href={href}
               className={`flex-1 flex flex-col items-center justify-center gap-1 transition-colors ${
-                active ? "text-violet-400" : "text-gray-600 hover:text-gray-400"
+                active ? "text-violet-700 dark:text-violet-300" : "text-slate-600 dark:text-slate-300 hover:text-gray-400"
               }`}>
               <Icon className="w-5 h-5" strokeWidth={active ? 2.5 : 1.75} />
-              <span className="text-[10px] font-semibold tracking-wide">{label}</span>
+              <span className="text-[11px] font-semibold tracking-wide">{label}</span>
             </Link>
           );
         })}

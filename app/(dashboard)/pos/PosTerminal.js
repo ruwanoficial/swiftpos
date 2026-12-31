@@ -25,7 +25,22 @@ const DEFAULT_POS_SETTINGS = {
   category_keys_enabled: true,
 };
 
-export default function PosTerminal({ products, linkedInventory, categories, shopId, cashierName, loyaltyProgram, posSettings }) {
+export default function PosTerminal(props) {
+ const [phone,setPhone]=useState(null)
+ useEffect(()=>{
+  const screen=window.matchMedia("(max-width:767px)")
+  setPhone(screen.matches)
+ },[])
+ if(phone===null)return null
+ if(phone)return <section className="p-6 max-w-md mx-auto">
+ <h1 className="font-bold text-xl">POS terminal</h1>
+ <p className="text-sm mt-3 mb-5">Open the register on a tablet or computer to process a sale. On your phone, you can review sales and manage orders.</p>
+ <a className="block text-center rounded-xl p-3 bg-violet-600 text-white" href="/app">Mobile dashboard</a>
+ <a className="block text-center p-3" href="/app/orders">View orders</a>
+ </section>
+ return <Register {...props}/>
+}
+function Register({ products, linkedInventory, categories, shopId, cashierName, loyaltyProgram, posSettings }) {
   const router=useRouter();
  const pickup=useCartStore(s=>s.items.find(x=>x.pickupId)?.pickupId)
  const [pickupError,alertPickup]=useState("")

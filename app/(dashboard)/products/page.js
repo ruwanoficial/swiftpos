@@ -35,12 +35,12 @@ export default async function ProductsPage({ searchParams }) {
   return (
     <div className="p-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap gap-3 items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Products</h1>
           <p className="text-gray-500 text-sm mt-0.5">{products?.length ?? 0} products</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <ImportButton />
           <Link
             href="/products/new"
@@ -55,17 +55,17 @@ export default async function ProductsPage({ searchParams }) {
       </div>
 
       {/* Filters */}
-      <form className="flex gap-3 mb-6">
+      <form className="flex flex-wrap gap-3 mb-6">
         <input
           name="q"
           defaultValue={search}
           placeholder="Search products..."
-          className="h-10 flex-1 max-w-sm rounded-lg border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+          className="h-10 min-w-0 w-full sm:flex-1 sm:max-w-sm rounded-lg border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
         />
         <select
           name="category"
           defaultValue={categoryId}
-          className="h-10 rounded-lg border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+          className="h-10 max-w-full min-w-0 flex-1 sm:flex-none rounded-lg border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
         >
           <option value="">All categories</option>
           {categories?.map((c) => (

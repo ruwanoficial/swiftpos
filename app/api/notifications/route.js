@@ -45,8 +45,10 @@ export async function PATCH(request) {
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const { data: profile } = await supabase.from("users").select("shop_id").eq("id", user.id).single();
-    await supabase.from("notifications").update({ read: true }).eq("shop_id", profile.shop_id).eq("read", false);
+    if(!profile?.shop_id)return NextResponse.json({error:"Shop required"},{status:403});
+    const {error}=await supabase.from("notifications").update({ read: true }).eq("shop_id", profile.shop_id).eq("read", false);
 
+    if(error)return NextResponse.json({error:"Could not update alerts"},{status:500});
     return NextResponse.json({ ok: true });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });

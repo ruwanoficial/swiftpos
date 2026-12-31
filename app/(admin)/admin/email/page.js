@@ -1,3 +1,4 @@
+import SettingsHeader from "../SettingsHeader"
 import { MARKETING_ORIGIN } from "@/lib/utils/domains.mjs";
 import AuthTemplates from "./AuthTemplates";
 import { message } from "@/lib/email/templates/message.mjs";
@@ -32,7 +33,7 @@ export default async function Email({ searchParams }) {
   const { test: status } = await searchParams;
   return (
     <main className="max-w-3xl mx-auto p-6 space-y-6 text-slate-900">
-      <h1 className="text-2xl font-bold">Email delivery</h1>
+      <SettingsHeader active="email"/>
       <section className="space-y-4 rounded-2xl border border-slate-200 p-6 bg-slate-50">
         <h2 className="text-lg font-semibold">Application email and alerts</h2>
         <dl className="grid gap-3 sm:grid-cols-2">

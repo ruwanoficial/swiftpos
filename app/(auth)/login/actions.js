@@ -38,6 +38,10 @@ export async function loginWithPassword(formData) {
     redirect("/admin");
   }
 
+  if(formData.get("view")==="mobile"){
+    const {data:profile}=await supabase.from("users").select("role,shop_id,is_active").eq("id",data.user.id).maybeSingle();
+    if(profile?.shop_id && profile.role==="owner" && profile.is_active)redirect("/app");
+  }
   redirect("/dashboard");
 }
 

@@ -1,0 +1,64 @@
+/* Older management pages use light-only utility classes. Keep explicit dark
+   variants, storefront designs and printed documents in control of their colors. */
+@media screen and (max-width: 767px) {
+  .dark .owner-workspace {
+    color-scheme: dark;
+    background: #0a0a0a;
+  }
+  .dark .owner-workspace :where(.bg-white):not([class*="dark:bg-"]) {
+    background-color: #1c1c1e;
+  }
+  .dark
+    .owner-workspace
+    :where(.bg-gray-50, .bg-gray-100, .bg-slate-50, .bg-slate-100):not(
+      [class*="dark:bg-"]
+    ) {
+    background-color: #28282e;
+  }
+  .dark
+    .owner-workspace
+    :where(
+      .text-gray-900,
+      .text-gray-800,
+      .text-gray-700,
+      .text-slate-900,
+      .text-slate-800,
+      .text-slate-700
+    ):not([class*="dark:text-"]) {
+    color: #f1f5f9;
+  }
+  .dark
+    .owner-workspace
+    :where(
+      .text-gray-600,
+      .text-gray-500,
+      .text-gray-400,
+      .text-slate-500,
+      .text-slate-600
+    ):not([class*="dark:text-"]) {
+    color: #cbd5e1;
+  }
+  .dark
+    .owner-workspace
+    :where(
+      .border-gray-100,
+      .border-gray-200,
+      .border-gray-300,
+      .border-slate-200
+    ):not([class*="dark:border-"]) {
+    border-color: #42424a;
+  }
+  .dark
+    .owner-workspace
+    :where(input, select, textarea):not([class*="dark:bg-"]):not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="color"]
+    ) {
+    background-color: #25252d;
+    color: #f8fafc;
+  }
+  .dark .owner-workspace :is(.dark\:text-gray-600, .dark\:text-gray-500) {
+    color: #b4bfd0;
+  }
+}

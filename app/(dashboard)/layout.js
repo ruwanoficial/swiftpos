@@ -1,3 +1,4 @@
+import "./mobile-theme.css";
 import { deletionDeadline } from "@/lib/billing-plans.mjs";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -52,7 +53,7 @@ export default async function DashboardLayout({ children }) {
   const showBanner = isOnTrial && daysLeft !== null;
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-dvh flex-col [--chart-grid:#e2e8f0] dark:[--chart-grid:#374151] [--chart-tick:#475569] dark:[--chart-tick:#cbd5e1] [--chart-ink:#7c3aed] dark:[--chart-ink:#a78bfa]">
       {showBanner && (
         <TrialBanner
           daysLeft={daysLeft}
@@ -64,7 +65,7 @@ export default async function DashboardLayout({ children }) {
         <Sidebar shop={shop} subscription={subscription} />
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           <Topbar user={userProfile} subscription={subscription} />
-          <main className="flex-1 overflow-auto">{children}</main>
+          <main className="owner-workspace flex-1 overflow-auto">{children}</main>
         </div>
       </div>
     </div>

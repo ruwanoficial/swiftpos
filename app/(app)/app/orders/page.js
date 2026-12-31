@@ -29,7 +29,7 @@ export default async function MobileOrdersPage() {
 
     supabase
       .from("storefront_orders")
-      .select("id, order_number, total, subtotal, discount_amount, tax_amount, status, payment_status, payment_method, delivery_method, delivery_notes, customer_name, customer_phone, customer_email, customer_address, notes, items, created_at, updated_at")
+      .select("id, order_number, total, status, payment_method, delivery_method, customer_name, customer_phone, customer_email, created_at")
       .eq("shop_id", shopId)
       .gte("created_at", last30)
       .order("created_at", { ascending: false }),

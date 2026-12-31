@@ -17,15 +17,15 @@ export default async function AppLayout({ children }) {
     .eq("id", user.id)
     .single();
 
-  if (!profile) redirect("/login");
+  if (!profile?.shop_id || !profile.shops) redirect("/dashboard");
 
   return (
-    <div className="flex flex-col h-full bg-[#0a0a0a] text-white overflow-hidden">
+    <div className="flex flex-col h-dvh [overflow-wrap:anywhere] bg-slate-50 dark:bg-[#0a0a0a] text-slate-900 dark:text-white overflow-hidden">
       {/* Safe area top — for notch phones */}
       <div className="safe-top" />
 
       {/* Scrollable content */}
-      <main className="flex-1 overflow-y-auto overscroll-none pb-20">
+      <main className="flex-1 min-h-0 w-full max-w-xl mx-auto overflow-y-auto overscroll-contain">
         {children}
       </main>
 

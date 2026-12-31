@@ -116,7 +116,7 @@ export default async function DashboardPage() {
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5 [overflow-wrap:anywhere]">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -126,7 +126,7 @@ export default async function DashboardPage() {
           <p className="text-gray-500 dark:text-gray-400 mt-0.5 text-sm">Here&apos;s what&apos;s happening today.</p>
         </div>
         <Link href="/pos"
-          className="flex items-center gap-2 px-4 py-2.5 bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm">
+          className="hidden md:flex items-center gap-2 px-4 py-2.5 bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
@@ -135,7 +135,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 [&>*:first-child]:col-span-2 lg:[&>*:first-child]:col-span-1">
         <StatCard label="Today's Revenue" value={formatCurrency(stats.revenueToday)} icon={<UiWallet aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} color="green" />
         <StatCard label="Orders Today" href="/orders" value={stats.ordersToday} icon={<UiShoppingBag aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} color="blue" />
         <StatCard label="Customers" value={stats.totalCustomers} icon={<UiUsers aria-hidden="true" className="inline-block align-middle shrink-0" size="1em"/>} color="purple" />
@@ -231,7 +231,7 @@ function RecentOrdersSection({orders,clock}) {
       </div>
       {!orders?.length ? (
         <div className="p-8 text-center">
-          <p className="text-gray-400 dark:text-gray-600 text-sm">No completed sales in the last six months.</p>
+          <p className="text-slate-600 dark:text-slate-300 text-sm">No completed sales in the last six months.</p>
         </div>
       ) : (
         <div className="divide-y divide-gray-50 dark:divide-white/5">
@@ -240,7 +240,7 @@ function RecentOrdersSection({orders,clock}) {
               className="flex items-center justify-between px-5 py-3 hover:bg-gray-50 dark:hover:bg-white/3 transition-colors">
               <div>
                 <p className="text-sm font-medium text-gray-900 dark:text-white">{order.order_number}</p>
-                <p className="text-xs text-gray-400 dark:text-gray-500">{order.customers?.name ?? "Walk-in"} · {clock.local(order.completed_at).replace("T"," ").slice(0,16)}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-300">{order.customers?.name ?? "Walk-in"} · {clock.local(order.completed_at).replace("T"," ").slice(0,16)}</p>
               </div>
               <div className="text-right">
                 <p className="text-sm font-semibold text-gray-900 dark:text-white">{formatCurrency(order.total)}</p>

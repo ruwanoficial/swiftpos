@@ -13,7 +13,8 @@ export default async function MobileNotificationsPage() {
     .eq("id", user.id)
     .single();
 
-  const shopId = profile.shop_id;
+  const shopId = profile?.shop_id;
+  if (!shopId) return null;
 
   const { data: notifications } = await supabase
     .from("notifications")
@@ -21,13 +22,6 @@ export default async function MobileNotificationsPage() {
     .eq("shop_id", shopId)
     .order("created_at", { ascending: false })
     .limit(50);
-
-  // Mark all as read on visit
-  await supabase
-    .from("notifications")
-    .update({ read: true })
-    .eq("shop_id", shopId)
-    .eq("read", false);
 
   return <MobileNotificationsClient notifications={notifications ?? []} />;
 }

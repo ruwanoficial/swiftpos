@@ -28,14 +28,14 @@ export default async function MobileAppPage() {
   // Parallel data fetch
   const [
     weekOrders,
-    { data: pendingStorefront },
-    { data: lowStock },
+    { data: pendingStorefront,count:pendingTotal },
+    { data: lowStock,count:stockTotal },
     { data: recentOrders },
     { count: totalCustomers },
   ] = await Promise.all([
     orderRows(supabase,shopId,"total",clock.range(prior(6),today)),
-    supabase.from("storefront_orders").select("id, order_number, total, customer_name, created_at").eq("shop_id", shopId).eq("status", "pending").order("created_at", { ascending: false }).limit(5),
-    supabase.from("products").select("id, name, stock_quantity").eq("shop_id", shopId).eq("track_stock", true).eq("is_active", true).lt("stock_quantity", 5).order("stock_quantity").limit(5),
+    supabase.from("storefront_orders").select("id, order_number, total, customer_name, created_at",{count:"exact"}).eq("shop_id", shopId).eq("status", "pending").order("created_at", { ascending: false }).limit(5),
+    supabase.from("products").select("id, name, stock_quantity",{count:"exact"}).eq("shop_id", shopId).eq("track_stock", true).eq("is_active", true).lt("stock_quantity", 5).order("stock_quantity").limit(5),
     supabase.from("orders").select("id, order_number, total, status, completed_at, customers(name)").eq("shop_id", shopId).order("completed_at", { ascending: false }).limit(8),
     supabase.from("customers").select("id", { count: "exact", head: true }).eq("shop_id", shopId),
   ]);
@@ -70,8 +70,8 @@ export default async function MobileAppPage() {
         todayOrders: todayOrders?.length ?? 0,
         revenueChange,
         totalCustomers: totalCustomers ?? 0,
-        pendingStorefront: pendingStorefront?.length ?? 0,
-        lowStockCount: lowStock?.length ?? 0,
+        pendingStorefront: pendingTotal ?? pendingStorefront?.length ?? 0,
+        lowStockCount: stockTotal ?? lowStock?.length ?? 0,
       }}
       chart7d={chart7d}
       recentOrders={recentOrders ?? []}
