@@ -24,7 +24,7 @@ const PRESETS = [
   { label: "Last 90 days",from: () => format(subDays(new Date(), 89), "yyyy-MM-dd"), to: () => format(new Date(), "yyyy-MM-dd") },
 ];
 
-const PIE_COLORS = ["#7C3AED","#06B6D4","#10B981","#F59E0B","#EF4444","#8B5CF6","#3B82F6","#EC4899"];
+const PIE_COLORS = ["#193fb9","#06B6D4","#10B981","#F59E0B","#EF4444","#ee5e22","#3B82F6","#EC4899"];
 
 const TABS = [
   { id: "sales",     label: "Sales",     icon: BarChart2 },
@@ -231,8 +231,8 @@ function SalesTab({ data, from, to, exportCSV }) {
               <AreaChart data={revenueChart} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="#7C3AED" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--chart-ink)" stopOpacity={0.15} />
+                    <stop offset="95%" stopColor="var(--chart-ink)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
@@ -240,7 +240,7 @@ function SalesTab({ data, from, to, exportCSV }) {
                 <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `Rs.${(v/1000).toFixed(0)}k`} width={55} />
                 <Tooltip formatter={(v, n) => n === "revenue" ? [formatCurrency(v), "Revenue"] : [v, "Orders"]}
                   labelFormatter={l => format(new Date(l + "T00:00:00"), "MMM d, yyyy")} />
-                <Area type="monotone" dataKey="revenue" stroke="#7C3AED" strokeWidth={2} fill="url(#revenueGrad)" />
+                <Area type="monotone" dataKey="revenue" stroke="var(--chart-ink)" strokeWidth={2} fill="url(#revenueGrad)" />
                 <Area type="monotone" dataKey="orders" stroke="#06B6D4" strokeWidth={1.5} fill="none" strokeDasharray="4 2" />
               </AreaChart>
             </ResponsiveContainer>
@@ -267,7 +267,7 @@ function SalesTab({ data, from, to, exportCSV }) {
                   <XAxis type="number" tick={{ fontSize: 10 }} tickFormatter={v => `Rs.${(v/1000).toFixed(0)}k`} />
                   <YAxis type="category" dataKey="name" width={100} tick={{ fontSize: 10 }} />
                   <Tooltip formatter={v => formatCurrency(v)} />
-                  <Bar dataKey="revenue" fill="#7C3AED" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="revenue" fill="var(--chart-ink)" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -517,7 +517,7 @@ function CustomersTab({ data, exportCSV }) {
                 <XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={d => format(new Date(d + "T00:00:00"), "MMM d")} />
                 <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
                 <Tooltip labelFormatter={l => format(new Date(l + "T00:00:00"), "MMM d, yyyy")} />
-                <Bar dataKey="count" name="New customers" fill="#7C3AED" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="count" name="New customers" fill="var(--chart-ink)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

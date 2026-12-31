@@ -15,13 +15,13 @@ export default async function ExpensesPage() {
   const { count } = await supabase.from("expense_categories").select("id", { count: "exact", head: true }).eq("shop_id", shopId);
   if (count === 0) {
     await admin.from("expense_categories").insert([
-      { shop_id: shopId, name: "Rent",        color: "#7C3AED", icon: "home" },
+      { shop_id: shopId, name: "Rent",        color: "#193fb9", icon: "home" },
       { shop_id: shopId, name: "Utilities",   color: "#0EA5E9", icon: "zap" },
       { shop_id: shopId, name: "Salary",      color: "#10B981", icon: "users" },
       { shop_id: shopId, name: "Transport",   color: "#F59E0B", icon: "truck" },
       { shop_id: shopId, name: "Maintenance", color: "#EF4444", icon: "wrench" },
       { shop_id: shopId, name: "Marketing",   color: "#EC4899", icon: "megaphone" },
-      { shop_id: shopId, name: "Packaging",   color: "#8B5CF6", icon: "package" },
+      { shop_id: shopId, name: "Packaging",   color: "#ee5e22", icon: "package" },
       { shop_id: shopId, name: "Other",       color: "#6B7280", icon: "more-horizontal" },
     ]);
   }

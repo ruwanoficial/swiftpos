@@ -452,7 +452,7 @@ export default function InstallmentsClient({ plans: initialPlans, customers }) {
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: "Total Plans", value: stats.total, color: "#7C3AED" },
+          { label: "Total Plans", value: stats.total, color: "#193fb9" },
           { label: "Active Plans", value: stats.active, color: "#3B82F6" },
           { label: "Overdue", value: stats.overdue, color: "#EF4444" },
           { label: "Outstanding", value: fmt2(stats.totalOutstanding), color: "#F59E0B" },

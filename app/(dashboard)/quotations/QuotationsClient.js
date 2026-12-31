@@ -17,7 +17,7 @@ const STATUS = {
   accepted:  { label: "Accepted",  color: "bg-emerald-100 text-emerald-700",  dot: "#10B981" },
   rejected:  { label: "Rejected",  color: "bg-red-100 text-red-600",          dot: "#EF4444" },
   expired:   { label: "Expired",   color: "bg-orange-100 text-orange-600",    dot: "#F97316" },
-  converted: { label: "Converted", color: "bg-violet-100 text-violet-700",    dot: "#7C3AED" },
+  converted: { label: "Converted", color: "bg-violet-100 text-violet-700",    dot: "#193fb9" },
 };
 
 function StatusBadge({ status }) {
@@ -60,21 +60,21 @@ function printDocument(quote, shop) {
   .page { max-width: 800px; margin: 0 auto; padding: 48px; }
   .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 48px; }
   .shop-logo { width: 64px; height: 64px; object-fit: contain; border-radius: 12px; }
-  .shop-initial { width: 64px; height: 64px; border-radius: 12px; background: linear-gradient(135deg,#7C3AED,#4F46E5); display:flex; align-items:center; justify-content:center; color:#fff; font-size:28px; font-weight:800; }
+  .shop-initial { width: 64px; height: 64px; border-radius: 12px; background: linear-gradient(135deg,#193fb9,#102246); display:flex; align-items:center; justify-content:center; color:#fff; font-size:28px; font-weight:800; }
   .shop-info { }
   .shop-name { font-size: 22px; font-weight: 800; color: #1a1a2e; }
   .shop-sub { font-size: 12px; color: #6b7280; margin-top: 4px; line-height: 1.6; }
   .doc-badge { text-align: right; }
-  .doc-type { font-size: 36px; font-weight: 900; color: #7C3AED; letter-spacing: -1px; text-transform: uppercase; }
+  .doc-type { font-size: 36px; font-weight: 900; color: #193fb9; letter-spacing: -1px; text-transform: uppercase; }
   .doc-number { font-size: 14px; color: #6b7280; margin-top: 4px; font-family: monospace; }
   .meta-row { display: flex; gap: 32px; background: #F9F7FF; border-radius: 12px; padding: 20px 24px; margin-bottom: 32px; }
   .meta-block { flex: 1; }
-  .meta-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #7C3AED; margin-bottom: 6px; }
+  .meta-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #193fb9; margin-bottom: 6px; }
   .meta-value { font-size: 14px; color: #1a1a2e; font-weight: 500; }
   .meta-sub { font-size: 12px; color: #6b7280; margin-top: 2px; }
   .divider { height: 1px; background: #E5E7EB; margin: 24px 0; }
   table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
-  thead tr { background: #7C3AED; }
+  thead tr { background: #193fb9; }
   thead th { padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 700; color: white; text-transform: uppercase; letter-spacing: 0.06em; }
   thead th:last-child { text-align: right; }
   tbody tr { border-bottom: 1px solid #F3F4F6; }
@@ -87,12 +87,12 @@ function printDocument(quote, shop) {
   .total-row { display: flex; gap: 48px; font-size: 13px; }
   .total-label { color: #6b7280; min-width: 120px; text-align: right; }
   .total-value { min-width: 100px; text-align: right; color: #1a1a2e; }
-  .total-grand { display: flex; gap: 48px; background: #7C3AED; border-radius: 10px; padding: 14px 20px; margin-top: 4px; }
+  .total-grand { display: flex; gap: 48px; background: #193fb9; border-radius: 10px; padding: 14px 20px; margin-top: 4px; }
   .total-grand .total-label { color: rgba(255,255,255,0.8); font-weight: 700; }
   .total-grand .total-value { color: white; font-size: 18px; font-weight: 900; }
   .footer { display: flex; gap: 32px; margin-top: 24px; }
   .footer-block { flex: 1; }
-  .footer-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #7C3AED; margin-bottom: 8px; }
+  .footer-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #193fb9; margin-bottom: 8px; }
   .footer-text { font-size: 12px; color: #6b7280; line-height: 1.7; }
   .stamp { position: absolute; top: 200px; right: 80px; border: 4px solid; border-radius: 8px; padding: 8px 20px; font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 3px; transform: rotate(-15deg); opacity: 0.18; }
   .stamp-accepted { border-color: #10B981; color: #10B981; }

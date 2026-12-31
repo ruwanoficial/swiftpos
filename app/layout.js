@@ -39,7 +39,7 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
     >
       <head>
-        <meta name="theme-color" content="#7C3AED" />
+        <meta name="theme-color" content="#193fb9" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta
           name="apple-mobile-web-app-status-bar-style"

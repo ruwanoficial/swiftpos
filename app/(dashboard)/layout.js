@@ -1,3 +1,4 @@
+import "@/components/dashboard/owner-theme.css";
 import "./mobile-theme.css";
 import { deletionDeadline } from "@/lib/billing-plans.mjs";
 import { redirect } from "next/navigation";
@@ -53,7 +54,7 @@ export default async function DashboardLayout({ children }) {
   const showBanner = isOnTrial && daysLeft !== null;
 
   return (
-    <div className="flex h-dvh flex-col [--chart-grid:#e2e8f0] dark:[--chart-grid:#374151] [--chart-tick:#475569] dark:[--chart-tick:#cbd5e1] [--chart-ink:#7c3aed] dark:[--chart-ink:#a78bfa]">
+    <div className="owner-panel flex h-dvh flex-col">
       {showBanner && (
         <TrialBanner
           daysLeft={daysLeft}

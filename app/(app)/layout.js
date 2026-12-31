@@ -1,3 +1,4 @@
+import "@/components/dashboard/owner-theme.css";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import MobileNav from "@/components/app/MobileNav";
@@ -20,7 +21,7 @@ export default async function AppLayout({ children }) {
   if (!profile?.shop_id || !profile.shops) redirect("/dashboard");
 
   return (
-    <div className="flex flex-col h-dvh [overflow-wrap:anywhere] bg-slate-50 dark:bg-[#0a0a0a] text-slate-900 dark:text-white overflow-hidden">
+    <div className="owner-panel flex flex-col h-dvh [overflow-wrap:anywhere] overflow-hidden">
       {/* Safe area top — for notch phones */}
       <div className="safe-top" />
 

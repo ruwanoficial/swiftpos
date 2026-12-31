@@ -212,7 +212,7 @@ export default function ProfitLossClient({ categories }) {
               label="Profit Margin"
               value={pct(summary.profitMargin)}
               sub={summary.profitMargin >= 20 ? "Healthy margin" : summary.profitMargin >= 0 ? "Low margin" : "Negative margin"}
-              color="#7C3AED"
+              color="#193fb9"
               icon={TrendingUp}
               positive={summary.profitMargin >= 20 ? true : summary.profitMargin >= 0 ? null : false}
             />
@@ -246,8 +246,8 @@ export default function ProfitLossClient({ categories }) {
                       <stop offset="95%" stopColor="#EF4444" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="plNet" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.2} />
-                      <stop offset="95%" stopColor="#7C3AED" stopOpacity={0} />
+                      <stop offset="5%" stopColor="var(--chart-ink)" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="var(--chart-ink)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
@@ -257,7 +257,7 @@ export default function ProfitLossClient({ categories }) {
                   <Legend />
                   <Area type="monotone" dataKey="revenue" name="Revenue" stroke="#10B981" strokeWidth={2} fill="url(#plRevenue)" />
                   <Area type="monotone" dataKey="expenses" name="Expenses" stroke="#EF4444" strokeWidth={2} fill="url(#plExpenses)" />
-                  <Area type="monotone" dataKey="net" name="Net" stroke="#7C3AED" strokeWidth={2} fill="url(#plNet)" />
+                  <Area type="monotone" dataKey="net" name="Net" stroke="var(--chart-ink)" strokeWidth={2} fill="url(#plNet)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>

@@ -1065,7 +1065,7 @@ const PLANS = [
     id: "starter",
     name: "Starter",
     price: "Rs. "+PLAN_LIMITS.starter.monthly_price.toLocaleString("en-US"),
-    color: "#6366F1",
+    color: "#396be2",
     features: ["500 products", "5 staff accounts", "1 location", "Online storefront", "Email support"],
     limits: "Best for small shops",
   },
@@ -1073,7 +1073,7 @@ const PLANS = [
     id: "pro",
     name: "Pro",
     price: "Rs. "+PLAN_LIMITS.pro.monthly_price.toLocaleString("en-US"),
-    color: "#7C3AED",
+    color: "#193fb9",
     featured: true,
     features: ["5,000 products", "20 staff accounts", "3 locations", "Online storefront", "Quotations & invoices", "Custom domain", "Priority support"],
     limits: "Most popular",
@@ -1281,7 +1281,7 @@ function BillingTab({ subscription, shop }) {
                 <div className="relative w-16 h-16">
                   <svg className="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
                     <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e5e7eb" strokeWidth="3" />
-                    <circle cx="18" cy="18" r="15.9" fill="none" stroke="#7C3AED" strokeWidth="3"
+                    <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--chart-ink)" strokeWidth="3"
                       strokeDasharray={`${Math.min(100, (daysLeft / TRIAL_DAYS) * 100)} 100`} strokeLinecap="round" />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">

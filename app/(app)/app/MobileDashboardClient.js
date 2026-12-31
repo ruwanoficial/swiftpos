@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 
 // SVG sparkline — no deps needed
-function Sparkline({ data, color = "#a78bfa" }) {
+function Sparkline({ data, color = "currentColor" }) {
   if (!data || data.length < 2) return null;
   const values = data.map((d) => d.revenue);
   const max = Math.max(...values, 1);
@@ -231,7 +231,7 @@ export default function MobileDashboardClient({
         </Link>
       </div>
       {/* ── Revenue Hero Card ── */}
-      <section className="bg-white shadow-sm ring-1 ring-slate-200/80 dark:ring-white/10 dark:bg-[#1C1C1E] rounded-2xl p-4">
+      <section className="owner-chart bg-white shadow-sm ring-1 ring-slate-200/80 dark:ring-white/10 dark:bg-[#1C1C1E] rounded-2xl p-4">
         <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
           <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
             Last 7 days

@@ -1,0 +1,72 @@
+/* Owner dashboards share the Ceylonra palette. Keep the public store independent.
+   Portal dialogs inherit from body while an owner layout is mounted. */
+body:has(.owner-panel),
+.owner-panel {
+  --owner-blue: #193fb9;
+  --owner-ink: #102246;
+  --owner-paper: #fbfaf3;
+  --owner-accent: #ee5e22;
+  --chart-ink: var(--owner-blue);
+  --chart-grid: #e2e8f0;
+  --chart-tick: #475569;
+  --color-violet-50: #edf3ff;
+  --color-violet-100: #dce8ff;
+  --color-violet-200: #bfd5ff;
+  --color-violet-300: #a1c3ff;
+  --color-violet-400: #7baaff;
+  --color-violet-500: #396be2;
+  --color-violet-600: var(--owner-blue);
+  --color-violet-700: #14379d;
+  --color-violet-800: #112e79;
+  --color-violet-900: var(--owner-ink);
+  --color-violet-950: #091731;
+  --color-indigo-50: var(--color-violet-50);
+  --color-indigo-100: var(--color-violet-100);
+  --color-indigo-200: var(--color-violet-200);
+  --color-indigo-300: var(--color-violet-300);
+  --color-indigo-400: var(--color-violet-400);
+  --color-indigo-500: var(--color-violet-500);
+  --color-indigo-600: var(--color-violet-600);
+  --color-indigo-700: var(--color-violet-700);
+  --color-indigo-800: var(--color-violet-800);
+  --color-indigo-900: var(--color-violet-900);
+  --color-indigo-950: var(--color-violet-950);
+  --color-purple-50: var(--color-violet-50);
+  --color-purple-100: var(--color-violet-100);
+  --color-purple-200: var(--color-violet-200);
+  --color-purple-300: var(--color-violet-300);
+  --color-purple-400: var(--color-violet-400);
+  --color-purple-500: var(--color-violet-500);
+  --color-purple-600: var(--color-violet-600);
+  --color-purple-700: var(--color-violet-700);
+  --color-purple-800: var(--color-violet-800);
+  --color-purple-900: var(--color-violet-900);
+  --color-purple-950: var(--color-violet-950);
+  --color-gray-900: var(--owner-ink);
+  --color-slate-900: var(--owner-ink);
+  accent-color: var(--owner-blue);
+}
+.owner-panel {
+  background-color: var(--owner-paper);
+  color: var(--owner-ink);
+}
+.dark .owner-panel {
+  background-color: #091326;
+  color: #f2f6ff;
+  --chart-ink: #90baff;
+  --chart-grid: #31405c;
+  --chart-tick: #cbd5e1;
+}
+.owner-panel .owner-active-dot {
+  background: var(--owner-accent);
+}
+.owner-panel .owner-badge {
+  background: linear-gradient(140deg, var(--owner-blue), var(--owner-ink));
+  border-bottom: 3px solid var(--owner-accent);
+}
+.owner-panel .owner-chart {
+  border-top: 3px solid var(--owner-blue);
+}
+.dark .owner-panel .owner-chart {
+  border-top-color: var(--chart-ink);
+}

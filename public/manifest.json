@@ -4,8 +4,8 @@
   "description": "Monitor your shop sales, orders and performance on the go",
   "start_url": "/app",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#7C3AED",
+  "background_color": "#fbfaf3",
+  "theme_color": "#193fb9",
   "orientation": "portrait",
   "icons": [
     {

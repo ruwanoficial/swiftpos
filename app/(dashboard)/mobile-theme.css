@@ -3,7 +3,7 @@
 @media screen and (max-width: 767px) {
   .dark .owner-workspace {
     color-scheme: dark;
-    background: #0a0a0a;
+    background: #091326;
   }
   .dark .owner-workspace :where(.bg-white):not([class*="dark:bg-"]) {
     background-color: #1c1c1e;

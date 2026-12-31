@@ -202,7 +202,7 @@ function CustomerPanel({ customer, loyaltyProgram, onClose, onEdit, onDelete }) 
 
           {/* Loyalty card */}
           {loyaltyProgram?.is_active && (
-            <div className="rounded-2xl p-4 text-white" style={{ background: `linear-gradient(135deg,${tierConfig.dot},#7C3AED)` }}>
+            <div className="rounded-2xl p-4 text-white" style={{ background: `linear-gradient(135deg,${tierConfig.dot},#193fb9)` }}>
               <div className="flex justify-between items-start">
                 <div>
                   <p className="text-xs opacity-75">Loyalty Points</p>

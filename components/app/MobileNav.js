@@ -21,9 +21,10 @@ export default function MobileNav({ shop, userName }) {
           const active = href === "/app" ? pathname === "/app" : pathname.startsWith(href);
           return (
             <Link prefetch={false} aria-current={active?"page":undefined} key={href} href={href}
-              className={`flex-1 flex flex-col items-center justify-center gap-1 transition-colors ${
+              className={`relative flex-1 flex flex-col items-center justify-center gap-1 transition-colors ${
                 active ? "text-violet-700 dark:text-violet-300" : "text-slate-600 dark:text-slate-300 hover:text-gray-400"
               }`}>
+              {active&&<span className="owner-active-dot absolute top-0 h-0.5 w-8 rounded-full"/>}
               <Icon className="w-5 h-5" strokeWidth={active ? 2.5 : 1.75} />
               <span className="text-[11px] font-semibold tracking-wide">{label}</span>
             </Link>

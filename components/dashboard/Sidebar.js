@@ -84,7 +84,7 @@ export default function Sidebar({ shop, subscription, isSuperAdmin = false }) {
     <aside className="flex flex-col h-full w-60 shrink-0 bg-white dark:bg-[#111113] border-r border-gray-200 dark:border-white/8">
       {/* Shop name */}
       <div className="h-14 flex items-center px-4 border-b border-gray-100 dark:border-white/8 shrink-0 gap-3">
-        <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shrink-0">
+        <div className="w-7 h-7 rounded-lg owner-badge flex items-center justify-center shrink-0">
           <span className="text-white text-xs font-bold">{shop?.name?.[0]?.toUpperCase() ?? "C"}</span>
         </div>
         <span className="font-semibold text-gray-900 dark:text-white text-sm truncate">
@@ -116,7 +116,7 @@ export default function Sidebar({ shop, subscription, isSuperAdmin = false }) {
                       }`}>
                       <Icon className={`w-4 h-4 shrink-0 ${active ? "text-violet-600 dark:text-violet-400" : ""}`} />
                       {item.label}
-                      {active && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-violet-500 shrink-0" />}
+                      {active && <span className="owner-active-dot ml-auto w-1.5 h-1.5 rounded-full shrink-0" />}
                     </Link>
                   </li>
                 );
